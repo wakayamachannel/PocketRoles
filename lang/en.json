@@ -428,7 +428,7 @@
   "compat.on.public": "Helper-host (unregistered) lobby: no mod roles (usual roles as set), no private messages (the welcome and /cmd replies are public), translation is broadcast only",
   "compat.risky.off": "Compat mode: Sheriff/Jackal are disabled (/opt compat.risky on enables them)",
   "compat.roles.off": "Unregistered (便利ホスト) lobby: this game runs without mod roles (usual roles as set); mod roles need a registered lobby (mod-lobby registration on).",
-  "compat.welcome": "Welcome! Normal Among Us: usual roles as set, no mod roles. Aegis anti-cheat. /cmd h",
+  "compat.welcome": "Welcome! Normal Among Us, no mod roles. Aegis anti-cheat, chat translated. /cmd h",
   "compat.welcome.notr": "Welcome! Normal Among Us: usual roles as set, no mod roles. Aegis anti-cheat. /cmd h",
   "discord.closed": "Lobby {0} has closed.",
   "discord.kind.compat": "usual roles only, unregistered",

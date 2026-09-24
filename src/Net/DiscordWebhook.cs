@@ -134,10 +134,12 @@ namespace PocketRoles.Net
         {
             try
             {
-                if (!Enabled) return;
+                // The file on this PC goes first, even when Discord is switched off: the privacy policy
+                // promises it is deleted in that case too. Only the part that talks to Discord is skipped.
                 string p = StatePath; if (p == null || !System.IO.File.Exists(p)) return;
                 string[] parts = System.IO.File.ReadAllText(p).Trim().Split(' ');
                 Forget();
+                if (!Enabled) return;
                 if (parts.Length < 3) return;
                 if (int.TryParse(parts[1], out int gid) && gid == currentGameId) return; // same lobby (play again): still live
                 string text = Lang.T("discord.closed", "部屋 {0} は閉じました。", "Lobby {0} has closed.", "房间 {0} 已关闭。").Replace("{0}", "`" + parts[2] + "`");
