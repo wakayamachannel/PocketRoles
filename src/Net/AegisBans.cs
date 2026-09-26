@@ -671,6 +671,52 @@ namespace PocketRoles.Net
         private static AegisRules.SharedBan ActiveLine(IReadOnlyDictionary<string, AegisRules.SharedBan> shared, string hash, DateTime now) =>
             !string.IsNullOrEmpty(hash) && shared.TryGetValue(hash, out var b) && b.ActiveAt(now) ? b : null;
 
+        // ------------------------------------------------------------------ B-91: this PC's own account
+
+        /// <summary>
+        /// B-91: whether we have a shared list to look the host's own account up in at all. False means "we cannot tell"
+        /// (no verified definitions file yet, or the file has no [bans] section) — never "not listed".
+        /// </summary>
+        internal static bool SharedListKnown
+        {
+            get
+            {
+                try { var lv = AegisRules.LatestVerified; return lv != null && lv.SharedBans != null; }
+                catch (Exception) { return false; }
+            }
+        }
+
+        /// <summary>
+        /// B-91: the line that applies to the account signed in on THIS PC, or null (not listed, or the line has ended).
+        /// Call <see cref="SharedListKnown"/> first: null with no list means "we cannot tell", and nothing may be stopped.
+        ///
+        /// <para>This is deliberately NOT <see cref="SharedLineOf"/>. That one is for the people who join, and it is switched
+        /// off by the host's own <c>[AntiCheat] SharedBans</c> setting and reads the list loaded at start. Neither is right
+        /// here: a host may not turn their own ban off, and a ban that arrives mid-session has to be seen. So this reads
+        /// <see cref="AegisRules.LatestVerified"/> — the newest file whose signature verified — straight. Because that file
+        /// is the newest, a line the author has taken off after an appeal is simply not in it, which is how a central unban
+        /// reaches the host as well.</para>
+        ///
+        /// <para>Both hashes are tried, the friend code's and the PUID's: <c>aegis\definitions.txt</c> says a line may hold a
+        /// friend-code hash written by hand.</para>
+        /// </summary>
+        internal static AegisRules.SharedBan SelfLineOf(Identity id, DateTime utcNow)
+        {
+            try
+            {
+                if (!id.Valid) return null;
+                var lv = AegisRules.LatestVerified;
+                var shared = lv?.SharedBans;
+                if (shared == null || shared.Count == 0) return null;
+                return ActiveLine(shared, id.Hash, utcNow)
+                    ?? (string.IsNullOrEmpty(id.PuidHash) ? null : ActiveLine(shared, id.PuidHash, utcNow));
+            }
+            catch (Exception)
+            {
+                return null;   // fail open: a host who is not listed must never be stopped by a fault here
+            }
+        }
+
         /// <summary>v0.5.5: the [bans] lines of a verified file newer than the one in use (null: none, or it has no [bans] section).</summary>
         private static IReadOnlyDictionary<string, AegisRules.SharedBan> NewerSharedList(AegisRules.Values inUse)
         {

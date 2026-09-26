@@ -1738,6 +1738,11 @@ namespace PocketRoles.Net
             string floorLine = UpdateFloor.RulesLine();
             if (!string.IsNullOrEmpty(floorLine)) sb.Append('\n').Append(floorLine);
 
+            // B-91: this PC's own account against the [bans] section. Only a line when it is actually listed, so a host who
+            // is not banned sees nothing new here.
+            string selfLine = SelfBan.RulesLine();
+            if (!string.IsNullOrEmpty(selfLine)) sb.Append('\n').Append(selfLine);
+
             string sep = Lang.T("ac.rules.sep", "、", ", ", "、");
             // v0.5.5 per-lobby variation: one short line here; this lobby's values are on /ac rules lobby (the full list here
             // made the reply longer than its 8 chat chunks and cut the lines after it)
