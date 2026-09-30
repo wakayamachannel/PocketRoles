@@ -164,14 +164,19 @@ namespace PocketRoles.Net
         private const string DoorstopName = "winhttp.dll";
 
         /// <summary>
-        /// SHA-256 of the doorstop winhttp.dll of the supported BepInEx build (README: 6.0.0-be.735 Unity.IL2CPP win-x86,
-        /// Doorstop 4.3.0, 22,016 bytes; from BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735.zip, the file the launcher installs).
+        /// SHA-256 of the doorstop winhttp.dll of the supported BepInEx build (README: 6.0.0-be.735 Unity.IL2CPP,
+        /// Doorstop 4.3.0; from BepInEx-Unity.IL2CPP-win-&lt;arch&gt;-6.0.0-be.735.zip, the file the launcher installs).
         /// Another winhttp.dll is a soft BLOCK (<see cref="Kind.Doorstop"/>). UPDATE THIS LIST TOGETHER WITH THE BEPINEX BUILD
         /// the launcher installs (PocketRolesLauncher.ps1 $script:BepVer), keeping the old hash while both are in use.
+        /// The architecture matters: the game became 64-bit in 2026.9.29, so the launcher must install the win-x64 zip.
         /// </summary>
         internal static readonly string[] DoorstopSha256 =
         {
-            "80a5988815fccf70fba37b9baa4fc5e39d869969f7ff9ec77a9efbdcfed10183",   // be.735 win-x86 (Doorstop 4.3.0)
+            // 2026-09-29 の本体（2026.9.29 / v19.0.0）から Among Us は 64bit になりました。32bit の winhttp.dll は
+            // 64bit のゲームには読み込まれない（注入そのものができない）ので、今の本体で動く doorstop は x64 の方だけです。
+            // x86 の行は、それより前の本体を持っている人のために残してあります。
+            "d3b62f4c9c3e2196ef82603c52d6b98c043a0d6c125c081fd33d7ca3798b41b8",   // be.735 win-x64 (Doorstop 4.3.0, 26,112 bytes) - 2026.9.29 以降
+            "80a5988815fccf70fba37b9baa4fc5e39d869969f7ff9ec77a9efbdcfed10183",   // be.735 win-x86 (Doorstop 4.3.0, 22,016 bytes) - 2026.8.18 まで
         };
 
         /// <summary>

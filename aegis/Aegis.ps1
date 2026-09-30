@@ -1657,7 +1657,9 @@ namespace AegisApp
 
     public static class Scanner
     {
-        public const string SupportedGame = "2026.8.18";
+        // 2026-09-29 の v19.0.0 から Among Us は 64bit になりました（それまでは 32bit）。
+        // BepInEx も win-x64 でないと注入されません。src\PocketRolesPlugin.cs の SupportedGameVersion と同じ値にしてください。
+        public const string SupportedGame = "2026.9.29";
 
         public static List<Check> Build(string gameDir, string stateDir)
         {

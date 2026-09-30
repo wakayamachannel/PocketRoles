@@ -12,7 +12,7 @@
 
 <p align="center"><img src="assets/PocketRoles-256.png" width="128" alt="PocketRoles"></p>
 
-**这是一个只需建房的人安装的 Among Us（2026.8.18 / Steam）职业模组。** 朋友们用 PC、手机或 Switch 上平时的 Among Us，输入房间代码就能加入。警长、豺狼、小丑等 26 种职业会通过名字标签和聊天悄悄地只告诉本人。设置在房间的电脑里完成，提示支持 日本語 / 中文 / English 三种语言。也有外语聊天自动翻译，但**默认关闭**，只有房主自己开启后才会运行。房间超时和拖沓的会议也能由房主一键处理。免费、非营利，源代码在 GitHub 公开（**v0.5.1**）。
+**这是一个只需建房的人安装的 Among Us（2026.9.29 / Steam）职业模组。** 朋友们用 PC、手机或 Switch 上平时的 Among Us，输入房间代码就能加入。警长、豺狼、小丑等 26 种职业会通过名字标签和聊天悄悄地只告诉本人。设置在房间的电脑里完成，提示支持 日本語 / 中文 / English 三种语言。也有外语聊天自动翻译，但**默认关闭**，只有房主自己开启后才会运行。房间超时和拖沓的会议也能由房主一键处理。免费、非营利，源代码在 GitHub 公开（**v0.5.1**）。
 
 - **玩家什么都不用装** — 模组只装在房主的一台 PC 上。其他人保持原版，像平时一样玩
 - **26 种职业，三种语言悄悄告知** — 警长、市长、告密者、豺狼、小丑、恋人……职业说明以 日本語 / 中文 / English 只发给本人。外语聊天自动翻译（并用模式）**默认关闭**，可用 `/opt translate.enabled on` 开启
@@ -336,7 +336,7 @@ Aegis 托盘程序只在启动器打开期间或游戏运行期间待在通知�
 - 原版设置范围扩展（v0.4b）同样直接使用原版的设置同步。房主在设置界面选择的数值（例如击杀冷却 5 秒）会原样显示在玩家的房间设置列表中。
 - 聊天翻译（v0.4b）由房主的电脑把文本发送到 Google / DeepL 进行翻译。**默认关闭**，只有房主在设置标签页“聊天”分页的“聊天翻译”或用 `/opt translate.enabled on` 开启后才会运行（开启后为 **并用模式**：外语聊天翻译成房主的语言发给所有人，房主的话单独翻译给外语玩家）。再次关闭用 `/opt translate off`（[第 13 章](#13-语言日本語--中文--english)）。
 - 只有 **开启了 MOD 房间注册的房间** 才能分配职业。未注册的房间（简易房）中，只要向单个玩家发送一条消息房主就会被服务器断开，因此那里的职业和私密通知全部停用，只在原版对局之上保留房主工具（[第 25 章](#25-简易房关闭注册与引导房)）。
-- 房主屏幕左上角（ping 显示处）显示 `PocketRoles v0.5.4 (host) · 亚洲` 这样带当前区域名的一行，在线房间中还显示 `房间剩余 mm:ss`（`/code on` 后还会大字显示房间代码 `职业房 ABCDEF`，默认关闭），游戏内的模组标记也会显示。标题画面右侧的大窗口中显示 **PocketRoles 面板**（图标、`v0.5.4 / Among Us 2026.8.18`、作者名、可点击的 GitHub 行、“仅房主安装即可游玩职业”“参与者无需安装即可加入”）（[第 9 章](#9-齿轮菜单的pocketroles-设置面板)）。
+- 房主屏幕左上角（ping 显示处）显示 `PocketRoles v0.5.4 (host) · 亚洲` 这样带当前区域名的一行，在线房间中还显示 `房间剩余 mm:ss`（`/code on` 后还会大字显示房间代码 `职业房 ABCDEF`，默认关闭），游戏内的模组标记也会显示。标题画面右侧的大窗口中显示 **PocketRoles 面板**（图标、`v0.5.4 / Among Us 2026.9.29`、作者名、可点击的 GitHub 行、“仅房主安装即可游玩职业”“参与者无需安装即可加入”）（[第 9 章](#9-齿轮菜单的pocketroles-设置面板)）。
 - 仅支持 **经典模式**（躲猫猫 / Seek Fools 模式下模组不做任何事）。
 
 原版玩家实际看到的效果汇总在 [第 26 章](#26-原版玩家看到的是什么)。
@@ -417,7 +417,7 @@ Aegis 托盘程序只在启动器打开期间或游戏运行期间待在通知�
 | 欢迎语编辑 | 用 `/welcome` 自由设置（支持 `{roles}` 等占位符） | [14](#14-加入时的欢迎语与规则行) |
 | 自动重建房间 / 自动公开 | 断线后自动重新创建房间；几秒后自动设为公开；`/public now` | [15](#15-自动重建房间与自动公开) |
 | 测试模式 | `/test on` 后 1 个人也能开始，胜负判定暂停。`/assign` 指定职业，`/end` 结束 | [23](#23-测试模式用一台手机验证) |
-| 版本检查 | 游戏版本与支持版本（2026.8.18）不一致时自动停用模组 | [24](#24-游戏版本检查) |
+| 版本检查 | 游戏版本与支持版本（2026.9.29）不一致时自动停用模组 | [24](#24-游戏版本检查) |
 | 安全模式 | 关闭注册（`/opt register off`）创建房间时的低流量模式（v0.4e 起为无职业的“简易房”） | [25](#25-简易房关闭注册与引导房) |
 | 启动器 | 从桌面的“PocketRoles Launcher”进行更新、构建、启动（v0.4b 扩展为朋友用安装器） | [6](#6-启动器与更新) |
 | 署名行 | 在标题画面右下角显示作者名和网址（`[Credits]`。v0.4b 起作为面板的备用） | [12](#12-配置文件) |
@@ -493,8 +493,8 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 | 项目 | 内容 |
 |---|---|
-| 游戏 | Steam 版 Among Us **2026.8.18**（Windows，游戏本体为 **32 位**） |
-| BepInEx | **6.0.0-be.735**，Unity.IL2CPP，**win-x86** 版<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735%2B5fef357.zip>（启动器会自动下载） |
+| 游戏 | Steam 版 Among Us **2026.9.29**（Windows，游戏本体为 **64 位**。从 2026.9.29 起由 32 位改为 64 位） |
+| BepInEx | **6.0.0-be.735**，Unity.IL2CPP，**win-x64** 版<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735%2B5fef357.zip>（启动器会自动下载）<br>大小 34,202,062 字节 / SHA-256 `badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4` |
 | 模组本体 | `PocketRoles.dll`（包含在 GitHub Releases 的 `PocketRoles-<ver>.zip` 中，启动器会自动获取。自己构建需要 .NET 8 SDK） |
 | 启动器 | `PocketRoles-Setup-<ver>.zip`（GitHub Releases）。依赖 PowerShell 5.1 和 .NET Framework（Windows 10 / 11 自带）。不需要管理员权限 |
 | 其他 | 启动游戏时 Steam 客户端处于运行状态。下载、检查更新和聊天翻译需要联网 |
@@ -507,6 +507,8 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 无论哪种方法，都是把 Steam 的游戏文件夹 **复制到另一个位置**，再把 BepInEx 和模组放进去。这样 Steam 版仍保持原版，可以正常加入别人的房间，Steam 的自动更新也不会破坏模组环境。
 
+> **请务必使用 win-x64 版的 BepInEx。** 从 2026.9.29 起 Among Us 变成了 64 位。如果装了 32 位（win-x86）的 BepInEx，Windows 无法加载它的 `winhttp.dll`，**模组会完全不工作，而且不会报任何错误**（游戏照常启动，因此很难发现）。从旧版本升级时，请用 x64 版覆盖旧的 `winhttp.dll`、`doorstop_config.ini` 和 `BepInEx\core`。使用启动器的“安装”“检查更新”会自动完成替换。
+
 ### 5.1 推荐：用启动器安装（PocketRoles-Setup zip）
 
 1. 从 GitHub Releases（<https://github.com/wakayamachannel/PocketRoles/releases>）下载 **`PocketRoles-Setup-<版本>.zip`**。
@@ -514,7 +516,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 3. **双击“PocketRoles Launcher.cmd”**。首次运行如果出现“Windows 已保护你的电脑”（SmartScreen），请点 **“更多信息”→“仍要运行”**。这是因为没有使用签名证书，不是病毒。
 4. 点击启动器的 **“安装”**。它会自动完成以下步骤（需要几分钟，进度显示在下方）：
    1. 查找 Steam 版 Among Us（找不到时会让你选择文件夹），复制到 `桌面\Among Us PocketRoles`（1 GB 左右）。如果桌面由 OneDrive 备份，则改为复制到 `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles`（参数 `-GameDir` 可以选择任意文件夹）
-   2. 从 builds.bepinex.dev 下载 BepInEx 6.0.0-be.735（win-x86）并解压
+   2. 从 builds.bepinex.dev 下载 BepInEx 6.0.0-be.735（**win-x64**）并解压
    3. 从 GitHub 的最新发布获取 `PocketRoles-<ver>.zip` 并放置（把 `PocketRoles-<ver>.zip` 放在启动器同一文件夹中即可离线安装）。
    4. 在桌面创建“PocketRoles Launcher”快捷方式
 5. **先启动 Steam，再点“启动”**。首次启动时 BepInEx 需要生成 interop，到标题画面大约 **1〜2 分钟**（中途可能出现黑色控制台窗口，请不要关闭）。
@@ -614,9 +616,10 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 **更新流程（Among Us 更新之后，开发模式）**：启动器的“检查 / 更新游戏”（或命令行版 `update-game.cmd`）会执行以下步骤。请 **关闭游戏、保持 Steam 运行** 后执行。
 
 1. 把 Steam 版的游戏文件复制到模组副本（不会覆盖 `BepInEx`、`dotnet`、`winhttp.dll`、`doorstop_config.ini`、`steam_appid.txt`，因此配置、plugins、语言文件、外观自定义文件都会保留）
-2. 删除旧的 `BepInEx\interop` 和 `BepInEx\cache`
-3. 启动游戏重新生成 interop（1〜3 分钟。启动器在日志出现 `Chainloader startup complete` 后自动关闭游戏；使用 `update-game.cmd` 时请在出现标题画面后手动关闭）
-4. 重新构建 `PocketRoles`（相当于 `build.cmd`）
+2. **确认 BepInEx 与游戏的位数（32 位 / 64 位）一致** —— 第 1 步不会覆盖 BepInEx，所以游戏位数改变时必须在这里发现。Windows 不会加载位数不同的 `winhttp.dll`，因此**不会报错，模组只是完全不运行**（2026.9.29 确实从 32 位改成了 64 位）。`update-game.cmd` 会自动确认，不一致时会停下
+3. 删除旧的 `BepInEx\interop` 和 `BepInEx\cache`
+4. 启动游戏重新生成 interop（1〜3 分钟。启动器在日志出现 `Chainloader startup complete` 后自动关闭游戏；使用 `update-game.cmd` 时请在出现标题画面后手动关闭）
+5. 重新构建 `PocketRoles`（相当于 `build.cmd`）
 
 如果游戏的 API 发生了变化，构建会失败。此时启动器会显示错误的前几行，请附上这些内容，提出“请让 PocketRoles 适配新版本”的请求。在修复之前无法带模组进入在线模式（原版 Steam 版仍可正常游玩）。
 
@@ -778,7 +781,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 | 行 | 内容 |
 |---|---|
 | 图标和“PocketRoles” | 模组内嵌的 `PocketRoles-256.png` |
-| `v0.5.4 / Among Us 2026.8.18` | 模组版本和对应的游戏版本 |
+| `v0.5.4 / Among Us 2026.9.29` | 模组版本和对应的游戏版本 |
 | `作者：もみじちゃ` | `[Credits] Author`（为空则不显示） |
 | `GitHub: github.com/wakayamachannel/PocketRoles（点击打开）` | `[Credits] RepoUrl`。点击后打开浏览器（为空则不显示） |
 | “仅房主安装即可游玩职业”“参与者无需安装即可加入” | 按房间默认语言显示 |
@@ -794,7 +797,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 职业在原版职业分配完成后，从成为“普通船员”“普通伪装者”的玩家中抽选（成为原版特殊职业的玩家不会获得。GM 模式下的房主和废局的一次性对局不参与抽选）。
 
-与原版职业的关系：科学家、工程师、守护天使、侦察员、大嗓门、变形者、幻象师，以及 2026 年版本加入游戏本体的 **法官（Judge）** 等都是原版职业，不是 PocketRoles 的职业（日志里的 `Judge` 是游戏本体的）。把原版“职业设置”里的人数设为 0，能让更多玩家获得 PocketRoles 的职业。未注册（简易房）的房间不会分配 PocketRoles 的职业（[第 25 章](#25-简易房关闭注册与引导房)）。
+与原版职业的关系：科学家、工程师、守护天使、侦察员、大嗓门、变形者、幻象师、2026 年版本加入游戏本体的 **法官（Judge）**，以及 2026.9.29 加入游戏本体的 **网红（Influencer）** 等都是原版职业，不是 PocketRoles 的职业（日志里的 `Judge` 是游戏本体的）。网红是死亡船员的职业，可以向存活的船员发送图片（这是游戏本体的功能，与 PocketRoles 无关）。把原版“职业设置”里的人数设为 0，能让更多玩家获得 PocketRoles 的职业。未注册（简易房）的房间不会分配 PocketRoles 的职业（[第 25 章](#25-简易房关闭注册与引导房)）。
 
 | 职业 | 阵营 | 说明 | 主要设置（默认值） |
 |---|---|---|---|
@@ -1110,7 +1113,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 Enabled = true                  # 启用 / 停用模组（/mod on|off）
 Language = auto                 # 房间默认语言：auto（跟随游戏语言，v0.5.5 起的默认）| ja | zh | en（玩家可用 /lang 单独更改）
 RegisterAsModdedLobby = true    # MOD 房间注册（即所谓的 +25）。官方规则要求、职业必需。off 违反政策
-IgnoreVersionMismatch = false   # 即使游戏版本与支持版本（2026.8.18）不同也运行模组（风险自负）
+IgnoreVersionMismatch = false   # 即使游戏版本与支持版本（2026.9.29）不同也运行模组（风险自负）
 GameMaster = false              # GM：房主不持有职业，开场动画后立即死亡，只观战
 
 [Chat]
@@ -1797,7 +1800,7 @@ Taro: hat=hat_pk05_Cheese visor=visor_Cat plate=nameplate_Bavarian skin=- pet=-
 
 测试 v0.4b 功能时（PC + 手机两台设备，约 10 分钟）：
 
-1. **标题画面面板**：PC 主菜单右侧出现 PocketRoles 面板（图标、`v0.5.4 / Among Us 2026.8.18`、GitHub 行），点击 GitHub 行会打开浏览器。打开在线菜单时隐藏，返回后重新显示。
+1. **标题画面面板**：PC 主菜单右侧出现 PocketRoles 面板（图标、`v0.5.4 / Among Us 2026.9.29`、GitHub 行），点击 GitHub 行会打开浏览器。打开在线菜单时隐藏，返回后重新显示。
 2. **设置标签页**：房间里的笔记本电脑中“PocketRoles”在最上方，点“原版设置”会展开 3 个原版按钮。职业 / 房间 / 聊天 / 外观 / 房主工具 的分页切换，鼠标悬停在“?”上时左侧说明栏显示说明。
 3. **欢迎语**：手机收到的欢迎语为 2 行 × 3 种语言（该玩家的语言 → 其余两种语言），最后只附带一次“自动翻译已开启…”行，并且没有设置的罗列（用 `/cmd s` 显示）。
 4. **翻译**：手机 **用英文** 发送 `Hello, can I be sheriff?` 之类的消息 → PC 屏幕上出现 `[译] <名字>: …` 的中文翻译。手机收到“Display language switched to English. Type /cmd lang zh to switch back.”，此后发给手机的模组消息变为英文（语言自动识别）。然后 PC 用中文发言 → 手机收到 `[Tr] <房主名>: …` 的英文翻译（为外语玩家翻译）。用 `/cmd lang zh` 可以切换回来。
@@ -1815,11 +1818,11 @@ Taro: hat=hat_pk05_Cheese visor=visor_Cat plate=nameplate_Bavarian skin=- pet=-
 
 ## 24. 游戏版本检查
 
-模组针对 Among Us **2026.8.18** 构建。启动时和标题画面会比较实际的游戏版本（`Application.version`），不一致时：
+模组针对 Among Us **2026.9.29** 构建。启动时和标题画面会比较实际的游戏版本（`Application.version`），不一致时：
 
 - 模组 **自动停用**（不分配职业、不进行通信，可以当原版玩）。
 - 屏幕左上角的显示会附加红字 `(version mismatch)`。
-- 创建房间时房主的聊天中会显示“PocketRoles 适用于 Among Us 2026.8.18（当前 X.X.X）。模组已禁用。可在配置中设置 IgnoreVersionMismatch=true 强制启用。”
+- 创建房间时房主的聊天中会显示“PocketRoles 适用于 Among Us 2026.9.29（当前 X.X.X）。模组已禁用。可在配置中设置 IgnoreVersionMismatch=true 强制启用。”
 - 日志中也会有警告。
 
 游戏更新后，请按 [第 6 章](#6-启动器与更新) 的步骤更新模组副本并重新构建 PocketRoles。

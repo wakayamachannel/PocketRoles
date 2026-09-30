@@ -1035,6 +1035,9 @@ namespace PocketRoles.Chat
                 case RoleTypes.Scientist: return Lang.T("vrole.sci", "科学者", "Scientist");
                 case RoleTypes.Engineer: return Lang.T("vrole.eng", "エンジニア", "Engineer");
                 case RoleTypes.GuardianAngel: return Lang.T("vrole.ga", "守護天使", "Guardian Angel");
+                // 2026.9.29（v19.0.0）で増えた幽霊の役職。本体の enum 名は SpiritGuide ですが、画面に出る名前は
+                // 「インフルエンサー / 网红 / Influencer」です。本体の公式訳をそのまま使っています（tools\terms）。
+                case RoleTypes.SpiritGuide: return Lang.T("vrole.influencer", "インフルエンサー", "Influencer", "网红");
                 case RoleTypes.Shapeshifter: return Lang.T("vrole.ss", "シェイプシフター", "Shapeshifter");
                 case RoleTypes.Noisemaker: return Lang.T("vrole.nm", "ノイズメーカー", "Noisemaker");
                 case RoleTypes.Phantom: return Lang.T("vrole.ph", "ファントム", "Phantom");

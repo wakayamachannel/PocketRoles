@@ -1,6 +1,8 @@
 # HostRoles — Design (v0.2, implementation contract)
 
-Host-only role mod for Among Us **2026.8.18** (Steam x86, IL2CPP, Unity 2022.3.44f1) on **BepInEx 6.0.0-be.735**.
+Host-only role mod for Among Us **2026.9.29** (Steam **x64**, IL2CPP, Unity 2022.3.44f1) on **BepInEx 6.0.0-be.735 (win-x64)**.
+The game became 64-bit in 2026.9.29 — `Among Us.exe`, `GameAssembly.dll`, `UnityPlayer.dll` and `baselib.dll` are all x64 (Unity itself is unchanged), so a 32-bit Windows can no longer run it at all.
+Because of that, BepInEx **must** be the `win-x64` build of be.735: Windows silently ignores a `winhttp.dll` (Doorstop) whose architecture does not match the process — no error, no log, the mod simply never loads. Always check the bitness of `winhttp.dll` before debugging anything else.
 Only the host installs it; all other players are vanilla (PC / Switch / mobile / console).
 Read `TECH-NOTES.md` first (verified wire formats and tricks). The decompiled API of this exact build is at
 `%SCRATCH%/api/AssemblyCSharp/**` (one file per type) with summaries in `%SCRATCH%/api/sigs/*.txt` —
@@ -24,7 +26,7 @@ Read `TECH-NOTES.md` first (verified wire formats and tricks). The decompiled AP
 [BepInPlugin(Id, Name, Version)] [BepInProcess("Among Us.exe")]
 public class HostRolesPlugin : BasePlugin {
   public const string Id = "jp.hostroles.mod"; public const string Name = "HostRoles"; public const string Version = "0.1.0";
-  public const string SupportedGameVersion = "2026.8.18";
+  public const string SupportedGameVersion = "2026.9.29";
   public static ManualLogSource Logger; public static HostRolesPlugin Instance;
   public Harmony Harmony { get; } = new Harmony(Id);
   public override void Load() { Instance = this; Logger = Log; Options.Init(Config); Harmony.PatchAll(Assembly.GetExecutingAssembly()); Log.LogInfo(...); }
@@ -290,10 +292,10 @@ public static class Commands { public static bool Handle(PlayerControl sender, s
 * Welcome text (ja): "この部屋はホスト専用MOD「HostRoles」を使用しています。役職付きの試合になります。/cmd h でヘルプ。有効な役職: …" (+ en line).
 
 ## 10. README.md (owner: docs, Japanese)
-Sections: 概要 (host-only, vanilla players can join, works on Steam), Innersloth の mod ポリシーと公開部屋についての注意 (registration +25, public list likely hidden, join by code, policy quotes with URLs, no monetization, disclaimer text), 必要なもの, 導入手順 (Steam: copy game folder or install BepInEx be.735 x86 zip URL, first launch generates interop, put HostRoles.dll in BepInEx/plugins, launch `Among Us.exe` in the copy — Steam must be running), 遊び方 (create lobby → settings via chat `/set`, `/show`, players use `/cmd n`), 役職一覧 (table), コマンド一覧, 設定ファイル, 既知の制限 (intro shows Impostor for Sheriff/Jackal, commands typed without /cmd are visible to all, console/quick-chat players can read but not type, host migration unsupported, rate-limit kicks), ビルド方法 (dotnet 8 SDK user-local, `dotnet build -c Release`), ライセンス GPL-3.0 + Innersloth disclaimer.
+Sections: 概要 (host-only, vanilla players can join, works on Steam), Innersloth の mod ポリシーと公開部屋についての注意 (registration +25, public list likely hidden, join by code, policy quotes with URLs, no monetization, disclaimer text), 必要なもの, 導入手順 (Steam: copy game folder or install the BepInEx be.735 **win-x64** zip URL (it must match the 64-bit game; a win-x86 `winhttp.dll` is never loaded and fails silently), first launch generates interop, put HostRoles.dll in BepInEx/plugins, launch `Among Us.exe` in the copy — Steam must be running), 遊び方 (create lobby → settings via chat `/set`, `/show`, players use `/cmd n`), 役職一覧 (table), コマンド一覧, 設定ファイル, 既知の制限 (intro shows Impostor for Sheriff/Jackal, commands typed without /cmd are visible to all, console/quick-chat players can read but not type, host migration unsupported, rate-limit kicks), ビルド方法 (dotnet 8 SDK user-local, `dotnet build -c Release`), ライセンス GPL-3.0 + Innersloth disclaimer.
 
 ## 11. Testing
-Compile (`dotnet build -c Release` with `DOTNET_ROOT=%USERPROFILE%\.dotnet`), launch `Desktop\Among Us HostRoles\Among Us.exe`, verify `BepInEx/LogOutput.log` has no `Harmony`/patch errors and `HostRoles … loaded`. Online multi-client tests are not possible in this environment — reviewers must verify logic by reading.
+Compile (`dotnet build -c Release` with `DOTNET_ROOT=%USERPROFILE%\.dotnet`), launch `Desktop\Among Us HostRoles\Among Us.exe`, verify `BepInEx/LogOutput.log` has no `Harmony`/patch errors and `HostRoles … loaded`. If that log is never created, the injector did not run at all: check that `winhttp.dll` in the game folder is the **x64** Doorstop (the x86 one is ignored without any error). Online multi-client tests are not possible in this environment — reviewers must verify logic by reading.
 
 ## 12. File ownership
 | owner | files |

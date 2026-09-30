@@ -11,10 +11,10 @@
 
 | 项目 | 说明 |
 |---|---|
-| Windows 10 / 11 | |
+| Windows 10 / 11（64 位） | 从 2026.9.29 起游戏本体是 64 位的。在 32 位的 Windows 上，Among Us 本身已经无法运行。 |
 | .NET SDK 8.0 | 如果有 `%USERPROFILE%\.dotnet\dotnet.exe`，`build.cmd` 就用它，否则用 PATH 里的 `dotnet`。作者使用 8.0.424。 |
-| Among Us 的副本（Steam 版 2026.8.18） | 模组是按这个版本制作的（`src/PocketRolesPlugin.cs` 里的 `SupportedGameVersion`）。 |
-| 装在副本里的 BepInEx 6.0.0-be.735（Unity.IL2CPP、win-x86） | **启动一次游戏**，BepInEx 就会在 `BepInEx\interop` 里生成 DLL。构建需要这些文件。这时 BepInEx 会从 `unity.bepinex.dev` 下载 Unity 的组件（这是 BepInEx 自己的行为）。 |
+| Among Us 的副本（Steam 版 2026.9.29） | 模组是按这个版本制作的（`src/PocketRolesPlugin.cs` 里的 `SupportedGameVersion`）。 |
+| 装在副本里的 BepInEx 6.0.0-be.735（Unity.IL2CPP、**win-x64**） | **启动一次游戏**，BepInEx 就会在 `BepInEx\interop` 里生成 DLL。构建需要这些文件。这时 BepInEx 会从 `unity.bepinex.dev` 下载 Unity 的组件（这是 BepInEx 自己的行为）。**BepInEx 必须和游戏是同一种位数（64 位）。**详见下面的[游戏更新到新版本时](#游戏更新到新版本时)。 |
 | 网络（第一次构建时，以及生成 interop 的那次游戏启动时） | 生成 interop 时，BepInEx 会像上面那样下载。模组面向 `net6.0`。.NET 8 SDK 不包含 .NET 6 的参考包（`Microsoft.NETCore.App.Ref` 6.0.x 等），所以第一次构建时会从 nuget.org 下载。不使用其他 NuGet 包。 |
 
 最简单的准备方法：把 GitHub Releases 上的 `PocketRoles-Setup-<版本>.zip` 解压到源代码文件夹以外的地方，在那个启动器里按“安装”。
@@ -82,13 +82,68 @@ dotnet build PocketRoles.csproj -c Release -p:NoCopy=true
 开发模式使用 `%USERPROFILE%\.dotnet\dotnet.exe`。
 
 - “仅重新编译”：运行 `dotnet build -c Release`，并把生成的 DLL 放到 `BepInEx\plugins`。
-- “检查 / 更新游戏”：重新复制 Steam 版 → 删除旧的 `BepInEx\interop` 和 `BepInEx\cache` → 启动游戏重新生成 interop → 重新构建。
-  请先启动 Steam。
+- “检查 / 更新游戏”：重新复制 Steam 版 → **确认 BepInEx 和游戏是同一种位数（32 位 / 64 位）** →
+  删除旧的 `BepInEx\interop` 和 `BepInEx\cache` → 启动游戏重新生成 interop → 重新构建。请先启动 Steam。
 
 ### 游戏更新到新版本时
 
-先重新生成 `BepInEx\interop`，再构建（上面的“检查 / 更新游戏”会自动完成）。
+先重新生成 `BepInEx\interop`，再构建（上面的“检查 / 更新游戏”，或者命令行版的 `update-game.cmd` 会自动完成）。
 游戏版本和 `SupportedGameVersion` 不同时，模组不会运行（只有设置 `[General] IgnoreVersionMismatch = true` 时才会运行）。
+
+`update-game.cmd` 由下面 5 个步骤组成。
+
+| 步骤 | 内容 |
+|---|---|
+| [1/5] | 把 Steam 版的游戏文件覆盖到模组用的副本上（`BepInEx`、`dotnet`、`winhttp.dll`、`doorstop_config.ini`、`steam_appid.txt` 会保留不动） |
+| [2/5] | **确认 BepInEx 和游戏是同一种位数（32 位 / 64 位）**（请看下面） |
+| [3/5] | 删除旧的 `BepInEx\interop` 和 `BepInEx\cache` |
+| [4/5] | 启动一次游戏重新生成 interop（请先启动 Steam；出现标题画面后关闭游戏） |
+| [5/5] | 用 `build.cmd` 重新构建模组 |
+
+#### 最需要注意的一点：BepInEx 的位数（32 位 / 64 位）
+
+**游戏更新时，游戏本体的位数有可能改变。**
+2026.9.29（v19.0.0）就真的发生了：Among Us **从 32 位变成了 64 位**。
+
+BepInEx 以 `winhttp.dll` 这个名字挂进游戏。
+**Windows 不会加载与游戏位数不同的 `winhttp.dll`。**
+这时 **不会报任何错误，只是什么都不会发生。** 结果和没装模组完全一样，
+变成“游戏能玩，只有模组不出现”这种最难察觉的情况。
+
+[1/5] 会把 `BepInEx` 文件夹和 `winhttp.dll` 排除在复制之外。
+所以只有游戏变新了，BepInEx 仍然是旧的位数。因此 [2/5] 一定会做确认。
+
+**确认方法**
+
+- 一般来说 `update-game.cmd` 的 [2/5] 会自动检查。它会把 `game` 和 `winhttp` 两边的位数都显示出来，不一致就在那里停止。
+- 手动确认时，读取 PE 头里的 `Machine`。文件偏移 0x3C 处的数值是 PE 头的位置，再往后 4 字节处的 2 个字节就是 `Machine`。
+  `0x014C`（十进制 332）是 32 位，`0x8664`（十进制 34404）是 64 位。
+  把 `Among Us.exe` 和 `winhttp.dll` 都读一遍，两者相同就没问题。
+
+**修复方法**
+
+1. 最简单的办法是使用 StarPocket Client（启动器）的“修复”。它会发现位数不一致，并重新安装匹配的 BepInEx。
+2. 手动修复时，从 builds.bepinex.dev 取得与游戏位数相同的 zip，替换下面 4 项：
+   - `BepInEx\core`
+   - `dotnet`
+   - `winhttp.dll`
+   - `doorstop_config.ini`
+
+   **不要删除 `BepInEx\config`、`BepInEx\plugins` 和 `BepInEx\PocketRoles`。** 设置、模组和语言文件都在这里面。
+3. 替换完成后，删除 `BepInEx\interop` 和 `BepInEx\cache`，再启动一次游戏并重新构建（从 [3/5] 重新开始）。
+
+当前版本（2026.9.29）使用的 BepInEx 如下。
+
+| 项目 | 内容 |
+|---|---|
+| 文件名 | `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735+5fef357.zip` |
+| 大小 | 34,202,062 字节（约 34 MB） |
+| SHA-256 | `badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4` |
+| 来源 | https://builds.bepinex.dev/projects/bepinex_be/735/ |
+| `winhttp.dll` | 26,112 字节（doorstop 4.3.0、64 位） |
+
+BepInEx 的版本本身仍然是 be.735，没有变化，变的只是位数。
+如果你的 `winhttp.dll` 是 22,016 字节，那就是旧的 32 位版本，请替换掉。
 
 ## 2. 发布用 zip（`build-release.ps1`，作者用）
 

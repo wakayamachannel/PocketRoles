@@ -172,11 +172,18 @@ namespace PocketRoles.Net
         private static float _lastNoticeAt = -100f;
         private const float NoticeSpacing = 1.2f;
 
-        /// <summary>RPC ids of RpcCalls in 2026.8.18 (the deprecated 9/10/17/36/37 are not sent by current clients).</summary>
+        /// <summary>
+        /// RPC ids of RpcCalls in 2026.9.29 (the deprecated 9/10/17/36/37 are not sent by current clients).
+        /// ここに無い番号は「普通の Among Us に無い通信」として通報されます（<see cref="Rule.RpcUnknown"/>）。
+        /// **本体が更新されたら必ず見直してください。** 本体の RpcCalls をそのまま写した一覧です。
+        /// 67 = SpiritGuideMessage は 2026.9.29 で増えました（インフルエンサーが送る画像の番号 1〜3 個。画像そのものは流れません）。
+        /// この通信は PlayerControl ではなく ShipStatus 宛てなので、今のフック（PlayerControl.HandleRpc）には届かない見込みですが、
+        /// 届いた時に無実の人を通報しないよう、一覧には入れておきます。
+        /// </summary>
         private static readonly HashSet<byte> VanillaRpcIds = new HashSet<byte>
         {
             0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 31, 32, 33, 34, 35,
-            38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 60, 61, 62, 63, 64, 65, 66,
+            38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 60, 61, 62, 63, 64, 65, 66, 67,
         };
 
         // ------------------------------------------------------------------ gates
@@ -240,7 +247,8 @@ namespace PocketRoles.Net
             {
                 if (pc == null || pc.Data == null || pc.Data.Role == null) continue;
                 var r = pc.Data.Role.Role;
-                if (r == RoleTypes.CrewmateGhost || r == RoleTypes.ImpostorGhost || r == RoleTypes.GuardianAngel) continue;
+                // SpiritGuide（インフルエンサー、2026.9.29 で追加）も幽霊の役職です。Game/RoleReveal.cs の IsGhostRole と同じ一覧。
+                if (r == RoleTypes.CrewmateGhost || r == RoleTypes.ImpostorGhost || r == RoleTypes.GuardianAngel || r == RoleTypes.SpiritGuide) continue;
                 Roles[pc.PlayerId] = r;
                 n++;
             }
@@ -255,7 +263,7 @@ namespace PocketRoles.Net
             {
                 if (pc == null || pc.Data == null || pc.Data.Role == null || Roles.ContainsKey(pc.PlayerId)) continue;
                 var r = pc.Data.Role.Role;
-                if (r == RoleTypes.CrewmateGhost || r == RoleTypes.ImpostorGhost || r == RoleTypes.GuardianAngel) continue;
+                if (r == RoleTypes.CrewmateGhost || r == RoleTypes.ImpostorGhost || r == RoleTypes.GuardianAngel || r == RoleTypes.SpiritGuide) continue;
                 Roles[pc.PlayerId] = r;
                 PocketRolesPlugin.Logger.LogInfo($"CheatDetector: role of #{pc.PlayerId} {Core.Game.NameOf(pc.PlayerId)} taken at intro end: {r}");
             }
@@ -275,7 +283,7 @@ namespace PocketRoles.Net
             {
                 var r = pc.Data.RoleType;
                 if (r == RoleTypes.ImpostorGhost) return RoleTypes.Impostor;
-                if (r == RoleTypes.CrewmateGhost || r == RoleTypes.GuardianAngel) return RoleTypes.Crewmate;
+                if (r == RoleTypes.CrewmateGhost || r == RoleTypes.GuardianAngel || r == RoleTypes.SpiritGuide) return RoleTypes.Crewmate;
                 return r;
             }
             catch (Exception) { return RoleTypes.Crewmate; }

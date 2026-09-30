@@ -11,10 +11,10 @@ If you only want to play, you do not need to build anything. Use the zips on Git
 
 | Item | Details |
 |---|---|
-| Windows 10 / 11 | |
+| Windows 10 / 11 (64-bit) | Since 2026.9.29 the game itself is 64-bit. Among Us no longer runs at all on 32-bit Windows. |
 | .NET SDK 8.0 | `build.cmd` uses `%USERPROFILE%\.dotnet\dotnet.exe` when it exists, otherwise the `dotnet` on PATH. The author uses 8.0.424. |
-| A copy of Among Us (Steam, 2026.8.18) | The mod is made for this version (`SupportedGameVersion` in `src/PocketRolesPlugin.cs`). |
-| BepInEx 6.0.0-be.735 (Unity.IL2CPP, win-x86) in that copy | **Start the game once** and BepInEx generates DLLs in `BepInEx\interop`. The build needs them. While doing this, BepInEx downloads Unity parts from `unity.bepinex.dev` (BepInEx's own behavior). |
+| A copy of Among Us (Steam, 2026.9.29) | The mod is made for this version (`SupportedGameVersion` in `src/PocketRolesPlugin.cs`). |
+| BepInEx 6.0.0-be.735 (Unity.IL2CPP, **win-x64**) in that copy | **Start the game once** and BepInEx generates DLLs in `BepInEx\interop`. The build needs them. While doing this, BepInEx downloads Unity parts from `unity.bepinex.dev` (BepInEx's own behavior). **BepInEx must be the same architecture as the game (64-bit).** See [When the game gets a new version](#when-the-game-gets-a-new-version) below. |
 | Internet (first build, and game starts that generate interop) | When interop is generated, BepInEx downloads as described above. The mod targets `net6.0`. The .NET 8 SDK does not include the .NET 6 reference packs (`Microsoft.NETCore.App.Ref` 6.0.x and others), so the first build downloads them from nuget.org. No other NuGet packages are used. |
 
 The easiest way to prepare: extract `PocketRoles-Setup-<version>.zip` from GitHub Releases somewhere outside the source folder, and press "Install" in that launcher.
@@ -82,13 +82,68 @@ Open `PocketRoles Launcher.cmd` in the same folder as `PocketRoles.csproj` and t
 Developer mode uses `%USERPROFILE%\.dotnet\dotnet.exe`.
 
 - "Rebuild only": runs `dotnet build -c Release` and puts the DLL in `BepInEx\plugins`.
-- "Check / update game": copies the Steam game again -> deletes the old `BepInEx\interop` and `BepInEx\cache` -> starts the game to
-  generate interop again -> rebuilds. Start Steam first.
+- "Check / update game": copies the Steam game again -> **checks that BepInEx has the same architecture (32-bit / 64-bit) as the game** ->
+  deletes the old `BepInEx\interop` and `BepInEx\cache` -> starts the game to generate interop again -> rebuilds. Start Steam first.
 
 ### When the game gets a new version
 
-Generate `BepInEx\interop` again, then build ("Check / update game" above does this).
+Generate `BepInEx\interop` again, then build ("Check / update game" above, or the command-line `update-game.cmd`, does this for you).
 On a game version other than `SupportedGameVersion` the mod stays inactive (it runs only with `[General] IgnoreVersionMismatch = true`).
+
+`update-game.cmd` has these five steps.
+
+| Step | What it does |
+|---|---|
+| [1/5] | Copies the Steam game files over the modded copy (`BepInEx`, `dotnet`, `winhttp.dll`, `doorstop_config.ini` and `steam_appid.txt` are left alone) |
+| [2/5] | **Checks that BepInEx has the same architecture (32-bit / 64-bit) as the game** (read below) |
+| [3/5] | Deletes the old `BepInEx\interop` and `BepInEx\cache` |
+| [4/5] | Starts the game once to generate interop again (start Steam first; close the game when the title screen appears) |
+| [5/5] | Rebuilds the mod with `build.cmd` |
+
+#### The one thing to watch: BepInEx architecture (32-bit / 64-bit)
+
+**A game update can change the architecture of the game itself.**
+It really happened in 2026.9.29 (v19.0.0): Among Us **went from 32-bit to 64-bit**.
+
+BepInEx hooks into the game under the name `winhttp.dll`.
+**Windows will not load a `winhttp.dll` whose architecture differs from the game's.**
+When that happens **there is no error at all - nothing simply happens.** The result is the same as having no mod installed:
+"the game runs, but only the mod is missing", which is the hardest failure to notice.
+
+Step [1/5] excludes the `BepInEx` folder and `winhttp.dll` from the copy.
+So only the game becomes new, while BepInEx stays at the old architecture. That is why [2/5] always checks.
+
+**How to check**
+
+- Normally `update-game.cmd` step [2/5] checks it for you. It prints the architecture of both `game` and `winhttp`, and stops there if they differ.
+- To check by hand, read `Machine` in the PE header. The value at offset 0x3C is where the PE header starts, and the 2 bytes 4 bytes after that are `Machine`.
+  `0x014C` (332 decimal) means 32-bit, `0x8664` (34404 decimal) means 64-bit.
+  Read both `Among Us.exe` and `winhttp.dll`; if they match, you are fine.
+
+**How to fix it**
+
+1. The easiest way is "Repair" in StarPocket Client (the launcher). It notices the mismatch and reinstalls the matching BepInEx.
+2. To fix it by hand, get the zip with the same architecture as the game from builds.bepinex.dev and replace these four:
+   - `BepInEx\core`
+   - `dotnet`
+   - `winhttp.dll`
+   - `doorstop_config.ini`
+
+   **Do not delete `BepInEx\config`, `BepInEx\plugins` or `BepInEx\PocketRoles`.** Your settings, the mod and the language files live there.
+3. After replacing them, delete `BepInEx\interop` and `BepInEx\cache`, start the game once more and rebuild (start again from step [3/5]).
+
+The BepInEx build used for the current version (2026.9.29):
+
+| Item | Value |
+|---|---|
+| File name | `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735+5fef357.zip` |
+| Size | 34,202,062 bytes (about 34 MB) |
+| SHA-256 | `badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4` |
+| Source | https://builds.bepinex.dev/projects/bepinex_be/735/ |
+| `winhttp.dll` | 26,112 bytes (doorstop 4.3.0, 64-bit) |
+
+The BepInEx version itself is still be.735 - only the architecture changed.
+If your `winhttp.dll` is 22,016 bytes, that is the old 32-bit one; replace it.
 
 ## 2. Release zips (`build-release.ps1`, for the author)
 

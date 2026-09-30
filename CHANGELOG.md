@@ -1,6 +1,20 @@
 # Changelog — PocketRoles
 
-Among Us **2026.8.18**（Steam / Windows）向けのホスト専用役職 MOD。日付は日本時間。詳しい説明は `README.md`（日本語）/ `README.zh-CN.md` / `README.en.md`。
+Among Us **2026.9.29**（Steam / Windows）向けのホスト専用役職 MOD。日付は日本時間。詳しい説明は `README.md`（日本語）/ `README.zh-CN.md` / `README.en.md`。
+
+## 未リリース — Among Us 2026.9.29（v19.0.0）対応
+
+- **本体が 32bit から 64bit になりました。これが今回いちばん大きい変更です。** 2026-09-29 の v19.0.0 から、`Among Us.exe`・`GameAssembly.dll`・`UnityPlayer.dll`・`baselib.dll` がすべて 64bit になりました（手元の実物の PE ヘッダで確認）。BepInEx は `winhttp.dll` という名前でゲームに割り込みますが、**Windows はゲームと種類の違う dll を読み込みません**。つまり 32bit の BepInEx が入ったままだと、エラーが出るのではなく **何も起きません**（MOD が無いのと同じ）。いちばん気づきにくい壊れ方なので、下の仕掛けで必ず気づくようにしました。なお **32bit の Windows では Among Us 自体が起動しなくなりました**。Unity は 2022.3.44f1 のままで、そこは変わっていません。
+  - **BepInEx を `win-x86` から `win-x64` に**（版は `6.0.0-be.735` のまま）。ランチャーが固定している値を入れ替えました（`AppInfo.BepZipName` / `BepUrls` / `BepZipSha256` = 34,202,062 バイト・`badef811…`、2026-10-01 に配布元から取って実測）。予備の道に使う `Installer.BepHref` は、種類を書き写すのをやめて **`BepZipName` のファイル名そのものから組み立てる**ようにしました（固定アドレスが 404 になった日に、32bit の方を拾ってこないため）。
+  - **ゲームと種類の違う BepInEx は入れ直します**（`Installer.StepBepInEx` + 新しい `src\Core\PeArch.cs`）。今までは「版が合っていれば飛ばす」だけだったので、**既に入れている人は永久に古いままでした**。PE ヘッダの Machine を見て、ゲームと違えば入れ直します。どちらかが読めない時は何もしません（分からないことを理由に、動いている物を壊さないため）。ログの文 `in_bep_arch` を 3 言語で追加。
+  - **MOD 自身の自己検査にも x64 の指紋を追加**（`SelfScan.DoorstopSha256`）。ここが古いままだと、MOD が x64 の `winhttp.dll` を「BepInEx の物ではない」と判断して、**部屋作成を自分で拒否していました**（実際に一度そうなりました）。x86 の指紋も記録として残してあります。
+  - **`update-game.cmd` に「種類を確かめる」段を追加**（[1/4] → [1/5]、[2/5] が確認）。この手順は `BepInEx` を除外してコピーするので、これが無いと 32bit のローダーが残ったままになります。違っていればそこで止まり、直し方を出します。3 つの実物（64bit 同士・64bit と 32bit・ファイル無し）で動作確認済み。
+- **本体の新しい幽霊役職「インフルエンサー」に対応**（`RoleTypes.SpiritGuide` = 21）。死んだクルーが、生きているクルーに画像を送れる役職です。**既存の役職の番号はひとつもずれていません**（手元の `Assembly-CSharp.dll` から enum の値を直接読んで確認）。幽霊役職として扱う判定 8 か所に足しました（`RoleReveal.IsGhostRole` / `RoleReveal.VanillaRoleName` / `CheatDetector` の役職の記録 2 か所と生きている役職の判定 / `RoleAssignment.LiveRole` と守護天使の差し替え / `Chat.VanillaRoleName`）。役職名は本体の公式訳をそのまま使いました（**インフルエンサー / 网红 / Influencer**。`tools\terms` でゲームの翻訳表から取り出した物）。自作役職の人が本体のインフルエンサーになることはありません（守護天使と同じ扱い）。
+- **新しい通信 RPC 67（`SpiritGuideMessage`）を既知の一覧に追加**（`CheatDetector.VanillaRpcIds`）。一覧に無い番号は「普通の Among Us に無い通信」として通報されるので、入れておかないと**インフルエンサーを使っただけの人が通報される**恐れがありました。中身は画像そのものではなく番号 1〜3 個です。この通信は `PlayerControl` ではなく `ShipStatus` 宛てなので、今のフックには届かない見込みですが、届いた時に無実の人を通報しないよう入れてあります（実機での確認はこれから）。
+- **本体の設定の形式が V11 から V12 に上がりました**（`NormalGameOptionsV11` → `V12`）。ビルドで落ちたのはこの 1 か所だけです（`DleksMap.cs`）。ほかが版に依らない `IGameOptions` で書いてあり、`OptionsDesync` が本体の作った生のバイト列をそのまま複製する作りだったため、直す所がありませんでした。
+- **対応版の表記を 2026.9.29 に**（`PocketRolesPlugin.SupportedGameVersion`、`aegis\Aegis.ps1` の `SupportedGame`、ランチャーの `AppInfo.SupportedGameVersion`、README 3 言語、`docs\BUILDING` 3 言語、`DESIGN.md`、`docs\BEPINEX-PIN.md`、ランチャーの画面）。ソースの中の「2026.8.18 では〜だった」という**実測の記録は残してあります**（その版で確かめた事実なので）。
+- **ランチャーの画面の直し**: 動作環境の「Windows 10（32 bit）」を 64 bit に、「Among Us 2026.8.18（Steam 版、本体は 32 bit）」を 2026.9.29 / 64 bit に（3 言語）。Aegis の行の名前に書いてあった「版が 2026.8.18 か」は、**版を書き写すのをやめて**「対応している版かどうか」にしました（ゲームが更新されるたびに古い番号が一瞬出るため。設定の「V1.0.0（見本）」と同じ壊れ方です）。
+- 検査: MOD のビルド 0 エラー 0 警告、実機（画面も音も出さない起動）で読み込み成功・**Harmony のパッチ 153 個すべて命中**・Error 0 / Warning 0、`check-lang` / `check-files` OK、SelfBanTests 139・OptDefaultsTests 267 いずれも失敗 0、`check-terms` の指摘は 1 件も増えていません（新旧の公式用語 189 語を突き合わせ、**既存の訳は 1 語も変わっていない**ことも確認）。ランチャーは 2496 項目・UI は 2043 項目すべて PASS。
 
 ## v0.5.5 — 2026-09-24
 

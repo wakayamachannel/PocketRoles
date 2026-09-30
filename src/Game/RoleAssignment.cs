@@ -56,7 +56,7 @@ namespace PocketRoles.Game
         private static RoleTypes LiveRole(RoleTypes r)
         {
             if (r == RoleTypes.ImpostorGhost) return RoleTypes.Impostor;
-            if (r == RoleTypes.CrewmateGhost || r == RoleTypes.GuardianAngel) return RoleTypes.Crewmate;
+            if (r == RoleTypes.CrewmateGhost || r == RoleTypes.GuardianAngel || r == RoleTypes.SpiritGuide) return RoleTypes.Crewmate;
             return r;
         }
 
@@ -957,12 +957,13 @@ namespace PocketRoles.Game
                         RoleAssignment.SendGhostRole(__instance);
                         return false;
                     }
-                    if (roleType == RoleTypes.GuardianAngel
+                    if ((roleType == RoleTypes.GuardianAngel || roleType == RoleTypes.SpiritGuide)
                         && (Core.Game.RoleOf(id) != CustomRole.None || Core.Game.IsImpostorTeamKiller(id)))
                     {
                         // Custom-role players never become Guardian Angels, and vanilla decides GA from the host's LOCAL
                         // role table, which shows real impostors as Crewmate when the host is a desync viewer: redirect
                         // both to our own ghost role (View() yields ImpostorGhost / CrewmateGhost per viewer).
+                        // SpiritGuide（インフルエンサー、2026.9.29 で追加）も本体が死んだクルーに配る幽霊の役職なので、同じ扱いにします。
                         RoleAssignment.SendGhostRole(__instance);
                         return false;
                     }

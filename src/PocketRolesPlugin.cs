@@ -21,7 +21,12 @@ namespace PocketRoles
         public const string Id = "jp.pocketroles.mod";
         public const string Name = "PocketRoles";
         public const string Version = "0.5.5";
-        public const string SupportedGameVersion = "2026.8.18";
+        /// <summary>
+        /// この MOD が合わせている本体の版。2026-09-29 の v19.0.0 から Among Us は <b>64bit</b> になりました
+        /// （それまでは 32bit）。そのため BepInEx も win-x64 の方でないと注入されません
+        /// （<see cref="Net.SelfScan.DoorstopSha256"/>、ランチャー側は AppInfo.BepZipName）。
+        /// </summary>
+        public const string SupportedGameVersion = "2026.9.29";
 
         public static ManualLogSource Logger;
         public static PocketRolesPlugin Instance;

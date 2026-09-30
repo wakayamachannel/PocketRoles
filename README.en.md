@@ -12,7 +12,7 @@
 
 <p align="center"><img src="assets/PocketRoles-256.png" width="128" alt="PocketRoles"></p>
 
-**A role mod for Among Us (2026.8.18 / Steam) that only the person who creates the lobby installs.** Your friends keep their everyday Among Us on PC, phone or Switch and just type the room code. Twenty-six roles — Sheriff, Jackal, Jester and more — reach each player privately through their name tag and chat. Settings live in the lobby computer, every notice comes in Japanese / Chinese / English, and lobby time-outs or endless meetings are handled from the host's keyboard. Chat translation is there too, but it is **off by default** and only runs once the host turns it on. Free, non-commercial, source on GitHub (**v0.5.1**).
+**A role mod for Among Us (2026.9.29 / Steam) that only the person who creates the lobby installs.** Your friends keep their everyday Among Us on PC, phone or Switch and just type the room code. Twenty-six roles — Sheriff, Jackal, Jester and more — reach each player privately through their name tag and chat. Settings live in the lobby computer, every notice comes in Japanese / Chinese / English, and lobby time-outs or endless meetings are handled from the host's keyboard. Chat translation is there too, but it is **off by default** and only runs once the host turns it on. Free, non-commercial, source on GitHub (**v0.5.1**).
 
 - **Players install nothing** — the mod runs on the host's PC only. Everyone else joins vanilla and plays as usual
 - **26 roles, whispered in 3 languages** — Sheriff, Mayor, Snitch, Jackal, Jester, Lovers … Role descriptions reach each player privately in Japanese / Chinese / English. Auto-translation of foreign-language chat (combined mode) is **off by default**; `/opt translate.enabled on` turns it on
@@ -334,7 +334,7 @@ Only the host's Among Us is modified. Vanilla clients simply display whatever th
 - The extended vanilla ranges (v0.4b) use the normal vanilla settings sync too: the value the host picks in the settings screen (say a 5-second kill cooldown) shows up unchanged in every player's lobby settings list.
 - Chat translation (v0.4b) sends chat text from the host's PC to Google / DeepL. It is **off by default** and only runs once the host turns it on with "Chat translation" on the Chat page of the settings tab or `/opt translate.enabled on` (then in **combined mode**: foreign-language chat translated into the host's language for everyone, the host's words translated privately for foreign players). `/opt translate off` stops it again ([chapter 13](#13-languages-japanese--chinese--english)).
 - Roles can only be handed out in a **lobby with mod-lobby registration on**. In an unregistered lobby (the "vanilla room") a single private message gets the host disconnected by the server, so roles and private notices are disabled there and only the host tools remain on top of a vanilla game ([chapter 25](#25-vanilla-room-registration-off-and-the-guide-room)).
-- The host's ping display (top left) shows `PocketRoles v0.5.5 (host)` and, in an online lobby, `Lobby mm:ss left`; the in-game mod stamp is shown as well. The title screen shows a **PocketRoles panel** in the big right-hand window (icon, `v0.5.5 / Among Us 2026.8.18`, author, a clickable GitHub line, "Roles for everyone; only the host installs it" / "Players can join with vanilla Among Us") ([chapter 9](#9-pocketroles-settings-panel-in-the-gear-menu)).
+- The host's ping display (top left) shows `PocketRoles v0.5.5 (host)` and, in an online lobby, `Lobby mm:ss left`; the in-game mod stamp is shown as well. The title screen shows a **PocketRoles panel** in the big right-hand window (icon, `v0.5.5 / Among Us 2026.9.29`, author, a clickable GitHub line, "Roles for everyone; only the host installs it" / "Players can join with vanilla Among Us") ([chapter 9](#9-pocketroles-settings-panel-in-the-gear-menu)).
 - Only **Classic** mode is supported (the mod does nothing in Hide n Seek / Seek Fools).
 
 [Chapter 26](#26-what-vanilla-players-see) lists exactly what vanilla players see.
@@ -415,7 +415,7 @@ Nothing here is **transmitted**; players keep the vanilla look.
 | Welcome text editing | `/welcome` with placeholders such as `{roles}` | [14](#14-welcome-message-and-rules-line) |
 | Auto re-host / auto public | Recreate the lobby after a disconnect; make it public a few seconds after creation; `/public now` | [15](#15-auto-re-host-and-auto-public) |
 | Test mode | `/test on` starts with 1 player and stops the win checks; `/assign` forces a role, `/end` ends the game | [23](#23-test-mode-checking-with-one-phone) |
-| Version check | The mod disables itself when the game version is not the supported one (2026.8.18) | [24](#24-game-version-check) |
+| Version check | The mod disables itself when the game version is not the supported one (2026.9.29) | [24](#24-game-version-check) |
 | Safe mode | A low-traffic mode for lobbies created with registration off (`/opt register off`; since v0.4e a "vanilla room" without roles) | [25](#25-vanilla-room-registration-off-and-the-guide-room) |
 | Launcher | Update, build and start from the desktop "PocketRoles Launcher" (extended into an installer for friends in v0.4b) | [6](#6-launcher-and-updates) |
 | Credit line | Author name and URL at the bottom right of the main menu (`[Credits]`; the fallback of the panel since v0.4b) | [12](#12-config-file) |
@@ -489,8 +489,8 @@ PocketRoles is free and non-commercial. Do not monetize the mod or lobbies that 
 
 | Item | Details |
 |---|---|
-| Game | Steam Among Us **2026.8.18** (Windows; the game itself is **32-bit**) |
-| BepInEx | **6.0.0-be.735**, Unity.IL2CPP, **win-x86**<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735%2B5fef357.zip> (the launcher downloads it) |
+| Game | Steam Among Us **2026.9.29** (Windows; the game itself is **64-bit** — it changed from 32-bit to 64-bit in 2026.9.29) |
+| BepInEx | **6.0.0-be.735**, Unity.IL2CPP, **win-x64**<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735%2B5fef357.zip> (the launcher downloads it)<br>34,202,062 bytes / SHA-256 `badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4` |
 | The mod | `PocketRoles.dll` (inside `PocketRoles-<ver>.zip` on GitHub Releases; the launcher fetches it. Building it yourself needs the .NET 8 SDK) |
 | Launcher | `PocketRoles-Setup-<ver>.zip` (GitHub Releases). Needs PowerShell 5.1 and the .NET Framework (both part of Windows 10 / 11). No administrator rights |
 | Other | The Steam client must be running when the game starts. Downloads, update checks and chat translation need an internet connection |
@@ -503,6 +503,8 @@ Players need **nothing**.
 
 Either way the layout is a **copy of the Steam game folder** with BepInEx and the mod inside it. The Steam copy stays vanilla, so you can join other people's lobbies normally and Steam's automatic updates never break the modded copy.
 
+> **Always use the win-x64 build of BepInEx.** Among Us became 64-bit in 2026.9.29. If you install the 32-bit (win-x86) BepInEx, Windows cannot load its `winhttp.dll`, so **the mod simply does nothing and no error is shown** (the game still starts normally, which makes this easy to miss). If you are upgrading from an older setup, overwrite the old `winhttp.dll`, `doorstop_config.ini` and `BepInEx\core` with the x64 build. The launcher's "Install" and "Check for updates" do this for you.
+
 ### 5.1 Recommended: install with the launcher (PocketRoles-Setup zip)
 
 1. Download **`PocketRoles-Setup-<version>.zip`** from GitHub Releases (<https://github.com/wakayamachannel/PocketRoles/releases>).
@@ -510,7 +512,7 @@ Either way the layout is a **copy of the Steam game folder** with BepInEx and th
 3. **Double-click "PocketRoles Launcher.cmd"**. If Windows shows "Windows protected your PC" (SmartScreen) on the first run, click **"More info" → "Run anyway"**. It appears because no code-signing certificate is used; it is not malware.
 4. Press **"Install"** in the launcher. It does the following automatically (a few minutes; progress is shown in the box at the bottom):
    1. Finds your Steam Among Us (a folder picker appears when it cannot) and copies it to `Desktop\Among Us PocketRoles` (about 1 GB). When the Desktop is backed up by OneDrive the copy goes to `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` instead (the argument `-GameDir` lets you pick any folder)
-   2. Downloads BepInEx 6.0.0-be.735 (win-x86) from builds.bepinex.dev and extracts it
+   2. Downloads BepInEx 6.0.0-be.735 (**win-x64**) from builds.bepinex.dev and extracts it
    3. Fetches `PocketRoles-<ver>.zip` from the latest GitHub release and puts it in place (a `PocketRoles-<ver>.zip` next to the launcher is used instead, so offline installs work).
    4. Creates the "PocketRoles Launcher" shortcut on the Desktop
 5. **Start Steam, then press "Launch"**. The first launch takes **1–2 minutes** to reach the title screen while BepInEx generates interop (if a black console window appears in between, do not close it).
@@ -610,9 +612,10 @@ Auto launch: append ` -AutoLaunch` to the shortcut's target and the launcher pre
 **Update flow (after an Among Us update, developer mode)**: "Check / update game" in the launcher (or the command-line `update-game.cmd`) does the following. **Close the game and keep Steam running.**
 
 1. Copy the Steam game files into the modded copy (`BepInEx`, `dotnet`, `winhttp.dll`, `doorstop_config.ini`, `steam_appid.txt` are not overwritten, so config, plugins, language files and cosmetics stay)
-2. Delete the old `BepInEx\interop` and `BepInEx\cache`
-3. Start the game to regenerate interop (1–3 minutes; the launcher closes the game automatically once the log says `Chainloader startup complete` — with `update-game.cmd` close it yourself once the title screen appears)
-4. Rebuild `PocketRoles` (same as `build.cmd`)
+2. **Check that BepInEx matches the game's architecture (32-bit / 64-bit)** — step 1 leaves BepInEx alone, so a game that changed architecture has to be caught here. Windows does not load a `winhttp.dll` of the other architecture, so **no error appears and the mod simply never runs** (this really happened: 2026.9.29 went from 32-bit to 64-bit). `update-game.cmd` checks it and stops if they differ
+3. Delete the old `BepInEx\interop` and `BepInEx\cache`
+4. Start the game to regenerate interop (1–3 minutes; the launcher closes the game automatically once the log says `Chainloader startup complete` — with `update-game.cmd` close it yourself once the title screen appears)
+5. Rebuild `PocketRoles` (same as `build.cmd`)
 
 When the game API changed, the build fails. The launcher shows the first error lines; ask for "PocketRoles をアップデート対応して" (update PocketRoles for the new version) with those lines. Until it is fixed you cannot play online with the mod (the vanilla Steam version still works).
 
@@ -774,7 +777,7 @@ The big right-hand window of the main menu (where vanilla shows the Among Us log
 | Line | Content |
 |---|---|
 | Icon and "PocketRoles" | The embedded `PocketRoles-256.png` |
-| `v0.5.5 / Among Us 2026.8.18` | Mod version and supported game version |
+| `v0.5.5 / Among Us 2026.9.29` | Mod version and supported game version |
 | `by もみじちゃ` | `[Credits] Author` (omitted when empty) |
 | `GitHub: github.com/wakayamachannel/PocketRoles (click to open)` | `[Credits] RepoUrl`; clicking opens the browser (omitted when empty) |
 | "Roles for everyone; only the host installs it" / "Players can join with vanilla Among Us" | In the lobby language |
@@ -790,7 +793,7 @@ The big right-hand window of the main menu (where vanilla shows the Among Us log
 
 Roles are drawn, after the vanilla role selection, among the players who became a plain Crewmate or plain Impostor (players with a vanilla special role never get one; the Game Master host and the throwaway haison game are excluded).
 
-Vanilla roles: Scientist, Engineer, Guardian Angel, Tracker, Noisemaker, Shapeshifter, Phantom and the **Judge** added to the game in 2026 are vanilla roles, not PocketRoles roles (a `Judge` in the log is the game's own). Setting their counts to 0 in the vanilla "Role Settings" leaves more players for PocketRoles roles. In an unregistered lobby (vanilla room) no PocketRoles role is handed out ([chapter 25](#25-vanilla-room-registration-off-and-the-guide-room)).
+Vanilla roles: Scientist, Engineer, Guardian Angel, Tracker, Noisemaker, Shapeshifter, Phantom, the **Judge** added to the game in 2026 and the **Influencer** added to the game in 2026.9.29 are vanilla roles, not PocketRoles roles (a `Judge` in the log is the game's own). The Influencer is a ghost crewmate role that can send images to living crewmates; it is a vanilla feature and PocketRoles is not involved in it. Setting their counts to 0 in the vanilla "Role Settings" leaves more players for PocketRoles roles. In an unregistered lobby (vanilla room) no PocketRoles role is handed out ([chapter 25](#25-vanilla-room-registration-off-and-the-guide-room)).
 
 | Role | Team | Description | Main settings (default) |
 |---|---|---|---|
@@ -1106,7 +1109,7 @@ Out-of-range values are clamped. on / off also accept `1`/`0`, `true`/`false`, `
 Enabled = true                  # mod on / off (/mod on|off)
 Language = auto                 # lobby default language: auto (follow the game's language; the default since v0.5.5) | ja | zh | en (players pick their own with /lang)
 RegisterAsModdedLobby = true    # mod-lobby registration (the so-called +25): required by Innersloth's policy and for roles; off violates it
-IgnoreVersionMismatch = false   # keep the mod active on a game version other than 2026.8.18 (at your own risk)
+IgnoreVersionMismatch = false   # keep the mod active on a game version other than 2026.9.29 (at your own risk)
 GameMaster = false              # Game Master: the host gets no role, dies right after the intro and only spectates / moderates
 
 [Chat]
@@ -1793,7 +1796,7 @@ Trying the v0.4 tools:
 
 Trying the v0.4b features (PC + phone, about 10 minutes):
 
-1. **Title-screen panel**: the PC's main menu shows the PocketRoles panel on the right (icon, `v0.5.5 / Among Us 2026.8.18`, GitHub line); clicking the GitHub line opens the browser. It hides while the online menu is open and returns afterwards.
+1. **Title-screen panel**: the PC's main menu shows the PocketRoles panel on the right (icon, `v0.5.5 / Among Us 2026.9.29`, GitHub line); clicking the GitHub line opens the browser. It hides while the online menu is open and returns afterwards.
 2. **Settings tab**: in the lobby laptop "PocketRoles" is the top button and "Vanilla settings" expands the three vanilla buttons. Switch the Roles / Lobby / Chat / Looks / Host tools pages; hovering a "?" writes help into the left info box.
 3. **Welcome**: the phone's welcome arrives as 2 lines × 3 languages (the player's language first, then the two others) with the "Auto-translation is on …" line once at the end, and without the settings dump (`/cmd s` shows it).
 4. **Translation**: from the phone write something **in English** such as `Hello, can I be sheriff?` (with a Japanese or Chinese lobby language) → the PC shows `[訳] <name>: …` / `[译] …` with the translation. The phone receives "Display language switched to English. Type /cmd lang ja to switch back." and mod messages to the phone are in English from then on (auto-detect). Then write in the lobby language on the PC → the phone receives `[Tr] <host name>: …` in English (translate for players). `/cmd lang ja` switches back.
@@ -1811,11 +1814,11 @@ The host alone can start, so the host's own role display and settings can be che
 
 ## 24. Game version check
 
-The mod is built for Among Us **2026.8.18**. On load and on the title screen it compares the real game version (`Application.version`); when it differs:
+The mod is built for Among Us **2026.9.29**. On load and on the title screen it compares the real game version (`Application.version`); when it differs:
 
 - The mod stays **inactive** (no roles, no traffic; vanilla play works).
 - The top-left display carries a red `(version mismatch)`.
-- Creating a lobby shows "PocketRoles is made for Among Us 2026.8.18 (this game is X.X.X). The mod is disabled; …" in the host's chat.
+- Creating a lobby shows "PocketRoles is made for Among Us 2026.9.29 (this game is X.X.X). The mod is disabled; …" in the host's chat.
 - A warning is logged.
 
 After a game update follow [chapter 6](#6-launcher-and-updates) to update the modded copy and rebuild PocketRoles.
