@@ -25,6 +25,6 @@ labels: bug
 
 ## ログ / 日志 / Logs
 
-ランチャーの「報告 zip を作る」で作った zip をここにドラッグしてください（`BepInEx/LogOutput.log` が入っています）。
-请把启动器生成的报告 zip 拖到这里（包含 `BepInEx/LogOutput.log`）。
-Drag the report zip made by the launcher here (it contains `BepInEx/LogOutput.log`).
+報告 zip とログは、ここに貼らないでください（Issue はだれでも見られます）。一緒に遊んだ人の名前やフレンドコードが入っています。ランチャーの「報告 zip を作る」で作った zip はメール（`pocketroles.report@gmail.com`）で送り、ここには「メールで送りました」と書いてください。
+请不要把报告 zip 和日志贴在这里（任何人都能看到 Issue）。里面有一起玩的人的名字和好友编号。请把启动器“生成报告 zip”生成的 zip 用邮件发到 `pocketroles.report@gmail.com`，并在这里写上“已用邮件发送”。
+Do not attach the report zip or logs here (everyone can read issues). They contain the names and friend codes of the people you played with. E-mail the zip made with "Create report zip" in the launcher to `pocketroles.report@gmail.com`, and write "sent by e-mail" here.

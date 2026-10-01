@@ -8,6 +8,13 @@
 - 参与的每个人都要遵守[行为准则（CODE_OF_CONDUCT.md）](CODE_OF_CONDUCT.md#简体中文)。
 - 谁可以做什么，写在[角色（docs/ROLES.zh-CN.md）](docs/ROLES.zh-CN.md)里。
 
+## 第一步
+
+- 适合第一次参与的 issue 都标有 **good first issue**，每个都能用一个 Pull Request 完成：<https://github.com/wakayamachannel/PocketRoles/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22>
+- 希望有人帮忙的 issue（稍大一些的、新版本的测试）标有 **help wanted**：<https://github.com/wakayamachannel/PocketRoles/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22>
+- 决定要做哪个 issue 后，请在那个 issue 里留言说一声“我来做”（避免两个人做同一件事）。不做了也请说一声。
+- 帮忙是无偿的。有空时做多少都可以，可以拒绝，也可以中途退出。
+
 ## 可以帮忙的事
 
 ### 1. 修改翻译
@@ -31,6 +38,11 @@
 - **模组本体（`PocketRoles.dll`）无法在公开的 GitHub Actions 上构建。** 因为游戏文件属于 Innersloth，不能放在公开的地方。
   Pull Request 的自动检查只检查语言文件和不能提交的文件。构建和在游戏里的测试，会在采用之前在作者的电脑上进行。
 - 自己无法构建时也可以提交 Pull Request。请写上你是怎么确认的（以及没能确认的部分）。
+
+### 4. 试玩新版本（测试）
+
+- 发布新版本时，我们会在标题带 `[test]` 的 issue 里写明希望测试的内容（步骤和结果的写法也在里面）。
+- 结果请写在那个 issue 的评论里。不要贴报告 zip、日志、好友编号或别人的名字。报告 zip 里也有一起玩的人的名字等记录，所以只在那一局只用了你自己的设备时，才用邮件（`pocketroles.report@gmail.com`）发送报告 zip。
 
 ## 怎样提交 Pull Request
 
@@ -85,11 +97,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-files.ps1 -BaseR
 - 回复一般需要一周左右。翻译的小修改有时会更快。大的修改，或正在准备发布时，会更久。
 - 如果两周后还没有回复，请在 Pull Request 里留言。
 - 采用的修改会在下一次发布（新版本）时送到大家手里，合并后不会马上生效。
+- 采用时，作者会把你改过的地方放进准备中的新版本，在 Pull Request 里留言后关闭。所以可能显示为“Closed”而不是“Merged”，这并不代表没有采用。
 
 ## 致谢（CHANGELOG）
 
 采用的修改，会在 [CHANGELOG.md](CHANGELOG.md) 对应版本的地方，用你的 GitHub 名字（@名字）写上感谢。
 如果不想写上名字，请在 Pull Request 里说明（模板里的“致谢”部分）。
+致谢只有这个名字。没有报酬、礼物或游戏里的特权。
 
 ## 许可证（GPL-3.0）
 
@@ -120,3 +134,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-files.ps1 -BaseR
 
 - 提问：`pocketroles.report+help@gmail.com`，或官方 Discord「PocketRoles 役職部屋」 <https://discord.gg/ahNvRMVeHP>
 - 关于某个 Pull Request 的问题，请在那个 Pull Request 的评论里问。
+- GitHub 打不开或很慢时：目前没有 Gitee 等镜像。请把想改的地方（哪个文件的哪一句、想怎么改）用邮件发到 `pocketroles.report+help@gmail.com`，或在 bilibili 的 PocketRoles 视频下留言（[安装篇](https://www.bilibili.com/video/BV17obV6CESH)、[玩法篇](https://www.bilibili.com/video/BV1qobV6kERQ)）。Discord 在中国大陆可能无法使用。作者看不懂中文，会用翻译工具阅读，回复一般需要一周左右。

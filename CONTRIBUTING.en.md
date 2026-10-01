@@ -8,6 +8,13 @@ This page explains how you can help, and how your change gets into PocketRoles.
 - Everyone who takes part follows the [Code of Conduct (CODE_OF_CONDUCT.md)](CODE_OF_CONDUCT.md#english).
 - Who can do what is in [Roles (docs/ROLES.en.md)](docs/ROLES.en.md).
 
+## First steps
+
+- Issues for first-time helpers have the **good first issue** label. Each one fits in a single pull request: <https://github.com/wakayamachannel/PocketRoles/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22>
+- Issues where help is wanted (a bit bigger, or testing a new version) have the **help wanted** label: <https://github.com/wakayamachannel/PocketRoles/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22>
+- When you pick an issue, leave a short comment such as "I'll take this" (so two people do not do the same work). If you stop, please say so too.
+- Helping is unpaid. Do what you can, when you can. You can say no, and you can stop at any time.
+
 ## What you can do
 
 ### 1. Fix translations
@@ -31,6 +38,11 @@ This page explains how you can help, and how your change gets into PocketRoles.
 - **The mod itself (`PocketRoles.dll`) cannot be built on public GitHub Actions.** The game files belong to Innersloth and cannot be put in a public place.
   The automatic pull-request check only looks at the text files and at files that must not be committed. Building and testing in the game happen on the author's PC before a change is taken in.
 - You can send a pull request even if you cannot build it yourself. Please write how you tested it (and what you could not test).
+
+### 4. Test a new version
+
+- When a new version comes out, what we would like tested is written in an issue whose title starts with `[test]` (with the steps and how to write the result).
+- Write your result as a comment on that issue. Do not paste report zips, logs, friend codes or other people's names. A report zip also holds the names of the people you played with, so e-mail one (`pocketroles.report@gmail.com`) only from a game played on your own devices only.
 
 ## How to send a pull request
 
@@ -85,11 +97,13 @@ The author decides whether to take a change in (merge it). What should be fixed 
 - Expect an answer in about a week. Small translation fixes can be faster. Big changes, or times when a release is being prepared, take longer.
 - If there is no answer after two weeks, please comment on your pull request.
 - A change reaches players with the next release (new version), not right after it is merged.
+- When a change is taken in, the author puts it into the version being prepared, comments on the pull request and then closes it. So it may show "Closed" instead of "Merged". That does not mean it was turned down.
 
 ## Thanks (CHANGELOG)
 
 For a change that is taken in, we thank you in [CHANGELOG.md](CHANGELOG.md) under that version, with your GitHub name (@name).
 If you do not want your name there, write that in the pull request (the "Thanks" part of the template).
+Your name there is the only thanks: there is no money, no gift and no in-game perk.
 
 ## Licence (GPL-3.0)
 
@@ -120,3 +134,4 @@ If it was a key or a token, stop using that key and make a new one (removing it 
 
 - Questions: `pocketroles.report+help@gmail.com`, or the official Discord "PocketRoles 役職部屋" <https://discord.gg/ahNvRMVeHP>
 - Questions about a pull request: ask in a comment on that pull request.
+- If GitHub does not open or is very slow: there is no mirror (no Gitee copy). E-mail what you would like to fix (which file, which sentence, and how) to `pocketroles.report+help@gmail.com`. From China, a comment on the PocketRoles videos on bilibili works too ([install](https://www.bilibili.com/video/BV17obV6CESH), [how to play](https://www.bilibili.com/video/BV1qobV6kERQ)).

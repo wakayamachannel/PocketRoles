@@ -8,6 +8,13 @@ PocketRoles を手伝ってくれて、ありがとうございます。翻訳�
 - 参加するみんなは[行動規範（CODE_OF_CONDUCT.md）](CODE_OF_CONDUCT.md)を守ってください。
 - だれが何をできるかは[役割（docs/ROLES.md）](docs/ROLES.md)にあります。
 
+## 最初の一歩
+
+- はじめての人向けの課題には **good first issue** のラベルを付けています。どれも 1 つの Pull Request で終わる大きさです: <https://github.com/wakayamachannel/PocketRoles/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22>
+- 手伝ってほしい課題（少し大きめのもの・新しい版の試験）には **help wanted** を付けています: <https://github.com/wakayamachannel/PocketRoles/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22>
+- やる課題を決めたら、その課題に「やります」と一言コメントしてください（2 人が同じ課題をしないためです）。やめる時も一言ください。
+- 手伝いは無償です。できる時に、できる分だけで大丈夫です。断っても、途中でやめてもかまいません。
+
 ## 手伝えること
 
 ### 1. 翻訳を直す
@@ -31,6 +38,11 @@ PocketRoles を手伝ってくれて、ありがとうございます。翻訳�
 - **MOD 本体（`PocketRoles.dll`）は、公開の GitHub Actions ではビルドできません。** ゲームのファイルは Innersloth のもので、公開の場所には置けないからです。
   Pull Request の自動チェックが見るのは、言葉のファイルと、入れてはいけないファイルだけです。ビルドとゲームでのテストは、取り込む前に作者の PC で行います。
 - 自分でビルドできない時も、Pull Request は出せます。どう確かめたか（確かめられなかったこと）を書いてください。
+
+### 4. 新しい版を試す
+
+- 新しい版を出す時に、試してほしいことを、題に `[test]` の付いた課題に書きます（手順と結果の書き方もそこにあります）。
+- 結果はその課題のコメントに書いてください。報告 zip・ログ・フレンドコード・ほかの人の名前は貼らないでください。報告 zip には一緒に遊んだ人の名前なども入るので、メール（`pocketroles.report@gmail.com`）で送るのは、自分の機器だけで遊んだ試合の物だけにしてください。
 
 ## Pull Request の出し方
 
@@ -85,11 +97,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-files.ps1 -BaseR
 - 返事の目安は 1 週間くらいです。翻訳の小さな直しは、もっと早いこともあります。大きな変更や、リリースの準備中は長くかかります。
 - 2 週間たっても返事がない時は、Pull Request にコメントしてください。
 - 取り込んだ変更は、次のリリース（新しい版）でみんなに届きます。取り込んですぐには届きません。
+- 取り込む時は、作者が直した所を準備中の新しい版に入れ、Pull Request にコメントしてから閉じます。そのため、表示が「Merged」ではなく「Closed」になることがあります。断ったという意味ではありません。
 
 ## お礼（CHANGELOG）
 
 取り込んだ変更は、[CHANGELOG.md](CHANGELOG.md) のその版のところに、あなたの GitHub の名前（@名前）でお礼を書きます。
 名前をのせたくない時は、Pull Request にそう書いてください（ひな形の「お礼」のところ）。
+お礼はこの名前だけです。お金・物・ゲームの中の特典はありません。
 
 ## ライセンス（GPL-3.0）
 
@@ -120,3 +134,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\check-files.ps1 -BaseR
 
 - 質問: `pocketroles.report+help@gmail.com`、または公式 Discord「PocketRoles 役職部屋」 <https://discord.gg/ahNvRMVeHP>
 - Pull Request のことは、その Pull Request のコメントで聞いてください。
+- GitHub が開けない・遅い時: Gitee などのミラーはありません。直したい所（どのファイルのどの文を、どう直したいか）をメール（`pocketroles.report+help@gmail.com`）で送ってください。中国からは、bilibili の PocketRoles の動画へのコメントでも受け付けます（[安装篇](https://www.bilibili.com/video/BV17obV6CESH)・[玩法篇](https://www.bilibili.com/video/BV1qobV6kERQ)）。
