@@ -2,6 +2,8 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
+⚠️ **お知らせ（2026-10-01）: Among Us 2026.9.29 の更新（本体が 64bit に変わりました）に、PocketRoles はまだ対応していません。** いま対応版を準備しています。準備ができたら、ここでお知らせします。ふつうの Among Us は、いつもどおり遊べます。
+
 🚫 部屋で「[Aegis] … 入室制限中 …」と出て、部屋から出された人は → **[入室制限された人へ](#restricted)** | English: [Restricted?](README.en.md#restricted) | 中文: [致被限制进入房间的人](README.zh-CN.md#restricted)
 
 ▶ 動画: [導入編（YouTube・1 分半）](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [遊び方編（YouTube・3 分半）](https://www.youtube.com/watch?v=UyvmPzYSrRM)　中文: [安装篇（bilibili）](https://www.bilibili.com/video/BV17obV6CESH) / [玩法篇（bilibili）](https://www.bilibili.com/video/BV1qobV6kERQ)

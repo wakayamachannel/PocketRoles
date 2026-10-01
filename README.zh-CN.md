@@ -2,6 +2,8 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
+⚠️ **公告（2026-10-01）：PocketRoles 目前还不支持 Among Us 2026.9.29 的更新（游戏本体已改为 64 位）。** 我们正在准备支持的版本，完成后会在这里通知大家。普通的 Among Us 可以照常游玩。
+
 🚫 在房间里看到“[Aegis] … 被限制进入 …”后被移出了？→ **[致被限制进入房间的人](#restricted)** | 日本語: [入室制限された人へ](README.md#restricted) | English: [Restricted?](README.en.md#restricted)
 
 ▶ 视频: [安装篇（bilibili，1 分半）](https://www.bilibili.com/video/BV17obV6CESH) / [玩法篇（bilibili，3 分半）](https://www.bilibili.com/video/BV1qobV6kERQ)　日本語: [导入篇（YouTube）](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [玩法篇（YouTube）](https://www.youtube.com/watch?v=UyvmPzYSrRM)

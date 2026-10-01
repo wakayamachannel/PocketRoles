@@ -2,6 +2,8 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
+⚠️ **Notice (2026-10-01): PocketRoles does not support the Among Us 2026.9.29 update yet (the game is now 64-bit).** We are preparing a version that does and will announce it here when it is ready. Regular Among Us works as usual.
+
 🚫 Removed from a room after an "[Aegis]" notice? → **[Restricted?](#restricted)** | 日本語: [入室制限された人へ](README.md#restricted) | 中文: [致被限制进入房间的人](README.zh-CN.md#restricted)
 
 ▶ Videos: [Install (YouTube, Japanese subtitles, 1.5 min)](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [How to play (YouTube, 3.5 min)](https://www.youtube.com/watch?v=UyvmPzYSrRM) · Chinese: [Install (bilibili)](https://www.bilibili.com/video/BV17obV6CESH) / [How to play (bilibili)](https://www.bilibili.com/video/BV1qobV6kERQ)
