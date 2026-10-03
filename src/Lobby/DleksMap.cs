@@ -121,7 +121,15 @@ namespace PocketRoles.Lobby
             if (r != null && r.flipX != flip) r.flipX = flip;
         }
 
-        private static NormalGameOptionsV11 NormalOptions()
+        /// <summary>
+        /// 本体の設定そのもの。<b>型の名前に本体の設定の版が入っている唯一の場所です</b>（2026.8.18 は V11、
+        /// 2026.9.29 は V12）。ゲームが更新されて設定の形式が上がると、ここだけがビルドで落ちます。
+        /// ほかの場所が版に依らない <c>IGameOptions</c> で書いてあるのは意図的で、
+        /// <c>OptionsDesync</c> は本体が作った生のバイト列をそのまま複製する（形式を自分で組み立てない）ので、
+        /// 版が上がっても直す所がありません。ここは地図の差し替え（Dleks）で MapId を直接読み書きするため、
+        /// どうしても具体的な型が要ります。
+        /// </summary>
+        private static NormalGameOptionsV12 NormalOptions()
         {
             var gom = GameOptionsManager.Instance;
             if (gom == null || gom.currentGameMode != GameModes.Normal) return null;

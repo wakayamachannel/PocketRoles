@@ -1,0 +1,244 @@
+Third-party software in PocketRoles-<version>.zip / 同梱している他の人のソフトウェア / 随附的第三方软件
+=====================================================================================================
+
+【日本語】
+v0.5.6 から、この zip には PocketRoles のほかに、BepInEx 6.0.0-be.735（win-x64）の一式がそのまま入っています。
+Among Us が 2026.9.29 から 64bit になったので、今までのランチャーの「更新を確認」でも 64bit 用の BepInEx に
+入れ替わるようにするためです。下の部品は、それぞれ自分の許諾のままで、PocketRoles の GPL-3.0-or-later とは別です。
+許諾の全文はこのフォルダにあります（GPL-3.0 の全文は zip のいちばん上の LICENSE）。
+dotnet\coreclr.dll と dotnet\Microsoft.DiaSymReader.Native.amd64.dll の 2 つは、Microsoft の「.NET Library License」
+（全文は MS-DOTNET-LIBRARY-LICENSE.txt と MS-DOTNET-LIBRARY-LICENSE-dotnet.microsoft.com.htm）でも配られています。
+この zip からこの 2 つを受け取った人も、その条件に従ってください（くわしくは下の英語の 15・16 番と
+「Conditions of the Microsoft .NET Library License」）。
+
+【中文 (简体)】
+自 v0.5.6 起，本 zip 除 PocketRoles 外还原样包含 BepInEx 6.0.0-be.735（win-x64）整套文件。
+因为 Among Us 从 2026.9.29 起变为 64 位，这样原来的启动器按“检查更新”也能换成 64 位的 BepInEx。
+下列组件各自保持自己的许可，与 PocketRoles 的 GPL-3.0-or-later 无关。许可全文在本文件夹中
+（GPL-3.0 全文是 zip 最上层的 LICENSE）。
+其中 dotnet\coreclr.dll 和 dotnet\Microsoft.DiaSymReader.Native.amd64.dll 这两个文件也适用 Microsoft 的
+“.NET Library License”（全文见 MS-DOTNET-LIBRARY-LICENSE.txt 和 MS-DOTNET-LIBRARY-LICENSE-dotnet.microsoft.com.htm）。
+从本 zip 得到这两个文件的人也必须遵守这些条款（详见下方英文的第 15、16 项和
+“Conditions of the Microsoft .NET Library License”）。
+
+[English]
+Since v0.5.6 this zip carries, besides PocketRoles, the complete BepInEx 6.0.0-be.735 (win-x64) unchanged.
+Among Us is 64-bit since 2026.9.29; bundling the 64-bit BepInEx lets the old launcher's "Check for updates"
+switch to it. Each component below keeps its own licence, separate from PocketRoles' GPL-3.0-or-later.
+The full licence texts are in this folder (the GPL-3.0 text is LICENSE at the top of the zip).
+dotnet\coreclr.dll and dotnet\Microsoft.DiaSymReader.Native.amd64.dll also come under Microsoft's .NET Library
+License (full texts: MS-DOTNET-LIBRARY-LICENSE.txt and MS-DOTNET-LIBRARY-LICENSE-dotnet.microsoft.com.htm); anyone
+who receives them from this zip must follow those terms too (entries 15 and 16, and "Conditions of the Microsoft .NET
+Library License" below).
+
+
+Where the bundled files come from
+---------------------------------
+BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735+5fef357.zip
+  from https://builds.bepinex.dev/projects/bepinex_be/735/
+  34,202,062 bytes, SHA-256 badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4
+Every file of that zip except changelog.txt is in this zip byte for byte (build-release.ps1 checks the SHA-256 of the
+zip before it copies anything). BepInEx\config\ is never bundled.
+
+
+Components (files in this zip / version / licence / copyright notice / source code)
+-----------------------------------------------------------------------------------
+How each line was checked: the version and the copyright notice are read from the DLL's own version resource (where an
+entry also quotes the copyright line of a licence file, it says so); the licence from the NuGet package of the same
+version (its licence expression or licence file). On 2026-10-01 the licences of entries 1, 2, 3, 7, 13, 14 and 15 were
+also read upstream, from the licence file at the tag or commit of that version (named in each entry); the terms of
+entry 16 and of coreclr.dll (entry 15) were read on the pages named there, the same day. Entries 4, 5, 6, 8, 9, 10, 11
+and 12 were checked against their NuGet packages only. Lines with the mark UNVERIFIED (in square brackets) are still
+open and must be settled before a release; remove the mark when a line is settled (build-release.ps1 and
+tools\sign-definitions.ps1 refuse to sign while any mark is left in this folder).
+
+1. Unity Doorstop 4.3.0 (NeighTools), tag v4.3.0, commit d061d7eabe9fc36140e7239955515801e2b9db12
+   winhttp.dll, .doorstop_version (from the release file doorstop_win_release_4.3.0.zip)
+   Licence: LGPL-2.1 (LGPL-2.1.txt); LICENSE and README.md at tag v4.3.0, read 2026-10-01
+   Source: https://github.com/NeighTools/UnityDoorstop/tree/v4.3.0
+
+2. BepInEx 6.0.0-be.735 (Unity.IL2CPP), commit 5fef3570f212b2fb5fbe9c1d20487c13c2fa90cb
+   BepInEx\core\BepInEx.Core.dll / .xml, BepInEx.Preloader.Core.dll / .xml, BepInEx.Unity.Common.dll / .xml,
+   BepInEx.Unity.IL2CPP.dll / .dll.config / .xml;
+   doorstop_config.ini (Runtimes\Unity\Doorstop\doorstop_config_il2cpp.ini of this commit)
+   Licence: LGPL-2.1-only (LGPL-2.1.txt), as the NuGet packages of this version say; the LICENSE file at this commit
+   also carries a notice (Copyright (C) 2020 BepInEx Team) that allows version 2.1 or any later version
+   Copyright © 2022 BepInEx Team
+   Source: https://github.com/BepInEx/BepInEx/tree/5fef3570f212b2fb5fbe9c1d20487c13c2fa90cb
+
+3. Il2CppInterop 1.4.6-ci.426, commit 56bf1dadede34de71f5a8f5812e7063ff553c90b
+   BepInEx\core\Il2CppInterop.Common.dll, Il2CppInterop.Generator.dll, Il2CppInterop.HarmonySupport.dll,
+   Il2CppInterop.Runtime.dll
+   Licence: LGPL-3.0-only (LGPL-3.0.txt, which builds on the GPL-3.0 text in LICENSE); COPYING.LESSER and the NuGet
+   packages at this version, read 2026-10-01
+   knah, BepInEx et al. (the DLL names no copyright line)
+   Source: https://github.com/BepInEx/Il2CppInterop/tree/56bf1dadede34de71f5a8f5812e7063ff553c90b
+   (the package names no commit. "ci.426" is run 426 of the project's CI, which publishes every master commit; the
+   package was published 2024-05-16 19:31 UTC, 95 seconds after this commit, the only master commit from 2024-05-13 to
+   2024-05-18, and Il2CppInterop.Runtime.dll contains code that this commit added)
+
+4. HarmonyX 2.10.2
+   BepInEx\core\0Harmony.dll
+   Licence: MIT (MIT-HarmonyX.txt, the licence file of the NuGet package)
+   Copyright © BepInEx 2022 (DLL); the licence file says Copyright (c) 2020 BepInEx
+   Source: https://github.com/BepInEx/HarmonyX
+
+5. MonoMod 22.7.31.1
+   BepInEx\core\MonoMod.RuntimeDetour.dll, MonoMod.Utils.dll
+   Licence: MIT (MIT-others.txt)
+   Copyright 2022 0x0ade
+   Source: https://github.com/MonoMod/MonoMod
+
+6. Mono.Cecil 0.11.4
+   BepInEx\core\Mono.Cecil.dll, Mono.Cecil.Mdb.dll, Mono.Cecil.Pdb.dll, Mono.Cecil.Rocks.dll
+   Licence: MIT (MIT-others.txt)
+   Copyright © 2008 - 2018 Jb Evain
+   Source: https://github.com/jbevain/cecil
+
+7. AsmResolver 6.0.0-beta.1, commit f70da7936c203b4ecfb19c9ad71d08c6eb4b5bd3
+   BepInEx\core\AsmResolver.dll, AsmResolver.DotNet.dll, AsmResolver.PE.dll, AsmResolver.PE.File.dll
+   Licence: MIT (MIT-others.txt); LICENSE.md at tag v6.0.0-beta.1 (this commit), read 2026-10-01 (the NuGet package
+   itself carries no licence field)
+   Copyright © Washi 2016-2024
+   Source: https://github.com/Washi1337/AsmResolver/tree/v6.0.0-beta.1
+
+8. Cpp2IL 2022.1.0-pre-release.19, commit edbb9949b3f999a44bb42aea14f357d6e0e7820f
+   BepInEx\core\Cpp2IL.Core.dll, LibCpp2IL.dll, StableNameDotNet.dll, WasmDisassembler.dll
+   Licence: MIT (MIT-others.txt)
+   Copyright © Samboy063 2019-2023 (StableNameDotNet: 2022-2023)
+   Source: https://github.com/SamboyCoding/Cpp2IL
+
+9. Disarm 2022.1.0-master.57
+   BepInEx\core\Disarm.dll
+   Licence: MIT (MIT-others.txt)
+   Copyright © Samboy063 2022
+   Source: https://github.com/SamboyCoding/Disarm
+
+10. iced 1.21.0
+    BepInEx\core\Iced.dll
+    Licence: MIT (MIT-iced.txt, the licence file of the NuGet package)
+    Copyright (C) 2018-present iced project and contributors
+    Source: https://github.com/icedland/iced
+
+11. Capstone.NET 2.3.2 (AssetRipper.Gee.External.Capstone)
+    BepInEx\core\Gee.External.Capstone.dll
+    Licence: MIT (MIT-others.txt)
+    Copyright (c) Ahmed Garhy
+    Source: https://github.com/ds5678/Capstone.NET
+
+12. AssetRipper.CIL 1.1.2 and AssetRipper.Primitives 3.1.3
+    BepInEx\core\AssetRipper.CIL.dll, AssetRipper.Primitives.dll
+    Licence: MIT (MIT-others.txt)
+    Copyright (c) 2024 ds5678 / Copyright (c) 2022-2024 ds5678
+    Source: https://github.com/AssetRipper/AssetRipper.CIL, https://github.com/AssetRipper/AssetRipper.Primitives
+
+13. SemanticVersioning 2.0.2, tag 2.0.2, commit c52c9d4c5d34a6a3bb6ff45f7276d8b6e951a42d
+    BepInEx\core\SemanticVersioning.dll
+    Licence: MIT (MIT-others.txt); LICENSE at tag 2.0.2, read 2026-10-01 (the NuGet package names only a licence URL)
+    Copyright 2016 Adam Reeve (DLL); the LICENSE file says Copyright (c) 2016 Adam Reeve
+    Source: https://github.com/adamreeve/semver.net/tree/2.0.2
+
+14. Dobby 1.0.5 (BepInEx/Dobby, BepInEx's fork of jmpews/Dobby), tag v1.0.5,
+    commit 888d971214900374edbca6206fad6ded8a2c1311
+    BepInEx\core\dobby.dll (from the release file dobby-win.zip of v1.0.5)
+    Licence: Apache-2.0 (Apache-2.0.txt); LICENSE at tag v1.0.5, read 2026-10-01 (the tag has no NOTICE file, and the
+    LICENSE names no copyright holder)
+    The DLL has no version resource; its build string Dobby-20230818-888d971 matches this commit
+    Source: https://github.com/BepInEx/Dobby/tree/v1.0.5 (original project: https://github.com/jmpews/Dobby)
+
+15. .NET 6.0.7 runtime (6.0.722.32202, commit 0ec02c8c96e2eda06dc5b5edfdbdba0f36415082) and its libraries
+    dotnet\ (all files except the ones named in 15a and 16). These are Microsoft's own signed Windows build; BepInEx's
+    build takes them from https://github.com/BepInEx/dotnet-runtime/releases/tag/6.0.7 (mini-coreclr-Release.zip)
+    Licence: MIT (MIT-dotnet.txt, the same text as LICENSE.TXT at tag v6.0.7, read 2026-10-01; the NuGet runtime pack
+    Microsoft.NETCore.App.Runtime.win-x64 6.0.7 also says MIT)
+    © Microsoft Corporation. All rights reserved. (the version resource of coreclr.dll); LICENSE.TXT at tag v6.0.7 says
+    Copyright (c) .NET Foundation and Contributors
+    Third-party notices: dotnet-runtime-6.0.7-THIRD-PARTY-NOTICES.txt in this folder (THIRD-PARTY-NOTICES.TXT at tag
+    v6.0.7, copied unchanged; it also covers the 6.0.0 libraries in 15a)
+    msquic.dll (1.7.0.0) is MsQuic (https://github.com/microsoft/msquic, MIT, Copyright (c) Microsoft Corporation; see
+    MIT-others.txt). This build uses Windows Schannel and has no OpenSSL inside.
+    coreclr.dll: Microsoft names two different terms for this one file. The runtime pack of 6.0.7 says MIT. Microsoft's
+    page "License information for .NET on Windows"
+    (https://github.com/dotnet/core/blob/main/license-information-windows.md) puts coreclr.dll of the Windows builds
+    under the .NET Library License since 2024-11-25 (dotnet/core commit 6c25b9da384e8d8a16fd12c79da8a8aa6bdfc6a1; the
+    2021-08 version of that page, commit 566636c, left it under MIT). So this zip carries the full text of both and
+    follows the stricter terms, the .NET Library License, as well: MIT-dotnet.txt, and the text at the address that page
+    links to (https://dotnet.microsoft.com/dotnet_library_license.htm), read on 2026-10-01 and kept here unchanged, byte
+    for byte as the page was served: MS-DOTNET-LIBRARY-LICENSE-dotnet.microsoft.com.htm (31,602 bytes, SHA-256
+    0f69be2c8ac44c3980047664c3347ff22cba5842dc9d8b0a88a4f0914645a780, as the file is in this zip; a copy taken from a
+    git repository can differ only in its line ends). It is a later wording of the same licence than
+    the text in entry 16 (MS-DOTNET-LIBRARY-LICENSE.txt); the conditions of both wordings are followed (see "Conditions
+    of the Microsoft .NET Library License" below).
+    Anyone who receives coreclr.dll from this zip must follow these terms too: the MIT licence and the .NET Library
+    License.
+    Source: https://github.com/dotnet/runtime/tree/v6.0.7
+
+15a. Also in dotnet\, but not part of the 6.0.7 runtime: Microsoft.Bcl.AsyncInterfaces.dll,
+    Microsoft.Extensions.DependencyInjection.dll, Microsoft.Extensions.DependencyInjection.Abstractions.dll,
+    Microsoft.Extensions.Logging.dll, Microsoft.Extensions.Logging.Abstractions.dll, Microsoft.Extensions.Options.dll,
+    Microsoft.Extensions.Primitives.dll
+    Version 6.0.0 (6.0.21.52210, dotnet/runtime tag v6.0.0, commit 4822e3c3aa77eb82b2fb33c9321f923cf11ddde6)
+    Licence: MIT (MIT-dotnet.txt), as their NuGet packages of 6.0.0 say
+    © Microsoft Corporation. All rights reserved. (DLL)
+    Source: https://github.com/dotnet/runtime/tree/v6.0.0
+
+16. Microsoft.DiaSymReader.Native 14.28.29715.1 (file version), from the NuGet package Microsoft.DiaSymReader.Native
+    16.9.0-beta1.21055.5, which the .NET 6.0.7 runtime carries (the package version is set in eng/Versions.props at tag
+    v6.0.7; src/installer/pkg/sfx/Microsoft.NETCore.App/Directory.Build.props at that tag uses the package and names the
+    file version)
+    dotnet\Microsoft.DiaSymReader.Native.amd64.dll
+    Licence: two terms name this file, as for coreclr.dll. The runtime pack Microsoft.NETCore.App.Runtime.win-x64 6.0.7,
+    whose licence is MIT, carries the same file (runtimes/win-x64/native/, 1,813,896 bytes, the size of the file in this
+    zip); the NuGet package Microsoft.DiaSymReader.Native and Microsoft's page below name the Microsoft .NET Library
+    License ("MICROSOFT SOFTWARE LICENSE TERMS / MICROSOFT .NET LIBRARY"). This zip follows the stricter terms, the .NET
+    Library License; full text in MS-DOTNET-LIBRARY-LICENSE.txt. That file is the licence file of the NuGet package
+    Microsoft.DiaSymReader.Native 16.9.0-beta1.21055.5 as nuget.org shows it on
+    https://www.nuget.org/packages/Microsoft.DiaSymReader.Native/16.9.0-beta1.21055.5/License (read 2026-10-01; only
+    the page's HTML character references were turned back into the characters they stand for; line ends as served,
+    CRLF, as the file is in this zip; the package asks for acceptance of these terms). Microsoft's page "License
+    information for .NET on Windows"
+    named the Visual Studio 2019 License for this file in its 2021-08 version, and names the .NET Library License since
+    2024-05-22 (dotnet/core commit 379a9483d17679196ff36e01118807313d281815).
+    Anyone who receives this file from this zip must follow these terms too.
+    © Microsoft Corporation. All rights reserved.
+
+
+Conditions of the Microsoft .NET Library License (coreclr.dll and Microsoft.DiaSymReader.Native.amd64.dll)
+---------------------------------------------------------------------------------------------------------
+Both wordings (MS-DOTNET-LIBRARY-LICENSE.txt and MS-DOTNET-LIBRARY-LICENSE-dotnet.microsoft.com.htm) allow these files
+to be passed on as part of a program, on conditions (section 3 of each, and section 4 on data). How this zip is
+handed out, for each condition:
+  - Not on their own: the two files are handed out only inside PocketRoles-<version>.zip, with PocketRoles and the
+    BepInEx runtime they belong to. They are never offered as files of their own.
+  - Unchanged: they are the files of the BepInEx zip named at the top of this file, byte for byte (build-release.ps1
+    compares every file), so no copyright, trademark or patent notice in them is changed, removed or hidden.
+  - Names: no Microsoft trademark is in the name of PocketRoles, and nothing in this zip says that Microsoft made or
+    endorses it.
+  - Source code: Microsoft's source code of these two files is not changed and not handed out. The GPL-3.0-or-later of
+    PocketRoles and the LGPL of BepInEx do not cover these two files.
+  - Copyright notice of the program (MS-DOTNET-LIBRARY-LICENSE.txt, 3.a.ii): NOTICE at the top of this zip.
+  - Not in malicious, deceptive or unlawful programs (MS-DOTNET-LIBRARY-LICENSE.txt, 3.a.iii; the later wording does
+    not list it): PocketRoles is a game mod that adds roles to Among Us, with its whole source code public under
+    GPL-3.0-or-later. This file makes no legal judgement on this point.
+  - Data (section 4 of each wording): PocketRoles does not call any feature of these files that collects data from its
+    users (its source was searched for one). Microsoft's page named in entry 15 gives as the reason for coreclr.dll's
+    licence the extra telemetry that the .NET runtime puts into Windows Error Reporting crash reports; users are told
+    about it, see (c) below.
+  - Terms for the people who receive them: this file (in Japanese, Chinese and English) and NOTICE say that anyone who
+    receives these files must follow these terms too; the full texts are in this folder.
+  Decided by the owner on 2026-10-01 (three conditions that the way this zip is handed out does not settle):
+  (a) both wordings ask the distributor to "require distributors and external end users to agree to terms that
+      protect it at least as much as this agreement". PocketRoles-<version>.zip is downloaded from GitHub or by the old
+      launcher with no step in which a person agrees to anything (StarPocket Client has a screen where its own terms
+      are agreed to, but its terms do not name these files). The owner decided to hand it out with the notices as they
+      are: this file (in Japanese, Chinese and English) and NOTICE tell everyone who receives the two files to follow
+      these terms. No step of agreement was added.
+  (b) both wordings make the distributor "indemnify, defend, and hold harmless Microsoft from any claims" about the
+      distribution or use of the program. The owner, who hands out PocketRoles-<version>.zip, accepts this.
+  (c) section 4 (data): users are told. NOTICE and the README (Japanese, Chinese and English, in the answer to "Does it
+      send data anywhere?") say that when the game crashes, depending on the Windows settings, .NET may put extra data
+      into the error report and send it to Microsoft, and link Microsoft's privacy statement:
+      https://www.microsoft.com/en-us/privacy/privacystatement (the README and NOTICE link the ja-jp and zh-cn pages
+      for Japanese and Chinese). The address that both wordings name, https://go.microsoft.com/fwlink/?LinkID=824704,
+      leads to the same page (checked 2026-10-01).
+  This file makes no legal judgement on whether these steps are enough.

@@ -415,6 +415,10 @@ namespace PocketRoles.Chat
                     }
                     case "welcome": HandleWelcome(sender, arg1, RestOfLine(body, tokens[0])); return true;
                     case "test": Reply(sender, ToggleTest(arg1)); return true;
+                    // 2026-10-01: 試験用のダミー（人が入っていない参加者）。オンラインの部屋では DummyPlayer が必ず断ります。
+                    // 2026-10-02: 2 語目から後ろを全部渡します。arg1（2 語目）だけだと /dummy vote skip の「skip」が届かず、
+                    // どれを打っても今の設定の文が出るだけでした（この先の /dummy ai on|off も同じ道を通ります）。
+                    case "dummy": Reply(sender, DummyCommand(JoinArgs(tokens, 1))); return true;
                     case "assign": Reply(sender, Assign(tokens)); return true;
                     case "next": case "wish": case "次": case "自分":
                         // the bare state line lists every designee (host-local): its own cap
@@ -469,7 +473,7 @@ namespace PocketRoles.Chat
             switch (cmd)
             {
                 case "set": case "opt": case "show": case "reset": case "reload": case "mod":
-                case "welcome": case "test": case "assign": case "next": case "wish": case "次": case "自分": case "end": case "rehost": case "public":
+                case "welcome": case "test": case "dummy": case "assign": case "next": case "wish": case "次": case "自分": case "end": case "rehost": case "public":
                 case "start": case "cancel": case "autostart": case "haison": case "廃村":
                 case "endmeeting": case "em": case "results": case "region": case "rules": case "cos": case "cosmetics":
                 case "diag": case "diagnostics": case "診断":
@@ -1416,6 +1420,77 @@ namespace PocketRoles.Chat
             return on
                 ? Lang.T("cmd.test.hint", "1人でも開始できます。勝敗判定は止まります: /end で終了、/assign <名前|ID> <役職> で役職指定。", "You can start alone; win checks are off: /end ends the game, /assign <name|id> <role> forces a role.")
                 : Lang.T("cmd.test.offhint", "通常モードに戻りました。役職指定もすべて解除しました。", "Back to normal mode; all forced roles were cleared.");
+        }
+
+        // ------------------------------------------------------------------ /dummy（2026-10-01）
+
+        /// <summary>
+        /// /dummy … 試験用のダミー（人が入っていない参加者）を出す・消す。持ち主の要望「一人で役職の検査をしたい」。
+        /// **出せるかどうかの判断は、ここではしません。**<see cref="PocketRoles.Game.DummyPlayer.CanAdd"/> の 1 か所だけに置いています
+        /// （オンラインで断る判定が 2 か所に分かれると、片方を直し忘れた日に公開部屋へ出てしまうため）。
+        /// </summary>
+        private static string DummyCommand(string arg)
+        {
+            const int MaxAtOnce = 14;   // 自分 1 人 + 14 体 = 本体の画面の上限 15 人
+
+            if (!string.IsNullOrEmpty(arg))
+            {
+                string a = arg.Trim().ToLowerInvariant();
+                // 投票のしかた（2026-10-01）: /dummy vote（今の設定）, /dummy vote host|skip|random
+                if (a == "vote" || a.StartsWith("vote ", StringComparison.Ordinal) || a == "投票" || a.StartsWith("投票 ", StringComparison.Ordinal))
+                {
+                    int sp = a.IndexOf(' ');
+                    string m = sp < 0 ? "" : a.Substring(sp + 1).Trim();
+                    PocketRoles.Game.DummyPlayer.VoteMode mode;
+                    if (m.Length == 0)
+                        return Lang.TF("cmd.dummy.vote.state", "ダミーの投票: {0}（/dummy vote host|skip|random で切り替え）",
+                            "Dummy votes: {0} (/dummy vote host|skip|random to change)", PocketRoles.Game.DummyPlayer.VoteModeName(PocketRoles.Game.DummyPlayer.Vote));
+                    if (m == "host" || m == "same" || m == "follow" || m == "ホスト" || m == "同じ") mode = PocketRoles.Game.DummyPlayer.VoteMode.Host;
+                    else if (m == "skip" || m == "スキップ") mode = PocketRoles.Game.DummyPlayer.VoteMode.Skip;
+                    else if (m == "random" || m == "ランダム" || m == "ばらばら") mode = PocketRoles.Game.DummyPlayer.VoteMode.Random;
+                    else
+                        return Lang.TF("cmd.dummy.vote.state", "ダミーの投票: {0}（/dummy vote host|skip|random で切り替え）",
+                            "Dummy votes: {0} (/dummy vote host|skip|random to change)", PocketRoles.Game.DummyPlayer.VoteModeName(PocketRoles.Game.DummyPlayer.Vote));
+                    PocketRoles.Game.DummyPlayer.Vote = mode;
+                    PocketRolesPlugin.Logger.LogInfo($"DummyPlayer: vote mode {mode}");
+                    return Lang.TF("cmd.dummy.vote.set", "ダミーの投票を「{0}」にしました。", "Dummies now vote: {0}.", PocketRoles.Game.DummyPlayer.VoteModeName(mode));
+                }
+
+                // 2026-10-02: 別名 off は外しました（この先 /dummy ai off と打つつもりで /dummy off と打つと、全部のダミーが消えるため）。
+                // ロビー以外では断ります。判断は DummyPlayer.CanClear の 1 か所です（CanAdd と同じ置き方）。
+                if (a == "clear" || a == "remove" || a == "消す")
+                {
+                    string why;
+                    if (!PocketRoles.Game.DummyPlayer.CanClear(out why)) return why;
+                    int removed = PocketRoles.Game.DummyPlayer.RemoveAll();
+                    return removed == 0
+                        ? Lang.T("cmd.dummy.none", "消すダミーはいません。", "There are no dummies to remove.", "没有可以删除的假人。")
+                        : Lang.TF("cmd.dummy.cleared", "ダミーを {0} 体消しました。", "Removed {0} dummy player(s).", removed);
+                }
+
+                int want;
+                if (!int.TryParse(a, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out want)
+                    || want < 1 || want > MaxAtOnce)
+                    return Lang.TF("cmd.dummy.usage",
+                        "使い方: /dummy（1 体）, /dummy <1〜{0}>（まとめて）, /dummy clear（全部消す）, /dummy vote host|skip|random（投票のしかた）。試験用です。オンラインの部屋では使えません。",
+                        "Usage: /dummy (one), /dummy <1-{0}> (several), /dummy clear (remove them all), /dummy vote host|skip|random (how they vote). For testing; not available in an online lobby.",
+                        MaxAtOnce);
+
+                int added = 0; string last = null;
+                for (int i = 0; i < want; i++)
+                {
+                    if (!PocketRoles.Game.DummyPlayer.TryAdd(out last)) break;
+                    added++;
+                }
+                if (added == 0) return last;                       // 1 体も出せなかった: 断りの理由をそのまま返す
+                if (added < want)                                  // 途中で止まった: 何体出せたかと、止まった理由の両方
+                    return Lang.TF("cmd.dummy.partial", "{0} 体まで出しました。", "Added {0} before stopping.", added) + "\n" + last;
+                return last;
+            }
+
+            string msg;
+            PocketRoles.Game.DummyPlayer.TryAdd(out msg);
+            return msg;
         }
 
         private static string Assign(string[] tokens)

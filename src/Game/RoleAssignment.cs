@@ -56,7 +56,7 @@ namespace PocketRoles.Game
         private static RoleTypes LiveRole(RoleTypes r)
         {
             if (r == RoleTypes.ImpostorGhost) return RoleTypes.Impostor;
-            if (r == RoleTypes.CrewmateGhost || r == RoleTypes.GuardianAngel) return RoleTypes.Crewmate;
+            if (r == RoleTypes.CrewmateGhost || r == RoleTypes.GuardianAngel || r == RoleTypes.SpiritGuide) return RoleTypes.Crewmate;
             return r;
         }
 
@@ -523,6 +523,16 @@ namespace PocketRoles.Game
                 if (pc.Data == null || pc.Data.Disconnected) continue;
                 byte id = pc.PlayerId;
                 if (Core.Game.Roles.ContainsKey(id)) continue; // already forced (TestMode.ApplyForcedRoles)
+                // 2026-10-03: the Game Master host is a spectator and never enters a pool. GameMaster.OnSelectRolesPrefix puts a
+                // placeholder into Game.Roles for this, but on the live PC (11:27, 15 players) that prefix ran BEFORE
+                // Assign_SelectRolesPatch's Game.Reset(), which cleared the placeholder, and the host drew Jackal Friends.
+                // The pools must not depend on the order of two prefixes on the same method: ask directly (as Lovers.IsCandidate
+                // and FillImpostors do). TestMode.ApplyForcedRoles drops a /assign on the Game Master host the same way.
+                if (GameMasterHost(id))
+                {
+                    PocketRolesPlugin.Logger.LogInfo($"RoleAssignment: Game Master host #{id} {Core.Game.NameOf(id)} kept out of the role pools");
+                    continue;
+                }
                 RoleTypes v = Core.Game.VanillaRoleOf(id);
                 if (v == RoleTypes.Crewmate) plainCrew.Add(id);
                 else if (v == RoleTypes.Impostor) plainImp.Add(id);
@@ -957,12 +967,13 @@ namespace PocketRoles.Game
                         RoleAssignment.SendGhostRole(__instance);
                         return false;
                     }
-                    if (roleType == RoleTypes.GuardianAngel
+                    if ((roleType == RoleTypes.GuardianAngel || roleType == RoleTypes.SpiritGuide)
                         && (Core.Game.RoleOf(id) != CustomRole.None || Core.Game.IsImpostorTeamKiller(id)))
                     {
                         // Custom-role players never become Guardian Angels, and vanilla decides GA from the host's LOCAL
                         // role table, which shows real impostors as Crewmate when the host is a desync viewer: redirect
                         // both to our own ghost role (View() yields ImpostorGhost / CrewmateGhost per viewer).
+                        // SpiritGuide（インフルエンサー、2026.9.29 で追加）も本体が死んだクルーに配る幽霊の役職なので、同じ扱いにします。
                         RoleAssignment.SendGhostRole(__instance);
                         return false;
                     }

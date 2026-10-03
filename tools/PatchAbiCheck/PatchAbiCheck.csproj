@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Harmony のパッチ先に「64bit では壊れる引数」が無いかを見る検査（2026-10-01）。ゲームは起動しません。
+    PocketRoles.dll の [HarmonyPatch] を全部読み、パッチ先の本体のメソッドの引数と戻り値を、Il2CppInterop が作った型で調べます。
+
+    走らせ方（リポジトリのフォルダで。先に PocketRoles をビルドしておく）:
+      dotnet run (project) tools\PatchAbiCheck
+    ゲームのフォルダが別の所にある時は、-p:GameDir でそのフォルダを渡し、同じフォルダを最初の引数にも渡します。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>PatchAbiCheck</AssemblyName>
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\Among Us PocketRoles</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Mono.Cecil"><HintPath>$(GameDir)\BepInEx\core\Mono.Cecil.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

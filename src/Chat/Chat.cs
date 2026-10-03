@@ -123,6 +123,13 @@ namespace PocketRoles.Chat
                     Local(title, text);
                     return;
                 }
+                // 2026-10-02: a /dummy player has no client behind it (owner -2 = host-owned, like ShipStatus): nothing can
+                // receive the text, and a dead host would be "revived" for it (10/1 log: six GameDataTo to=-2). Never send.
+                if (PocketRoles.Game.DummyPlayer.IsDummy(pc))
+                {
+                    PocketRolesPlugin.Logger.LogInfo($"Chat.To(#{playerId}): dummy player, private text not sent");
+                    return;
+                }
                 if (pc.Data != null && pc.Data.Disconnected) return;
                 if (Registration.CompatMode)
                 {
@@ -319,6 +326,7 @@ namespace PocketRoles.Chat
                 // Every chunk leaves from the host's NetId: accumulate the delay by chunk count (like All) so two
                 // consecutive chat RPCs from the host are always ≥ ChunkSpacing apart, whatever the text length.
                 float delay = 0f;
+                int dummies = 0;
                 foreach (var pc in Core.Game.AllPlayers())
                 {
                     if (pc.Data == null || pc.Data.Disconnected) continue;
@@ -328,6 +336,9 @@ namespace PocketRoles.Chat
                         SendRoleInfo(id, meeting);
                         continue;
                     }
+                    // 2026-10-02: a /dummy player gets nothing, and adds no delay: every real player after it in the list
+                    // got its role text ChunkSpacing × lines later per dummy (11 dummies: more than ten seconds).
+                    if (PocketRoles.Game.DummyPlayer.IsDummy(pc)) { dummies++; continue; }
                     string text;
                     using (Lang.Scope(Lang.PlayerLang(id))) text = RoleInfoText(id, meeting);
                     if (string.IsNullOrEmpty(text)) continue;
@@ -343,6 +354,7 @@ namespace PocketRoles.Chat
                     });
                     delay += ChunkSpacing * chunks.Count;
                 }
+                if (dummies > 0) PocketRolesPlugin.Logger.LogInfo($"Chat.SendRoleInfoToAll: {dummies} dummy player(s) skipped (no private role text, no delay)");
             }
             catch (Exception e)
             {
@@ -1035,6 +1047,9 @@ namespace PocketRoles.Chat
                 case RoleTypes.Scientist: return Lang.T("vrole.sci", "科学者", "Scientist");
                 case RoleTypes.Engineer: return Lang.T("vrole.eng", "エンジニア", "Engineer");
                 case RoleTypes.GuardianAngel: return Lang.T("vrole.ga", "守護天使", "Guardian Angel");
+                // 2026.9.29（v19.0.0）で増えた幽霊の役職。本体の enum 名は SpiritGuide ですが、画面に出る名前は
+                // 「インフルエンサー / 网红 / Influencer」です。本体の公式訳をそのまま使っています（tools\terms）。
+                case RoleTypes.SpiritGuide: return Lang.T("vrole.influencer", "インフルエンサー", "Influencer", "网红");
                 case RoleTypes.Shapeshifter: return Lang.T("vrole.ss", "シェイプシフター", "Shapeshifter");
                 case RoleTypes.Noisemaker: return Lang.T("vrole.nm", "ノイズメーカー", "Noisemaker");
                 case RoleTypes.Phantom: return Lang.T("vrole.ph", "ファントム", "Phantom");
@@ -1383,6 +1398,7 @@ namespace PocketRoles.Chat
         internal static void SendChunksTo(int clientId, string title, List<string> chunks, float startDelay)
         {
             if (chunks == null || chunks.Count == 0) return;
+            if (Rpc.NoSuchClient(clientId)) return;   // 2026-10-02: -2 = host-owned (a /dummy player): no client to address, no pacing entry
             if (Registration.CompatMode && !Rpc.IsLocal(clientId))
             {
                 // Unregistered lobby: a client-addressed chat would disconnect the host (findings #21/#28). The known

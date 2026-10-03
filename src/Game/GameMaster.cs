@@ -20,7 +20,7 @@ namespace PocketRoles.Game
     {
         private const string ApplyTag = "gm.apply";
         private static bool _applied;
-        /// <summary>The host's player info removed from the impostor pool inside AssignRolesForTeam (re-added in the postfix).</summary>
+        /// <summary>Unused since the patch below holds its own (it was the host removed from the impostor pool inside AssignRolesForTeam; that patch is now on AssignRolesFromList, see GameMaster_AssignRolesFromListPatch).</summary>
         private static NetworkedPlayerInfo _removedFromImpostors;
 
         private static byte HostPlayerId()
@@ -55,6 +55,10 @@ namespace PocketRoles.Game
             Core.Game.GameMasterActive = true;
             // A placeholder entry keeps the host out of the random custom-role pools (RoleAssignment skips ids that
             // already have an entry); it is removed again after the dispatch. A /assign on the host is dropped too.
+            // 2026-10-03: the placeholder alone was not enough. On the live PC (11:27, /dummy 14 + Game Master) this prefix
+            // ran BEFORE Assign_SelectRolesPatch's prefix although it is marked Priority.Low, so Game.Reset() there cleared
+            // the placeholder and the host drew Jackal Friends. RoleAssignment.AssignCustomRoles and TestMode.ApplyForcedRoles
+            // now check GameMasterActive + IsHost themselves (order-independent); the placeholder stays as a second guard.
             Core.Game.ForcedRoles.Remove(host);
             Core.Game.Roles[host] = CustomRole.None;
             PocketRolesPlugin.Logger.LogInfo("GameMaster: active for this game (host excluded from roles, exiled after the intro)");
@@ -175,7 +179,14 @@ namespace PocketRoles.Game
 
     // ---------------------------------------------------------------------- patches
 
-    /// <summary>Runs after RoleAssignment's own SelectRoles prefix (Game.Reset) and before its postfix (dispatch).</summary>
+    /// <summary>
+    /// Prefix: marks the game as Game Master and places the placeholder; postfix: the exile after the intro.
+    /// 2026-10-03: nothing relies on the ORDER of this prefix and Assign_SelectRolesPatch's prefix any more. Priority.Low was
+    /// meant to run this one after RoleAssignment's Game.Reset(), but on the live PC (11:27) it ran first (the class-level
+    /// attribute seems not to take effect in HarmonyX 2.10), so Reset() wiped the placeholder. The pools, /assign, Lovers,
+    /// FillImpostors, HostWish and Designate now ask GameMasterActive + IsHost themselves; the placeholder is a second guard.
+    /// The attribute stays as it was (harmless either way).
+    /// </summary>
     [HarmonyPatch(typeof(RoleManager), nameof(RoleManager.SelectRoles))]
     [HarmonyPriority(Priority.Low)]
     internal static class GameMaster_SelectRolesPatch
@@ -206,21 +217,34 @@ namespace PocketRoles.Game
     }
 
     /// <summary>
-    /// The host never draws a vanilla impostor role in Game Master mode: it leaves the candidate list for the impostor
-    /// pass and comes back for the crewmate pass (an exiled impostor would silently reduce the impostor count).
+    /// The host never draws a vanilla impostor role in Game Master mode: it leaves the candidate list while the impostor
+    /// pass hands out its roles and comes back for the crewmate pass (an exiled impostor would silently reduce the impostor count).
+    /// <para>2026-10-01: this patched LogicRoleSelectionNormal.AssignRolesForTeam until Among Us 2026.9.29 made the game
+    /// 64-bit. That method takes a Nullable&lt;RoleTypes&gt; (4 bytes) by value: on x64 it arrives in a register, but the
+    /// Il2CppInterop detour reads it as a pointer to the struct, so ANY patch on that method crashed the game at every
+    /// start (an IL2CPP exception unwinding through the detour; found with /dummy, 2026-10-01). AssignRolesForTeam hands
+    /// out every role through AssignRolesFromList — the guaranteed roles, the chance roles and the default role — with
+    /// the same candidate list, and that method's parameters are all safe, so the host is taken out there instead: on
+    /// every impostor-pass call (its role list holds impostor roles only; the crewmate pass never holds one), put back
+    /// right after it. tools\PatchAbiCheck keeps such parameters out of every patch.</para>
     /// </summary>
-    [HarmonyPatch(typeof(LogicRoleSelectionNormal), nameof(LogicRoleSelectionNormal.AssignRolesForTeam))]
-    internal static class GameMaster_AssignRolesForTeamPatch
+    [HarmonyPatch(typeof(LogicRoleSelectionNormal), nameof(LogicRoleSelectionNormal.AssignRolesFromList))]
+    internal static class GameMaster_AssignRolesFromListPatch
     {
         private static NetworkedPlayerInfo _removed;
 
-        private static void Prefix(Il2CppSystem.Collections.Generic.List<NetworkedPlayerInfo> players, RoleTeamTypes team)
+        private static void Prefix(Il2CppSystem.Collections.Generic.List<NetworkedPlayerInfo> players, Il2CppSystem.Collections.Generic.List<RoleTypes> roleList)
         {
             try
             {
                 _removed = null;
-                if (!Core.Game.IsHostActive || !Core.Game.GameMasterActive || players == null) return;
-                if (team != RoleTeamTypes.Impostor) return;
+                if (!Core.Game.IsHostActive || !Core.Game.GameMasterActive || players == null || roleList == null) return;
+                bool impostorPass = false;
+                foreach (var r in roleList)
+                {
+                    if (RoleAssignment.IsImpostorRole(r)) { impostorPass = true; break; }
+                }
+                if (!impostorPass) return;
                 var lp = PlayerControl.LocalPlayer;
                 if (lp == null) return;
                 for (int i = 0; i < players.Count; i++)
@@ -235,7 +259,7 @@ namespace PocketRoles.Game
             }
             catch (Exception e)
             {
-                PocketRolesPlugin.Logger.LogError($"GameMaster_AssignRolesForTeam prefix: {e}");
+                PocketRolesPlugin.Logger.LogError($"GameMaster_AssignRolesFromList prefix: {e}");
             }
         }
 
@@ -249,7 +273,7 @@ namespace PocketRoles.Game
             }
             catch (Exception e)
             {
-                PocketRolesPlugin.Logger.LogError($"GameMaster_AssignRolesForTeam postfix: {e}");
+                PocketRolesPlugin.Logger.LogError($"GameMaster_AssignRolesFromList postfix: {e}");
             }
         }
     }

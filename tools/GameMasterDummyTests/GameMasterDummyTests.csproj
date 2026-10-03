@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    2026-10-03: ゲームマスターのホストに役が付かない事（役を配る道の全部がホストを外しているか）と、
+    ダミーの「この MOD が出した物か」の判定（src\Game\DummyPlayerCore.cs）の試験。
+    ゲームも Unity も BepInEx も要りません。DummyPlayerCore.cs はそのまま取り込みます。ほかのソースは文字で見ます。
+
+    走らせ方（リポジトリのフォルダで）:
+      dotnet run (project) tools\GameMasterDummyTests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GameMasterDummyTests</AssemblyName>
+    <RootNamespace>PocketRoles.Tests</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\Game\DummyPlayerCore.cs" Link="DummyPlayerCore.cs" />
+  </ItemGroup>
+</Project>

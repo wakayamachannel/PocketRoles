@@ -2784,6 +2784,14 @@ function Invoke-SignRelease([string]$path) {
     $problem = Get-ReleaseSumsProblem $full $canon $true
     if ($problem) { Fail $problem }
     $sums = Read-ReleaseSums $canon
+    # v0.5.6 (2026-10-01, review of the 64-bit release, MOD 3): a release whose bundled-licence list still has lines marked
+    # [UNVERIFIED] is never signed. build-release.ps1 stops a signed build for it, but a -NoSign build signed afterwards with
+    # this mode (the way the screen and support\RELEASE-SIGNING.md show) went around that check. Before any key is looked for.
+    $licDir = Join-Path $root 'licenses'
+    if (Test-Path -LiteralPath $licDir) {
+        $marked = @(Get-ChildItem -LiteralPath $licDir -File | Where-Object { ([IO.File]::ReadAllText($_.FullName)).Contains('[UNVERIFIED]') } | ForEach-Object { $_.Name })
+        if ($marked.Count -gt 0) { Fail ('licenses\ に [UNVERIFIED]（許諾を原典で確かめていない行）が残っています: ' + ($marked -join ', ') + '。原典で確かめて印を消し、build-release.ps1 で作り直してから署名してください') }
+    }
     # one release = one content, forever (the note above $ReleaseSumsFormat). Checked before the private key is opened.
     $hash = [PrDefSign]::Sha256Hex($canon)
     $copies = @(Get-KeyCopies)   # listed only (no key is opened before the checks)

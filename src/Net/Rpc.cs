@@ -62,7 +62,32 @@ namespace PocketRoles.Net
         internal static void ResetCompatWarnings()
         {
             CompatSkipped.Clear();
+            NoClientSkipped.Clear();
             _compatNameDrops = 0;
+        }
+
+        /// <summary>
+        /// 2026-10-02: true when no client can receive a message addressed to <paramref name="clientId"/>: -2 (and below) is
+        /// the owner id of everything the host owns (ShipStatus, GameData, a /dummy player), not a client. -1 (broadcast)
+        /// is not refused here. Every GameDataTo / per-client RPC site checks it, so a dummy never gets a private send
+        /// (10/1 live log: six GameDataTo to=-2, each one opening the dead-host revive window).
+        /// </summary>
+        public static bool NoSuchClient(int clientId) => clientId < -1;
+
+        /// <summary>Send sites skipped because the target is a host-owned id (one log line per site per lobby / game).</summary>
+        private static readonly HashSet<string> NoClientSkipped = new HashSet<string>();
+
+        /// <summary><see cref="NoSuchClient"/> at a send site: true = the caller must not send. Logged once per site.</summary>
+        private static bool NoClientTarget(int clientId, string where)
+        {
+            if (!NoSuchClient(clientId)) return false;
+            try
+            {
+                if (NoClientSkipped.Add(where ?? ""))
+                    PocketRolesPlugin.Logger.LogInfo($"Rpc.{where}: send to client {clientId} skipped (host-owned id = a dummy player, no client behind it)");
+            }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Rpc.NoClientTarget({where}): {e}"); }
+            return true;
         }
 
         /// <summary>Compat mode: a remote SetName is never sent (logged a few times, then silently).</summary>
@@ -125,6 +150,7 @@ namespace PocketRoles.Net
                 ApplyRoleLocal(target, role);
                 return;
             }
+            if (NoClientTarget(clientId, "SetRoleTo")) return; // 2026-10-02: a dummy player (owner -2) has no client
             if (CompatBlocked("SetRoleTo")) return; // unregistered lobby: no per-client RPC (findings #21/#28)
             var client = AmongUsClient.Instance;
             if (client == null) return;
@@ -190,6 +216,7 @@ namespace PocketRoles.Net
                 ApplyNameLocal(target, name);
                 return;
             }
+            if (NoClientTarget(clientId, "SetNameTo")) return; // 2026-10-02: a dummy player (owner -2) has no client
             if (DropSetNameInCompat("SetNameTo")) return;
             var client = AmongUsClient.Instance;
             if (client == null || target.Data == null) return;
@@ -236,6 +263,9 @@ namespace PocketRoles.Net
                 AddLocalChat(title, text);
                 return;
             }
+            // 2026-10-02: before the revive window and the compat redirect: a dummy player (owner -2) has no client, and a
+            // dead host must not be "revived" for it (10/1 log: six GameDataTo to=-2 carrying role texts and kill timers).
+            if (NoClientTarget(clientId, "SendChatTo")) return;
             if (CompatMode)
             {
                 // Unregistered lobby: a client-addressed chat does not exist (findings #21/#28). Chat routes its
@@ -692,6 +722,7 @@ namespace PocketRoles.Net
             if (client == null) return;
             byte id = killer.PlayerId;
             int clientId = killer.OwnerId;
+            if (NoClientTarget(clientId, "ResetKillCooldown")) return; // 2026-10-02: a dummy player (owner -2) has no client
             OptionsDesync.SendTo(killer, OptionsDesync.BuildFor(id, cooldown * 2f), true);
             var w = client.StartRpcImmediately(killer.NetId, (byte)RpcCalls.MurderPlayer, SendOption.Reliable, clientId);
             w.WriteNetObject(killer);
@@ -731,6 +762,7 @@ namespace PocketRoles.Net
             var client = AmongUsClient.Instance;
             if (client == null) return;
             if (clientId != -1 && IsLocal(clientId)) return; // the host already holds the data
+            if (NoClientTarget(clientId, "SendPlayerInfo")) return; // 2026-10-02: a dummy player (owner -2) has no client
             if (clientId != -1 && CompatBlocked("SendPlayerInfo")) return; // unregistered lobby: no GameDataTo
             MessageWriter w = null;
             try
@@ -860,6 +892,8 @@ namespace PocketRoles.Net
         {
             private readonly int _clientId;
             private readonly bool _local;
+            /// <summary>2026-10-02: the target is a host-owned id (a dummy player): nothing is written, nothing is sent.</summary>
+            private readonly bool _noClient;
             private readonly MultiBatch _parent;
             private readonly List<MessageWriter> _done = new List<MessageWriter>();
             private MessageWriter _cur;
@@ -869,6 +903,7 @@ namespace PocketRoles.Net
             {
                 _clientId = clientId;
                 _local = clientId != -1 && IsLocal(clientId);
+                _noClient = NoClientTarget(clientId, "Batch");
             }
 
             internal Batch(int clientId, MultiBatch parent) : this(clientId)
@@ -914,7 +949,7 @@ namespace PocketRoles.Net
 
             public Batch Rpc(uint netId, RpcCalls call, Action<MessageWriter> payload)
             {
-                if (_local) return this; // callers apply host-local effects themselves
+                if (_local || _noClient) return this; // callers apply host-local effects themselves; a dummy target gets nothing
                 try
                 {
                     var w = Writer();
@@ -953,7 +988,7 @@ namespace PocketRoles.Net
             /// <summary>Data(1) sub-message carrying the current state of a NetworkedPlayerInfo (e.g. a temporary IsDead change).</summary>
             public Batch PlayerInfo(NetworkedPlayerInfo info)
             {
-                if (info == null || _local) return this;
+                if (info == null || _local || _noClient) return this;
                 try
                 {
                     var w = Writer();

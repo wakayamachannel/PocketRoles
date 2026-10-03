@@ -23,6 +23,7 @@
 | Q11 | 規約違反にならないか / BAN されないか |
 | Q12 | Epic 版 / 家庭用機 / スマホで使えるか |
 | Q13 | 更新したら「はじめからオフになりました」と出た（`/opt upgrade`、README 6.4） |
+| Q14 | 入室制限（Aegis）のトレイに「対応版は 2026.8.18」と出る（v0.5.6。今までのランチャーの人と StarPocket Client v1.1.1 の人） |
 
 署名（各言語の最終行に必ず入れる）: `PocketRoles サポート（もみじちゃ）`
 
@@ -79,7 +80,7 @@ Other players do not need to install anything (they simply join with the room co
 ### ja
 
 ```
-「Windows によって PC が保護されました」という青い画面は、ランチャーに署名証明書を付けていないために Windows が出す標準の警告です。ウイルスではありません。
+「Windows によって PC が保護されました」という青い画面は、署名をしていないアプリを初めて開いた時に Windows が出す警告です。ウイルスが見つかった、という意味ではありません。ただし偽物でも同じ画面が出るので、GitHub の公式のページ（https://github.com/wakayamachannel/PocketRoles/releases）から落としたファイルか、先に確かめてください。
 
 1. 「詳細情報」をクリックします。
 2. 「実行」を押します。
@@ -90,7 +91,7 @@ Other players do not need to install anything (they simply join with the room co
 ### zh-CN
 
 ```
-出现“Windows 已保护你的电脑”的蓝色画面，是因为启动器没有使用代码签名证书，这是 Windows 的标准提示，不是病毒。
+出现“Windows 已保护你的电脑”的蓝色画面，是第一次打开没有签名的应用时 Windows 显示的警告，并不表示发现了病毒。但是假冒的文件也会出现同样的画面，所以请先确认文件是从 GitHub 的官方页面（https://github.com/wakayamachannel/PocketRoles/releases）下载的。
 
 1. 点击“更多信息”。
 2. 点击“仍要运行”。
@@ -101,7 +102,7 @@ Other players do not need to install anything (they simply join with the room co
 ### en
 
 ```
-The blue "Windows protected your PC" screen is Windows' standard warning for programs without a code-signing certificate. It is not malware.
+The blue "Windows protected your PC" screen is the warning Windows shows the first time you open an app that is not code-signed. It does not mean a virus was found. But a fake file shows the same screen too, so first check that you downloaded the file from the official GitHub page (https://github.com/wakayamachannel/PocketRoles/releases).
 
 1. Click "More info".
 2. Click "Run anyway".
@@ -121,7 +122,7 @@ If "PocketRoles Launcher.cmd" still does not open: right-click the file, choose 
 1. 初回起動（とゲーム更新後の初回）は、黒いコンソール画面のまま 1〜3 分かかります。BepInEx が必要なファイル（interop）を作っている時間なので、閉じずにお待ちください。
 2. Steam クライアントが起動しているか確認してください。Steam が動いていないと、ゲームはすぐに閉じてしまいます。
 3. Among Us がすでに起動していないか（タスクバーやタスク マネージャー）確認し、起動していれば閉じてから、もう一度「起動」を押してください。
-4. ウイルス対策ソフトが BepInEx の winhttp.dll を隔離することがあります。デスクトップの「Among Us PocketRoles」フォルダを除外に追加してから、ランチャーの「更新を確認」→「起動」を試してください。
+4. ウイルス対策ソフトが BepInEx の winhttp.dll を隔離することがあります。フォルダーごと除外はしないでください。GitHub の公式のページから落とした物か確かめてから、そのファイル 1 つだけを戻し（Microsoft Defender なら「保護の履歴」→「デバイスで許可」。消されたファイルは、それだけでは戻りません。入れ直し方は、こちらからお伝えします）、ソフトの名前と出た表示を教えてください。こちらからその会社に誤検知として届け出ます。
 5. Among Us がアップデートされた直後は、MOD 側の対応待ちのことがあります（対応版が出るまでお待ちください）。
 
 それでも直らない場合は、ランチャーの「報告 zip を作る」を押し、できた zip をこのメールに返信して添付してください。ログを見て調べます。
@@ -135,7 +136,7 @@ If "PocketRoles Launcher.cmd" still does not open: right-click the file, choose 
 1. 首次启动（以及游戏更新后的第一次启动）会停留在黑色控制台窗口 1〜3 分钟。这是 BepInEx 在生成必要文件（interop），请不要关闭。
 2. 确认 Steam 客户端已经启动。Steam 没有运行时，游戏会立刻退出。
 3. 确认 Among Us 没有已经在运行（任务栏 / 任务管理器）。如果在运行，请先关闭，再点击“启动”。
-4. 杀毒软件有时会隔离 BepInEx 的 winhttp.dll。请把桌面上的“Among Us PocketRoles”文件夹加入排除列表，然后在启动器里点击“检查更新”→“启动”。
+4. 杀毒软件有时会隔离 BepInEx 的 winhttp.dll。请不要把整个文件夹加入排除。先确认文件是从 GitHub 官方页面下载的，然后只恢复那一个文件（Microsoft Defender 的话：“保护历史记录”→“在设备上允许”。只这样做，被删除的文件不会回来。重新放回的方法，我们会告诉你），并告诉我们杀毒软件的名称和显示的内容。我们会以误报向那家公司报告。
 5. 如果 Among Us 刚更新过，可能需要等待 mod 的适配版本。
 
 如果仍然无法启动，请在启动器里点击“生成报告 zip”，把生成的 zip 作为附件回复这封邮件，我们会查看日志。
@@ -149,7 +150,7 @@ Please check these in order:
 1. The first launch (and the first launch after a game update) stays on a black console window for 1-3 minutes while BepInEx generates the files it needs (interop). Please wait and do not close it.
 2. Make sure the Steam client is running. Without Steam the game closes immediately.
 3. Make sure Among Us is not already running (taskbar / Task Manager). If it is, close it and press "Launch" again.
-4. Some antivirus programs quarantine BepInEx's winhttp.dll. Add the "Among Us PocketRoles" folder on your Desktop to the exclusions, then press "Check for updates" and "Launch" in the launcher.
+4. Some antivirus programs quarantine BepInEx's winhttp.dll. Please do not exclude the whole folder. Check that you downloaded the files from the official GitHub page, then restore only that one file (Microsoft Defender: "Protection history" → "Allow on device". That alone does not bring the removed file back; we will tell you how to put it back), and tell us the antivirus name and the message it showed. We will report it to that vendor as a false positive.
 5. Right after an Among Us update the mod may need a new release first (please wait for the compatible version).
 
 If it still does not start, press "Create report zip" in the launcher and reply to this mail with the zip attached; we will look at the log.
@@ -503,25 +504,25 @@ PocketRoles is an unofficial mod not affiliated with Innersloth. Use it at your 
 ### ja
 
 ```
-ホストとして MOD を使えるのは Steam 版（Windows）だけです。Epic Games 版・Microsoft Store 版、Switch / PlayStation / Xbox、スマホ版には PocketRoles を入れられません。Mac / Linux も対応していません。
+ホストとして MOD を使えるのは Steam 版（Windows）だけです。Epic Games 版・Microsoft Store 版、Switch / PlayStation / Xbox、スマホ版には PocketRoles を入れられません。Mac / Linux も対応していません。Wine・仮想マシン（スマホの Winlator なども）では試していないので、使えるとは言えず、手伝いもできません（PocketRoles 自身は、それらを調べたり止めたりはしません）。
 
-「参加する」だけなら、どの機種でも大丈夫です。Steam 版（Windows）の方に部屋を作ってもらい、ルームコードで参加してください。
+「参加する」だけなら、どの機種でも大丈夫です。スマホ版でも、パソコンも MOD も要りません。Steam 版（Windows）の方に部屋を作ってもらい、ルームコードで参加してください。
 ```
 
 ### zh-CN
 
 ```
-只有 Steam 版（Windows）可以作为房主使用这个 mod。Epic Games 版、Microsoft Store 版、Switch / PlayStation / Xbox 以及手机版都无法安装 PocketRoles，Mac / Linux 也不支持。
+只有 Steam 版（Windows）可以作为房主使用这个 mod。Epic Games 版、Microsoft Store 版、Switch / PlayStation / Xbox 以及手机版都无法安装 PocketRoles，Mac / Linux 也不支持。wine 和虚拟机（包括手机上的 Winlator 等）都没有测试过，所以没法保证能用，也不提供支持（PocketRoles 本身不会检测或阻止它们）。
 
-如果只是“加入房间”，任何平台都可以。请让使用 Steam 版（Windows）的玩家建房，然后用房间代码加入。
+如果只是“加入房间”，任何平台都可以。用手机版也可以，不需要电脑，也不需要装 mod。请让使用 Steam 版（Windows）的玩家建房，然后用房间代码加入。
 ```
 
 ### en
 
 ```
-Only the Steam version on Windows can host with the mod. PocketRoles cannot be installed on the Epic Games or Microsoft Store versions, on Switch / PlayStation / Xbox, or on mobile. Mac and Linux are not supported either.
+Only the Steam version on Windows can host with the mod. PocketRoles cannot be installed on the Epic Games or Microsoft Store versions, on Switch / PlayStation / Xbox, or on mobile. Mac and Linux are not supported either. Wine and virtual machines (including Winlator and similar apps on phones) haven't been tested, so we can't promise they work and can't help with them (PocketRoles itself doesn't check for or block them).
 
-Joining works from any platform: ask someone with the Steam version on Windows to create the room and join with the room code.
+Joining works from any platform, even mobile, with no PC or mod needed: ask someone with the Steam version on Windows to create the room and join with the room code.
 ```
 
 ---
@@ -571,4 +572,44 @@ That notice appears once, on the host's own screen, in the first lobby created a
 - See the current state: /opt upgrade
 
 AutoReport did not exist in v0.5.4, so it arrives off (turn it on with /opt anticheat.autoreport on). The check runs once and its result is kept in BepInEx\PocketRoles\opt-defaults.txt. Chapter 6.4 of the README has the details.
+```
+
+---
+
+## Q14 — 入室制限（Aegis）のトレイに「対応版は 2026.8.18」と出る / 限制进入（Aegis）的托盘显示“支持的版本为 2026.8.18” / The room-restriction (Aegis) tray says "supported: 2026.8.18"
+
+### ja
+
+```
+その表示は、今までのランチャー（PocketRoles Launcher）の「更新を確認」で v0.5.6 に上げた人に出ます。「更新を確認」で入れ替わるのは MOD（PocketRoles-0.5.6.zip の中身）だけで、入室制限（Aegis）のトレイは前の版（v0.5.5）のまま残ります。そのトレイが知っている対応版（2026.8.18）と、今のゲームの版（2026.9.29）が合わないので、そう出しています。
+StarPocket Client v1.1.1 の人にも同じ文が出ます（v1.1.1 が知っている対応版も 2026.8.18 のためです）。v1.1.2 に上げると消えます。
+
+- そのまま遊べます。この行は知らせるだけで、ゲームの起動も部屋の作成も止めません。MOD 本体は 2026.9.29 に対応しています（左上に「PocketRoles v0.5.6」が出ていれば OK です）。
+- 消したいときは、どちらかを:
+  1. 新しいランチャー「StarPocket Client」の v1.1.2 以降に乗り換える（おすすめ。v1.1.1 では同じ文が出ます。手順: https://github.com/wakayamachannel/PocketRoles#client ）
+  2. ランチャーとトレイを閉じてから、GitHub の Releases の PocketRoles-Setup-0.5.6.zip を落として【展開し】、今のランチャーのフォルダに上書きで入れる（aegis フォルダの中のトレイが新しくなります。zip のまま置いても、トレイは新しくなりません）。ゲームのコピーの中の BepInEx フォルダは消さないでください（設定と入室制限の記録が入っています）。
+```
+
+### zh-CN
+
+```
+这条提示会出现在用原来的启动器（PocketRoles Launcher）通过“检查更新”升级到 v0.5.6 的人身上。“检查更新”只会替换 MOD（PocketRoles-0.5.6.zip 的内容），限制进入（Aegis）的托盘仍是上一版（v0.5.5）。托盘知道的支持版本（2026.8.18）和现在游戏的版本（2026.9.29）对不上，所以显示了这一行。
+用 StarPocket Client v1.1.1 的人也会看到同一句话（v1.1.1 知道的支持版本同样是 2026.8.18）。升级到 v1.1.2 后就不再显示。
+
+- 可以照常游玩。这一行只是提示，不会阻止游戏启动，也不会阻止创建房间。MOD 本体已支持 2026.9.29（左上角显示“PocketRoles v0.5.6”即可）。
+- 想让它消失，二选一:
+  1. 换到新的启动器“StarPocket Client”v1.1.2 或更新的版本（推荐。v1.1.1 也会显示同一句话。步骤: https://github.com/wakayamachannel/PocketRoles/blob/main/README.zh-CN.md#client ）
+  2. 先关闭启动器和托盘，再从 GitHub 的 Releases 下载 PocketRoles-Setup-0.5.6.zip，【解压后】覆盖到你现在启动器所在的文件夹（aegis 文件夹里的托盘会换成新的。只把 zip 放进去而不解压，托盘不会更新）。请不要删除游戏副本里的 BepInEx 文件夹（里面有设置和限制进入的记录）。
+```
+
+### en
+
+```
+This line appears for people who updated to v0.5.6 with "Check for updates" in the old launcher (PocketRoles Launcher). "Check for updates" replaces only the mod (the contents of PocketRoles-0.5.6.zip); the room-restriction (Aegis) tray stays at the previous version (v0.5.5). The version that tray knows as supported (2026.8.18) does not match the game's current version (2026.9.29), so it says so.
+People on StarPocket Client v1.1.1 see the same line (the version v1.1.1 knows as supported is also 2026.8.18). It goes away after updating to v1.1.2.
+
+- You can play as usual. The line only informs; it does not stop the game from starting or a lobby from being created. The mod itself supports 2026.9.29 ("PocketRoles v0.5.6" at the top left means it is fine).
+- To make it go away, do one of these:
+  1. Switch to the new launcher "StarPocket Client", v1.1.2 or later (recommended; v1.1.1 shows the same line; steps: https://github.com/wakayamachannel/PocketRoles/blob/main/README.en.md#client )
+  2. Close the launcher and the tray first, then download PocketRoles-Setup-0.5.6.zip from GitHub Releases, EXTRACT it and let it overwrite the folder of your current launcher (the tray in the aegis folder becomes the new one; dropping the zip in without extracting does not update the tray). Never delete the BepInEx folder inside the game copy (it holds your settings and the room-restriction records).
 ```

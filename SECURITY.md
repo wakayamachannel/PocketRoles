@@ -49,7 +49,7 @@ DeepL のキー、Discord のウェブフックの URL、パスワードは送�
 3. 知らせてくれた人の名前は、その人がよいと言った時だけ出します。
 
 Aegis の定義ファイルの署名の鍵がなくなったり漏れたりした時は、その鍵を使えなくした版を出します（MOD とトレイは、中に書いてある鍵で署名されたファイルしか使いません）。
-コード署名（Windows の署名）は、まだしていません。予定は [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md) にあります。
+コード署名（Windows の署名）は、していません。無料の署名の申し込みと、承認された時の署名のしかたは [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md) にあります。
 
 ## English
 
@@ -98,7 +98,7 @@ Do not send DeepL keys, Discord webhook URLs or passwords. For a secret you foun
 3. We name the reporter only if they say it is OK.
 
 If the signing key of the Aegis definitions file is lost or leaked, we publish a release that stops trusting that key (the mod and the tray only use files signed with the keys written inside them).
-Code signing (Windows signatures) is not in place yet. The plan is in [docs/CODE-SIGNING.en.md](docs/CODE-SIGNING.en.md).
+Code signing (Windows signatures) is not in place. Our application for free signing, and how signing would work once approved, are in [docs/CODE-SIGNING.en.md](docs/CODE-SIGNING.en.md).
 
 ## 简体中文
 
@@ -147,4 +147,4 @@ Code signing (Windows signatures) is not in place yet. The plan is in [docs/CODE
 3. 只有在报告者同意时，才会公开报告者的名字。
 
 如果 Aegis 定义文件的签名密钥丢失或泄露，我们会发布停止信任该密钥的版本（模组和托盘只使用由其中写明的密钥签名的文件）。
-代码签名（Windows 的签名）目前还没有。计划写在 [docs/CODE-SIGNING.zh-CN.md](docs/CODE-SIGNING.zh-CN.md)。
+目前没有代码签名（Windows 的签名）。免费签名的申请情况，以及获得批准后的签名方式，写在 [docs/CODE-SIGNING.zh-CN.md](docs/CODE-SIGNING.zh-CN.md)。

@@ -2,9 +2,11 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
-⚠️ **お知らせ（2026-10-01）: Among Us 2026.9.29 の更新（本体が 64bit に変わりました）に、PocketRoles はまだ対応していません。** いま対応版を準備しています。準備ができたら、ここでお知らせします。ふつうの Among Us は、いつもどおり遊べます。
+⚠️ **Among Us は 2026.9.29 から 64bit になりました。PocketRoles は v0.5.6 で対応しています。** 今までのランチャーの人は「更新を確認」→「はい」で直ります（zip を自分で落とす人は、**展開しないで** ランチャーのフォルダに置いて「インストール」）。これからは新しいランチャー **StarPocket Client** をおすすめします → **[乗り換えの手順](#client)**
 
 🚫 部屋で「[Aegis] … 入室制限中 …」と出て、部屋から出された人は → **[入室制限された人へ](#restricted)** | English: [Restricted?](README.en.md#restricted) | 中文: [致被限制进入房间的人](README.zh-CN.md#restricted)
+
+🛡 青い警告の画面・ウイルス対策・スマート アプリ コントロールで困ったら → **[ここ](#safety)**（ファイルは GitHub の公式のページからだけ落としてください）
 
 ▶ 動画: [導入編（YouTube・1 分半）](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [遊び方編（YouTube・3 分半）](https://www.youtube.com/watch?v=UyvmPzYSrRM)　中文: [安装篇（bilibili）](https://www.bilibili.com/video/BV17obV6CESH) / [玩法篇（bilibili）](https://www.bilibili.com/video/BV1qobV6kERQ)
 
@@ -14,7 +16,7 @@
 
 <p align="center"><img src="assets/PocketRoles-256.png" width="128" alt="PocketRoles"></p>
 
-**部屋を作る人だけが入れる、Among Us（2026.8.18 / Steam）の役職 MOD です。** 友達は PC でもスマホでも Switch でも、いつもの Among Us のまま部屋コードを打つだけ。シェリフやジャッカル、ジェスターなど 26 の役職が、名前タグとチャットで本人にだけこっそり届きます。設定はロビーのパソコンから、案内は日本語・中文・English の 3 言語。外国語のチャットの自動翻訳もありますが、**既定はオフ**で、ホストが自分でオンにした時だけ動きます。ロビーの時間切れや会議の長引きもホストの手元で解決できます。無料・非営利、ソースは GitHub で公開しています（**v0.5.1**）。
+**部屋を作る人だけが入れる、Among Us（2026.9.29 / Steam）の役職 MOD です。** 友達は PC でもスマホでも Switch でも、いつもの Among Us のまま部屋コードを打つだけ。シェリフやジャッカル、ジェスターなど 26 の役職が、名前タグとチャットで本人にだけこっそり届きます。設定はロビーのパソコンから、案内は日本語・中文・English の 3 言語。外国語のチャットの自動翻訳もありますが、**既定はオフ**で、ホストが自分でオンにした時だけ動きます。ロビーの時間切れや会議の長引きもホストの手元で解決できます。無料・非営利、ソースは GitHub で公開しています（**v0.5.6**）。
 
 - **参加者は何も入れなくて OK** — MOD を入れるのはホストの PC 1 台だけ。参加者はバニラのまま、ふだん通りに遊べます
 - **26 役職を 3 言語でこっそり通知** — シェリフ・メイヤー・スニッチ・ジャッカル・ジェスター・ラバーズ…。役職の説明は日本語 / 中文 / English で本人にだけ届きます。外国語のチャットの自動翻訳（併用モード）は**既定オフ**、`/opt translate.enabled on` でオンにできます
@@ -34,15 +36,157 @@
 
 ## 3 分で導入（Windows + Steam 版）
 
-1. **[GitHub Releases](https://github.com/wakayamachannel/PocketRoles/releases)** から 2 つの zip をダウンロードします: `PocketRoles-Setup-0.5.5.zip`（ランチャー）と `PocketRoles-0.5.5.zip`（MOD 本体）。
-2. **2 つとも同じフォルダに展開** します（例: `ドキュメント\PocketRoles`。消さない場所に。ネットにつながっていれば Setup zip だけでも動きます — ランチャーが本体を取りに行きます）。
-3. **「PocketRoles Launcher.cmd」をダブルクリック**。青い「Windows によって PC が保護されました」が出たら「詳細情報」→「実行」（署名証明書を付けていないための表示で、ウイルスではありません）。
+1. **[GitHub Releases](https://github.com/wakayamachannel/PocketRoles/releases)** から 2 つの zip をダウンロードします: `PocketRoles-Setup-0.5.6.zip`（ランチャー）と `PocketRoles-0.5.6.zip`（MOD 本体）。
+2. **Setup zip を展開** し（例: `ドキュメント\PocketRoles`。消さない場所に）、**MOD 本体の zip は展開しないで、zip のまま同じフォルダに置きます**（展開してから置くと、zip に入っている 64bit 用の BepInEx が使われません。ネットにつながっていれば Setup zip だけでも動きます — ランチャーが本体を取りに行きます）。
+3. **「PocketRoles Launcher.cmd」をダブルクリック**。青い「Windows によって PC が保護されました」が出たら「詳細情報」→「実行」（署名をしていないために出る画面です。先に、GitHub の公式のページから落とした物か確かめてください → [警告の画面と本物の見分け方](#safety)）。
 4. **「インストール」** を押します。Steam 版の Among Us をデスクトップの「Among Us PocketRoles」にコピーして、BepInEx と PocketRoles を自動で入れます（数分。Steam 版そのものは書き換えません）。デスクトップが OneDrive でバックアップされている PC では、代わりに `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` にコピーします（クラウドに 1 GB を同期しないため。ランチャーの引数 `-GameDir` で好きなフォルダも選べます）。
 5. **Steam を起動してから「起動」**。初回はタイトル画面まで 1〜2 分かかります（途中で黒い窓が出ても閉じないでください）。タイトル画面の右の窓に PocketRoles のパネルが出たら完了です。あとは **オンライン → 部屋を作る** だけで役職が有効になります。
 
 詳しい手順と手動導入は [第 5 章](#5-導入手順steam)、ランチャーの使い方は [第 6 章](#6-ランチャーと更新)、遊び方は [第 7 章](#7-遊び方) にあります。
 
 消したくなった時は、[消し方（docs/UNINSTALL.md）](docs/UNINSTALL.md) を見てください。
+
+<a id="client"></a>
+
+## 新しいランチャー StarPocket Client への乗り換え
+
+Among Us は 2026.9.29 から 64bit になりました。今までのランチャー（PocketRoles Launcher）でも、v0.5.6 の「更新を確認」で 64bit 用の BepInEx に入れ替わるので、そのまま遊べます。これからは新しいランチャー **StarPocket Client** をおすすめします。**順番が大事です**（Client は最初に開いた 1 回だけ、デスクトップの「PocketRoles Launcher」のアイコンから設定を引き継ぎます。古いアイコンを消すのは、Client を 1 回開いた後です）。
+
+<a id="client-why"></a>
+
+**StarPocket Client をすすめる理由（安全の面）**
+- 警告の画面が出るのは、Client の exe を開く時だけです。MOD と BepInEx は、Client が自分で落として入れます。Client が落とした物には、「ネットから来た」という Windows の印が付かないので、警告の画面は出ません。
+- その代わり、Client が中身を確かめます。BepInEx は、書き留めてある指紋と同じかを、展開する前に確かめます。
+- 今までのランチャーは、PowerShell で動く `.cmd` です。この形は、ウイルス対策ソフトに怪しまれやすく、スマート アプリ コントロールがオンの PC では開けないことがあります（Client も、署名が付くまでは、開けないことがあります）。
+- Client は、ショートカットをボタンを押した時だけ作ります。消し方（「設定」→「アンインストール」）もあります。
+
+1. 遊び終わってから始めます。今までのランチャーと、タスクトレイの Aegis を閉じます。
+2. <https://github.com/wakayamachannel/StarPocketClient/releases/latest> を開き、`StarPocketClient-unsigned.zip` をダウンロードします。ブラウザーが止めたら「保存」（または「保持する」）を選びます。 **このページ以外からは落とさないでください**（[本物の見分け方](#safety-real)）。
+3. zip を右クリック →「すべて展開」。**今までのランチャーとは別のフォルダ**に入れます（例: `ドキュメント\StarPocket Client`）。
+4. `StarPocket Client.exe` をダブルクリックします。青い画面「Windows によって PC が保護されました」が出たら、**「詳細情報」→「実行」**を押します（署名をしていないために出る画面です。[くわしく](#safety-smartscreen)）。開かない時や、スマート アプリ コントロールの知らせが出た時は [こちら](#safety-sac)。
+5. 最初の画面で、利用規約・プライバシー・遊び方のルールを読んで答えます。
+6. 「修復が必要です」と出たら **「修復」** を押します（64bit 用の BepInEx に入れ替わります。ゲームのコピー・設定・入室制限の記録はそのままです）。
+7. **「設定」→「デスクトップショートカットを追加」**を押します（Client は、押した時だけアイコンを作ります）。
+8. Steam を起動して **「プレイ」**。左上に「PocketRoles v0.5.6」が出れば完了です。出ない時は、ゲームを閉じて「更新を確認」を押し、「アップデート」が出たら押してから、もう一度「プレイ」。
+   - 「設定」→「PocketRoles」→「Among Us の場所」→「場所を変える」でゲームのコピーを移したら、今までのランチャーはもう開かないでください（開くと、デスクトップにもう 1 つコピーを作ります）。
+9. 今までのランチャーの**フォルダは消さずに残してください**（予備）。デスクトップの古い「PocketRoles Launcher」のアイコンは、ここまで終わったら消してかまいません（間違えて開かないように）。**2 つを同時に開かない**でください。今までのランチャーの「更新を確認」は、もう押さなくて大丈夫です。
+   - Client は、初めて開いた時は何も消しません。**2 回目に開いた時から**、30 日より古いゲームのログと、デスクトップの報告 zip・証拠 zip を消します。残したい物は、2 回目に開く前に別のフォルダへ移してください。
+
+<a id="safety"></a>
+
+## 警告の画面・ウイルス対策・スマート アプリ コントロールで困ったら
+
+<a id="safety-smartscreen"></a>
+
+### 「Windows によって PC が保護されました」と出たら
+
+ネットから落としたアプリを初めて開くと、Windows がこの青い画面を出すことがあります。StarPocket Client（`StarPocket Client.exe`）と、今までのランチャー（`PocketRoles Launcher.cmd`）で出ます。
+
+1. 先に、下の「[本物の見分け方](#safety-real)」で、GitHub の公式のページから落としたファイルか確かめます。
+2. 画面の「**詳細情報**」を押します。「アプリ:」「発行元:」と「実行」のボタンが出ます。
+3. 「アプリ:」の所が、いま開いたファイルの名前（`PocketRoles Launcher.cmd` や `StarPocket Client.exe`）で、「発行元:」が「不明な発行元」なら、「**実行**」を押します。
+   - 今は（作者が署名を始めるまでは）、PocketRoles と StarPocket Client に署名をしていないので、本物は「不明な発行元」と出ます。「発行元:」に会社や人の名前が出たら、PocketRoles のファイルではありません。開かずに消してください。署名を始めたら、この説明を直して、ここでお知らせします。
+   - Windows の版によっては、違う形の警告が出ることもあります。
+
+この画面は「Windows が、このアプリをまだよく知らない」という意味です。ウイルスが見つかった、という意味ではありません。ただし、**偽物でも同じ画面が出ます**。だから、画面ではなく「どこから落としたか」で見分けてください。
+
+- MOD（PocketRoles）と BepInEx には、この画面は出ません。StarPocket Client が自分で落として入れるからです（[Client をすすめる理由](#client-why)）。
+- StarPocket Client を新しい版にした時（新しい zip を落とした時）は、また出ることがあります。Windows は、版ごとに別々に覚えるからです。
+
+**なぜ署名していないの？**
+署名（コード署名）があると、Windows は「だれが作ったか」を確かめられます。でも、個人で署名の証明書を取ると、証明書に本名と住んでいる地域（都道府県や市区町村）が載り、だれでも見られます。お金もかかります。作者は本名を出さずに作っているので、今は署名していません。
+本名を出さずに使える、オープンソースのための無料の署名（SignPath Foundation）に、2026-09-26 に申し込みました。2026-10-02 に、今回は通らないという返事が来ました。理由は、このプロジェクトがまだ広く知られていないためです（作りの良し悪しの判断ではない、と書いてありました）。広く使われるようになったら、申し込み直します。署名が付いても、はじめのうちはこの画面が出ることがあります（[コード署名のポリシー](docs/CODE-SIGNING.md)）。
+
+<a id="safety-real"></a>
+
+### 本物の見分け方
+
+**1. 落とす場所は、GitHub の公式のリリースのページだけにします。**
+
+- PocketRoles: <https://github.com/wakayamachannel/PocketRoles/releases>
+- StarPocket Client: <https://github.com/wakayamachannel/StarPocketClient/releases>
+- ブラウザーの上のアドレスが `https://github.com/wakayamachannel/` で始まるか見てください。
+- 作者がファイルを置いているのは、ここだけです。ほかのサイト・動画の説明欄・DM・ファイルの共有サービスで配られた物は、開かないでください。
+- ファイルの名前:
+  - StarPocket Client: `StarPocketClient-unsigned.zip`（unsigned は「署名なし」の意味で、本物にも付いています）
+  - PocketRoles: `PocketRoles-<版>.zip`、`PocketRoles-Setup-<版>.zip`、`SHA256SUMS.txt`（指紋の一覧）、`SHA256SUMS.txt.sig`（その一覧への作者の署名）
+  - v0.5.6 から、`Source-` で始まる zip も付いています（BepInEx などのソースです。ライセンスの決まりで一緒に置いています。遊ぶ人は落とさなくて大丈夫です）。いちばん下の「Source code (zip)」「Source code (tar.gz)」は、GitHub が自動で付ける物です
+- ほかの人からもらった `PocketRoles-….zip` を、StarPocket Client や今までのランチャーのフォルダーに置かないでください。ネットにつながらない時、アプリはそのフォルダーの zip を使います。
+
+**2. 指紋（SHA-256）を比べます。**（友だちからもらった時など、上のページ以外から手に入れた時は、必ず）
+
+指紋は、ファイルの中身から計算する 64 文字の英数字です。中身が 1 文字でも違うと、まったく違う指紋になります。
+
+- 公式の指紋がのっている所:
+  - GitHub のリリースのページの、**各ファイルの横**に出る `sha256:` の値。画面では途中までしか出ません。横の**コピーのボタン**（四角が 2 つ重なった印）を押すと、全部を写せます。
+  - **リリースの本文（説明の文）に書いてある値ではなく、ファイルの横の値を使ってください。**
+  - PocketRoles は、同じリリースの `SHA256SUMS.txt` にも（作者の鍵の署名 `SHA256SUMS.txt.sig` が付いています）
+- 自分のファイルの指紋の出し方（打つのは 1 語だけです）:
+  1. スタートメニューで「PowerShell」と検索して開きます。
+  2. `Get-FileHash` と打って、空白を 1 つ入れます。
+  3. 落としたファイルを、その窓にドラッグして、Enter を押します。
+  4. 出てきた `Hash` と、公式の指紋を比べます。メモ帳を開いて、コピーのボタンで写した値（`sha256:` の後ろ）と `Hash` を 2 行に並べて貼ると、比べやすいです。全部同じなら、GitHub で公開しているものと同じファイルです（大文字と小文字の違いは気にしなくて大丈夫です）。
+- 7-Zip を入れている人は、ファイルを右クリック →（Windows 11 では「その他のオプションを確認」）→「7-Zip」→「CRC SHA」→「SHA-256」でも出せます。
+- コマンドが苦手な人は、1. の公式のページから落とすことが、いちばんの確かめになります。
+
+<a id="safety-sac"></a>
+
+### スマート アプリ コントロール（Windows 11）で止まる時
+
+スマート アプリ コントロールは、Windows 11 の強い守りです。署名も、使われてきた実績も無いアプリや部品を止めます。新しく入れた Windows では、自動でオンになることがあります（Microsoft によると、一部の地域だけ）。
+
+**スマート アプリ コントロールが「オン」の PC では、今の PocketRoles は動かないことがあります。**
+- StarPocket Client と今までのランチャーは、署名が無いので、開けないことがあります。
+- MOD を動かす BepInEx は、ゲームを初めて起動した時に、PC の中で部品（DLL）を作ります。この部品には署名がありません。そのため、ゲームは起動しても、MOD だけが止まることがあります（BepInEx の公式の報告 [#1223](https://github.com/BepInEx/BepInEx/issues/1223) で、Among Us の MOD で起きています）。
+- 作者が署名をしても、BepInEx の部品は、それだけでは直らない見込みです。作者は、スマート アプリ コントロールがオンの PC では試せていません。
+
+**見分け方**
+1. 「スマート アプリ コントロール」という言葉の入った知らせが出た（例:「スマート アプリ コントロールがこのアプリの一部をブロックしました」）。
+2. スタートメニューで「Windows セキュリティ」と検索して開き、「アプリとブラウザー コントロール」→「スマート アプリ コントロールの設定」を見ると、「オン」になっている（「評価」と「オフ」なら止めません）。
+3. 同じ「Windows セキュリティ」の「ウイルスと脅威の防止」→「保護の履歴」に、「スマート アプリ コントロール」や「ブロックされたアプリ」の記録がある。
+
+（くわしい人向け: イベント ビューアーの「アプリケーションとサービス ログ」→「Microsoft」→「Windows」→「CodeIntegrity」→「Operational」に ID 3077 があれば、止めた記録です。）
+
+**できること・できないこと**
+- アプリ 1 つだけを許す方法は、ありません（Microsoft の説明）。
+- オフにはできます。でも、知らないアプリを止める守りが、PC 全体でなくなります。
+  - 前の Windows では、一度オフにすると、Windows を入れ直すまでオンに戻せませんでした。Microsoft のサポートのページは「最近の更新で、入れ直さずに戻せる」と書いていますが、お使いの Windows によっては戻せないことがあります。
+- **作者は、PocketRoles のためにオフにすることをすすめません。** オフにするかは、上のことを分かった上で、ご自身で決めてください。
+- オンのままにするなら、その PC ではホストをせず、ほかの人の部屋に参加してください（参加は MOD なしで、今まで通りできます）。
+- 止まった時は、どのファイルが止まったかを知らせてもらえると助かります（`pocketroles.report+help@gmail.com`）。
+
+<a id="safety-av"></a>
+
+### ウイルス対策ソフトに止められた時
+
+ウイルス対策ソフトが、PocketRoles・BepInEx・StarPocket Client のファイルを止めることがあります（落としたファイルが消えた、`winhttp.dll` が消えて MOD が動かない、など）。ウイルスでないのにウイルス扱いされることを「誤検知」といいます。
+
+**先にしないでほしいこと**
+- あわてて「許可」や「除外」を押さないでください。
+- フォルダーごと除外しないでください。そこに本物のウイルスが入っても、気づけなくなります。
+- ウイルス対策ソフトを止めないでください。
+
+**誤検知かどうかの確かめ方**（使う人が 100% 見分ける方法はありません）
+1. GitHub の公式のページから落としたファイルか（[本物の見分け方](#safety-real) の 1）。
+2. 指紋（SHA-256）が公式と同じか（同じ所の 2）。
+3. （くわしい人向け）VirusTotal（<https://www.virustotal.com>）の検索の欄に指紋を貼ると、各社の判定が見られます。**ファイルは上げないでください**（上げたファイルは、ずっと残ります）。止めたのが 1〜2 社だけなら、誤検知のこともよくあります（それだけで安全とは言えません）。
+
+1 か 2 のどちらかが合わない時は、誤検知ではないかもしれません。そのファイルは使わずに消して、公式のページから落とし直してください。
+
+**届け出**
+- 作者に知らせてください。作者が、その会社に「誤検知」として届け出ます（お金はかかりません。直るまで数日かかることがあります）。
+  - 知らせてほしいこと: ウイルス対策ソフトの名前、出た表示（検知の名前。例「Trojan:…」）、ファイルの名前、画面の写し。
+  - 送り先: `pocketroles.report+help@gmail.com`、Discord、GitHub の Issue。
+- 自分で届け出ることもできます。Windows に最初から入っている Microsoft Defender は、Microsoft の届け出のページ（<https://www.microsoft.com/wdsi/filesubmission>。英語のページで、「Home customer」を選びます）から出せます。ほかのソフトは、その会社のサポートのページに「誤検知」の窓口があります。
+
+**止められたファイルを戻す時**
+- 上の 1 と 2 を確かめてから、**そのファイル 1 つだけ**を戻してください。
+- Microsoft Defender の場合（管理者の権限が要ります）:
+  1. 「Windows セキュリティ」→「ウイルスと脅威の防止」→「保護の履歴」→ その記録を開き、「**デバイスで許可**」を押します。
+  2. 消されたファイルは戻りません。**公式のページから落とし直してください**（StarPocket Client で入れた物なら、Client でもう一度「インストール」か「修復」を押します）。「デバイスで許可」は、次にそのファイルが来た時に効きます。
+  - 「復元」は使わないでください。戻した後に、Defender がまたすぐ止めます（Microsoft の説明）。
+  - Microsoft も「安全か分からない時は、検疫のままがよい」と書いています。
+- 迷ったら、戻さずに作者の返事を待ってください。
 
 ## 人の集め方
 
@@ -158,6 +302,8 @@ Aegis が作者やほかのサーバーに勝手にデータを送ることは�
 
 Aegis とは別に、チャット翻訳（**既定でオフ**。ホストが設定タブ「会話」の「チャット翻訳」か `/opt translate.enabled on` でオンにした時だけ、翻訳のためにチャットの文章を Google / DeepL へ送ります。`/opt translate off` でいつでも止められます。[第 13 章](#13-言語日本語--中文--english)）と、Discord への部屋コードの投稿（ホストが自分のウェブフックを設定した時だけ）があります。
 
+また、ゲームが落ちた時、Windows の設定によっては、.NET がエラー報告に余分なデータを入れて Microsoft に送ることがあります（.NET は BepInEx が動くための Microsoft の部品です。前の版でも BepInEx と一緒に入っていて、v0.5.6 からは MOD 本体の zip にも入っています。Microsoft へは Windows のエラー報告のしくみを通って届き、PocketRoles が送るのではありません）。Microsoft のプライバシーに関する声明: <https://www.microsoft.com/ja-jp/privacy/privacystatement>
+
 **Q. 部屋に入ると、何が記録されますか？**
 
 その部屋のホストの PC にだけ、次のものが残ることがあります。
@@ -253,7 +399,9 @@ Aegis は、公開部屋で遊ぶ人を守るため、チートの手口に合�
 | 質問 | 答え |
 |---|---|
 | 導入の手順は？ | 上の「3 分で導入」。ランチャーの「インストール」だけです（[第 5 章](#5-導入手順steam)） |
-| 「Windows によって PC が保護されました」が出た | 「詳細情報」→「実行」。それでも開かなければファイルを右クリック → プロパティ → 「許可する」にチェック |
+| 「Windows によって PC が保護されました」が出た | GitHub の公式のページから落とした物なら「詳細情報」→「実行」。それでも開かなければ、ファイルを右クリック →「プロパティ」→「許可する」にチェック（[くわしく](#safety)） |
+| ウイルス対策ソフトに止められた | あわてて許可・除外しないでください。本物か確かめてから、作者に知らせてください（[やり方](#safety-av)） |
+| スマート アプリ コントロールで止まる | 今の PocketRoles は、スマート アプリ コントロールが「オン」の PC では動かないことがあります。オフにすることはすすめません（[くわしく](#safety-sac)） |
 | 起動しない / 黒い窓のまま | 初回は 1〜3 分待つ。Steam が起動しているか、Among Us が二重に起動していないか、ウイルス対策が `winhttp.dll` を隔離していないかを確認（[第 28 章](#28-不具合の報告方法) の報告 zip で調べます） |
 | 参加者は何をすればいい？ | 何も入れなくて OK。部屋コードで入るだけ。チャットで `/cmd h`（ヘルプ）、`/cmd n`（自分の役職）、`/cmd lang en`（言語）が使えます（[第 26 章](#26-バニラのプレイヤーにはどう見えるか)） |
 | 部屋が公開一覧に出ない | 役職 MOD の部屋は公式ルールで公開一覧に出ません（仕様）。Discord などで部屋コードを伝えるか、上の「案内部屋」を使ってください（[第 25 章](#25-便利ホスト登録オフと案内部屋)） |
@@ -337,7 +485,7 @@ Aegis は、公開部屋で遊ぶ人を守るため、チートの手口に合�
 - バニラ設定の範囲拡張（v0.4b）も、バニラの設定同期をそのまま使います。ホストの設定画面で選んだ値（例: キルクールダウン 5 秒）が、参加者のロビー設定一覧にもそのまま表示されます。
 - チャット翻訳（v0.4b）はホストの PC から Google / DeepL に文章を送って翻訳します。**既定はオフ**で、ホストが設定タブ「会話」の「チャット翻訳」か `/opt translate.enabled on` でオンにした時だけ動きます（オンにすると**併用モード**: 外国語のチャットをホストの言語に訳して全員へ、ホストの言葉を外国語の参加者へ個別に）。もう一度オフにするには `/opt translate off`（[第 13 章](#13-言語日本語--中文--english)）。
 - 役職を配れるのは **MOD 部屋登録をした部屋だけ** です。登録オフの部屋（便利ホスト）では個別メッセージを送るとホストがサーバーに切断されるため、役職・個別通知は無効になり、バニラの進行にホスト支援ツールだけが付きます（[第 25 章](#25-便利ホスト登録オフと案内部屋)）。
-- ホストの画面左上（ping 表示）に `PocketRoles v0.5.5 (host) · アジア` のように接続中の地域名と、オンラインのロビーでは `ロビー残り mm:ss` が表示され（`/code on` にすると大きな部屋コード `役職部屋 ABCDEF` も出ます。既定オフ）、ゲーム内の MOD スタンプも表示されます。タイトル画面では右側の大きな窓に **PocketRoles のパネル**（アイコン、`v0.5.5 / Among Us 2026.8.18`、作者名、クリックで開く GitHub の行、「ホストだけ導入で役職が遊べる」「参加者は何も入れずに遊べる」）が出ます（[第 9 章](#9-歯車メニューのpocketroles-設定パネル)）。
+- ホストの画面左上（ping 表示）に `PocketRoles v0.5.6 (host) · アジア` のように接続中の地域名と、オンラインのロビーでは `ロビー残り mm:ss` が表示され（`/code on` にすると大きな部屋コード `役職部屋 ABCDEF` も出ます。既定オフ）、ゲーム内の MOD スタンプも表示されます。タイトル画面では右側の大きな窓に **PocketRoles のパネル**（アイコン、`v0.5.6 / Among Us 2026.9.29`、作者名、クリックで開く GitHub の行、「ホストだけ導入で役職が遊べる」「参加者は何も入れずに遊べる」）が出ます（[第 9 章](#9-歯車メニューのpocketroles-設定パネル)）。
 - 対応モードは **クラシック** のみです（Hide n Seek / Seek Fools では MOD は何もしません）。
 
 バニラ側で実際に何がどう見えるかは [第 26 章](#26-バニラのプレイヤーにはどう見えるか) にまとめています。
@@ -418,7 +566,7 @@ Aegis は、公開部屋で遊ぶ人を守るため、チートの手口に合�
 | 挨拶文の編集 | `/welcome` で自由に設定（`{roles}` などの差し込みあり） | [14](#14-参加時の挨拶文とルール行) |
 | 自動再ホスト・自動公開 | 切断されたら自動で部屋を作り直す。数秒後に自動で公開。`/public now` | [15](#15-自動再ホストと自動公開) |
 | テストモード | `/test on` で 1 人でも開始でき、勝敗判定が止まる。`/assign` で役職を指定、`/end` で終了 | [23](#23-テストモードスマホ-1-台での動作確認) |
-| バージョンチェック | ゲームのバージョンが対応版（2026.8.18）と違うと MOD を自動で無効化 | [24](#24-ゲームのバージョンチェック) |
+| バージョンチェック | ゲームのバージョンが対応版（2026.9.29）と違うと MOD を自動で無効化 | [24](#24-ゲームのバージョンチェック) |
 | セーフモード | 登録オフ（`/opt register off`）で部屋を作った時の低負荷モード（v0.4e からは役職なしの「便利ホスト」） | [25](#25-便利ホスト登録オフと案内部屋) |
 | ランチャー | デスクトップの「PocketRoles Launcher」から更新・ビルド・起動（v0.4b で友達用インストーラーに拡張） | [6](#6-ランチャーと更新) |
 | クレジット行 | タイトル画面右下に作者名と URL を表示（`[Credits]`。v0.4b からはパネルの予備） | [12](#12-設定ファイル) |
@@ -494,8 +642,8 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 
 | 項目 | 内容 |
 |---|---|
-| ゲーム | Steam 版 Among Us **2026.8.18**（Windows、ゲーム本体は **32 bit**） |
-| BepInEx | **6.0.0-be.735**、Unity.IL2CPP、**win-x86** 版<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735%2B5fef357.zip>（ランチャーが自動でダウンロードします） |
+| ゲーム | Steam 版 Among Us **2026.9.29**（Windows、ゲーム本体は **64 bit**。2026.9.29 から 32 bit → 64 bit に変わりました） |
+| BepInEx | **6.0.0-be.735**、Unity.IL2CPP、**win-x64** 版<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735%2B5fef357.zip>（ランチャーが自動でダウンロードします）<br>大きさ 34,202,062 バイト / SHA-256 `badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4` |
 | MOD 本体 | `PocketRoles.dll`（GitHub Releases の `PocketRoles-<ver>.zip` に入っています。ランチャーが自動で取得します。自分でビルドする場合は .NET 8 SDK） |
 | ランチャー | `PocketRoles-Setup-<ver>.zip`（GitHub Releases）。PowerShell 5.1 と .NET Framework（Windows 10 / 11 に標準で入っています）で動きます。管理者権限は不要 |
 | その他 | ゲーム起動時に Steam クライアントが起動していること。ダウンロードと更新チェック、チャット翻訳にはインターネット接続 |
@@ -508,18 +656,20 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 
 どちらの方法でも、Steam のゲームフォルダを **別の場所にコピーして** そこに BepInEx と MOD を入れます。Steam 版はバニラのまま残るので、他人の部屋に普通に参加でき、Steam の自動アップデートで MOD 環境が壊れることもありません。
 
+> **BepInEx は必ず win-x64 版を使ってください。** 2026.9.29 から Among Us は 64 bit になりました。32 bit 用（win-x86）の BepInEx を入れると、Windows が `winhttp.dll` を読み込めず、**エラーも出ないまま MOD だけが動きません**（ゲームはふつうに起動するので気づきにくいです）。前の版から入れ直す人は、古い `winhttp.dll`・`doorstop_config.ini`・`BepInEx\core`・`dotnet` を x64 版で上書きしてください。**v0.5.6 から、MOD 本体の zip（`PocketRoles-<ver>.zip`）に 64bit 用の BepInEx 一式が入っています。** そのため、今までのランチャー（PocketRoles Launcher）では「更新を確認」→「はい」で入れ替わります（zip を自分で落とした時は、**展開しないで** ランチャーのフォルダに置いて「インストール」。展開した物からは BepInEx が入りません）。StarPocket Client では「更新を確認」→「アップデート」で v0.5.6 を入れると入れ替わります（v1.1.2 で「修復が必要です」と出た時は「修復」でも。[乗り換えの手順](#client)）。
+
 ### 5.1 おすすめ: ランチャーで入れる（PocketRoles-Setup zip）
 
 1. GitHub Releases（<https://github.com/wakayamachannel/PocketRoles/releases>）から **`PocketRoles-Setup-<バージョン>.zip`** をダウンロードします。
-2. 消さないフォルダ（例: `ドキュメント\PocketRoles`）に展開します。**`PocketRoles-<バージョン>.zip`（MOD 本体）も同じフォルダに置いて（または展開して）おく** と、ネットにつながっていなくても導入できます。このフォルダをデスクトップのショートカットが指すので、後で移動・削除しないでください。
-3. **「PocketRoles Launcher.cmd」をダブルクリック** します。初回に「Windows によって PC が保護されました」（SmartScreen）が出たら **「詳細情報」→「実行」** を押してください。署名証明書を使っていないための表示で、ウイルスではありません。
+2. 消さないフォルダ（例: `ドキュメント\PocketRoles`）に展開します。**`PocketRoles-<バージョン>.zip`（MOD 本体）は展開しないで、zip のまま同じフォルダに置いておく** と、ネットにつながっていなくても導入できます（展開してから置くと、zip に入っている 64bit 用の BepInEx が使われません）。このフォルダをデスクトップのショートカットが指すので、後で移動・削除しないでください。
+3. **「PocketRoles Launcher.cmd」をダブルクリック** します。初回に「Windows によって PC が保護されました」（SmartScreen）が出たら **「詳細情報」→「実行」** を押してください。署名をしていないために出る画面です。偽物でも同じ画面が出るので、先に GitHub の公式のページから落とした物か確かめてください（[警告の画面と本物の見分け方](#safety)）。
 4. ランチャーの **「インストール」** を押します。次を自動で行います（数分。進行状況は下の欄に出ます）。
    1. Steam 版の Among Us を探して（見つからない時はフォルダ選択）、`デスクトップ\Among Us PocketRoles` にコピー（1 GB 前後）。デスクトップが OneDrive でバックアップされている場合は代わりに `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` にコピーします（引数 `-GameDir` で好きなフォルダも選べます）
-   2. BepInEx 6.0.0-be.735（win-x86）を builds.bepinex.dev からダウンロードして展開
-   3. GitHub の最新リリースから `PocketRoles-<ver>.zip` を取得して配置（ランチャーと同じフォルダに `PocketRoles-<ver>.zip` を置いておけばオフラインでも可）
+   2. BepInEx 6.0.0-be.735（**win-x64**）を builds.bepinex.dev からダウンロードして展開
+   3. GitHub の最新リリースから `PocketRoles-<ver>.zip` を取得して、中身を丸ごと配置（v0.5.6 から 64bit 用の BepInEx 一式も入っています。ランチャーと同じフォルダに `PocketRoles-<ver>.zip` を zip のまま置いておけばオフラインでも可）
    4. デスクトップに「PocketRoles Launcher」ショートカットを作成
 5. **Steam を起動してから「起動」** を押します。初回は BepInEx が interop を生成するため、タイトル画面まで **1〜2 分** かかります（途中で黒いコンソール画面が出る場合がありますが、閉じないでください）。
-6. タイトル画面の右側に PocketRoles のパネル、左上に `PocketRoles v0.5.5` が出れば導入完了です。
+6. タイトル画面の右側に PocketRoles のパネル、左上に `PocketRoles v0.5.6` が出れば導入完了です。
 
 途中の手順が失敗した場合は、原因（ネット接続、Steam の場所など）を直してからもう一度「インストール」を押すと、終わっている手順は飛ばして続きから再開します。ランチャーの右上の「言語」で日本語 / 中文 / English を切り替えられます。同梱の `はじめに.txt` にも同じ手順が 3 言語で書いてあります。
 
@@ -528,8 +678,8 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 1. `C:\Program Files (x86)\Steam\steamapps\common\Among Us` を丸ごと別フォルダにコピーします（例: `デスクトップ\Among Us PocketRoles`）。
 2. 上の BepInEx の zip をそのコピー先に展開します（`Among Us.exe` と同じ階層に `winhttp.dll`、`doorstop_config.ini`、`BepInEx\` フォルダが並ぶ状態）。
 3. **Steam を起動した状態で**、コピー先の `Among Us.exe` を **1 回起動** します。初回は BepInEx が `BepInEx\interop` を生成するため、タイトル画面が出るまで **1〜3 分** かかります。タイトルまで出たら閉じて構いません。
-4. GitHub Releases の `PocketRoles-<ver>.zip` をコピー先に展開します（`BepInEx\plugins\PocketRoles.dll` と `BepInEx\PocketRoles\lang\*.json`、README、LICENSE、NOTICE が入っています）。
-5. コピー先の `Among Us.exe` を起動します（Steam ライブラリからではなく、コピー先の exe を直接。Steam は起動しておく）。画面左上に `PocketRoles v0.5.5`、タイトル画面の右側の窓に PocketRoles のパネルが出れば MOD が読み込まれています。`BepInEx\LogOutput.log` に `PocketRoles v0.5.5 loaded` と出ていることでも確認できます。
+4. GitHub Releases の `PocketRoles-<ver>.zip` をコピー先に展開します（`BepInEx\plugins\PocketRoles.dll` と `BepInEx\PocketRoles\lang\*.json`、README、LICENSE、NOTICE が入っています。v0.5.6 からは手順 2 と同じ 64bit 用の BepInEx 一式・`licenses` フォルダ・`!README-64bit.txt` も入っていて、上書きしてかまいません）。
+5. コピー先の `Among Us.exe` を起動します（Steam ライブラリからではなく、コピー先の exe を直接。Steam は起動しておく）。画面左上に `PocketRoles v0.5.6`、タイトル画面の右側の窓に PocketRoles のパネルが出れば MOD が読み込まれています。`BepInEx\LogOutput.log` に `PocketRoles v0.5.6 loaded` と出ていることでも確認できます。
 
 初回起動時に `BepInEx\config\jp.pocketroles.mod.cfg`（設定）、`BepInEx\PocketRoles\lang\`（言語ファイル）、`BepInEx\PocketRoles\{hats,visors,nameplates,music,images}\` と `README.txt`（見た目カスタマイズ用）が生成されます。権限ファイル `Admin.txt` / `Moderator.txt` / `VIP.txt` / `Banlist.txt` は最初に部屋を作った時に `BepInEx\PocketRoles\` に作られます。DeepL を使う場合の `deepl-key.txt` は自分で作ります（[13 章](#13-言語日本語--中文--english)）。
 
@@ -577,7 +727,7 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 | ボタン | 動作 |
 |---|---|
 | **インストール** | [5.1](#51-おすすめ-ランチャーで入れるpocketroles-setup-zip) の手順を実行します。失敗した手順があっても、原因を直してもう一度押せば続きから再開します（終わっている手順はスキップ）。ゲームが起動中は実行できません |
-| **更新を確認** | GitHub の最新リリースと導入済みの `PocketRoles.dll` のバージョンを比べ、新しければ「今すぐ更新しますか？」→ ダウンロードして配置します（`BepInEx\config\` は上書きしないので設定は残ります。見た目ファイルもそのまま）。続けて Steam 版が更新されていれば「mod 用コピーを更新しますか？」と確認します（下の「Among Us のアップデート後」） |
+| **更新を確認** | GitHub の最新リリースと導入済みの `PocketRoles.dll` のバージョンを比べ、新しければ「今すぐ更新しますか？」→ ダウンロードして配置します（`BepInEx\config\` は上書きしないので設定は残ります。見た目ファイルもそのまま）。v0.5.6 からは MOD の zip に 64bit 用の BepInEx 一式が入っているので、BepInEx も一緒に入れ替わります。続けて Steam 版が更新されていれば「mod 用コピーを更新しますか？」と確認します（下の「Among Us のアップデート後」） |
 | **起動** | MOD 用コピーの `Among Us.exe` を起動します。未インストール / Among Us 起動中 / Steam 未起動の時は案内だけ出します。Steam 版が更新されていれば先にコピーの更新を勧めます（更新しないとオンラインに入れません）。v0.5.5: MOD が必要な版より古い時は「アップデート」（とふつうの Among Us・やめる）だけを出します（[6.4](#64-必要なアップデートv055)） |
 | **ふつうの Among Us (Steam)**（v0.5.5） | Steam の Among Us（MOD なし）を起動します。PocketRoles は別のコピー「Among Us PocketRoles」にだけ入っているので、Steam の Among Us はいつもどおりです |
 | **報告 zip を作る** | デスクトップに `PocketRoles-report-YYYYMMDD-HHMM.zip` を作り、送り先とメールを開くボタンのダイアログを出します（[第 28 章](#28-不具合の報告方法)） |
@@ -615,9 +765,10 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 **更新の流れ（Among Us のアップデート後、開発モード）**: ランチャーの「更新チェック / 更新」（またはコマンド版の `update-game.cmd`）は次を行います。**ゲームを閉じ、Steam を起動した状態で** 実行してください。
 
 1. Steam 版のゲームファイルを MOD 用コピーへコピー（`BepInEx`、`dotnet`、`winhttp.dll`、`doorstop_config.ini`、`steam_appid.txt` は上書きしないので、設定・plugins・言語ファイル・見た目カスタマイズのファイルはそのまま残ります）
-2. 古い `BepInEx\interop` と `BepInEx\cache` を削除
-3. ゲームを起動して interop を再生成（1〜3 分。ランチャーはログに `Chainloader startup complete` が出ると自動でゲームを閉じます。`update-game.cmd` の場合はタイトル画面が出たら手動で閉じてください）
-4. `PocketRoles` を再ビルド（`build.cmd` 相当）
+2. **BepInEx がゲームと同じ種類（32bit / 64bit）かを確かめる** — 1 で BepInEx を上書きしないので、ゲームの種類が変わった時はここで気づく必要があります。種類の違う `winhttp.dll` は Windows が読み込まないため、**エラーは出ず、ただ MOD が動きません**（2026.9.29 で実際に 32bit → 64bit に変わりました）。`update-game.cmd` は自動で確かめて、違っていたら止まります
+3. 古い `BepInEx\interop` と `BepInEx\cache` を削除
+4. ゲームを起動して interop を再生成（1〜3 分。ランチャーはログに `Chainloader startup complete` が出ると自動でゲームを閉じます。`update-game.cmd` の場合はタイトル画面が出たら手動で閉じてください）
+5. `PocketRoles` を再ビルド（`build.cmd` 相当）
 
 ゲーム側の API が変わっているとビルドに失敗します。その場合はランチャーにエラーの先頭数行が表示されるので、その内容を添えて「PocketRoles をアップデート対応して」と依頼してください。修正されるまでは MOD 付きでオンラインに入れません（バニラの Steam 版はそのまま遊べます）。
 
@@ -779,14 +930,15 @@ MOD が読み込まれた後、ゲームのバージョンが対応版と違う�
 | 行 | 内容 |
 |---|---|
 | アイコンと「PocketRoles」 | MOD に埋め込まれた `PocketRoles-256.png` |
-| `v0.5.5 / Among Us 2026.8.18` | MOD のバージョンと対応するゲームバージョン |
+| `v0.5.6 / Among Us 2026.9.29` | MOD のバージョンと対応するゲームバージョン |
 | `by もみじちゃ` | `[Credits] Author`（空なら出ません） |
 | `GitHub: github.com/wakayamachannel/PocketRoles（クリックで開く）` | `[Credits] RepoUrl`。クリックでブラウザが開きます（空なら出ません） |
 | 「ホストだけ導入で役職が遊べる」「参加者は何も入れずに遊べる」 | 部屋の既定言語で表示 |
+| 「新しいランチャー「StarPocket Client」があります（説明書を見てください）」（v0.5.6） | StarPocket Client が入れた DLL ではない時だけ（今までのランチャー・手で入れた zip・自分でビルドした DLL）。Client が `%LOCALAPPDATA%\StarPocket\Client\mod-origin.txt` に書いた指紋と、読み込まれた `PocketRoles.dll` の SHA-256 を比べ、同じなら出しません。記録が無い・読めない時は出します（見逃すより、Client の人に 1 行余計に出る方が害が小さいため）。読むのはこの 1 ファイルだけで、何も書かず、何も送りません |
 
 - オンライン / アカウント / コード入力 / ゲームモード / 部屋作成 / クレジットの各サブメニューを開いている間は隠れ、メイン画面に戻ると再表示されます。
 - `[Credits] ShowInMenu = false`（設定タブ「クレジット表示」、`/opt credits.show off`）でパネルもクレジット行も消えます。
-- ゲームの UI が変わってパネルが作れなかった時は、v0.2 の右下のクレジット行（`PocketRoles v0.5.5  © 2026 もみじちゃ` と URL）が代わりに出ます（バニラのバージョン表示と重ならないように上へ寄せます）。
+- ゲームの UI が変わってパネルが作れなかった時は、v0.2 の右下のクレジット行（`PocketRoles v0.5.6  © 2026 もみじちゃ` と URL）が代わりに出ます（バニラのバージョン表示と重ならないように上へ寄せます）。
 - 何も送信しません（ホストの画面だけ）。
 
 ---
@@ -795,7 +947,7 @@ MOD が読み込まれた後、ゲームのバージョンが対応版と違う�
 
 役職は、バニラの役職決定の後で「通常のクルー」「通常のインポスター」になったプレイヤーの中から抽選されます（バニラの特殊役職になった人には付きません。ゲームマスター中のホストと廃村の使い捨て試合は対象外です）。
 
-バニラの役職との関係: 科学者、エンジニア、守護天使、トラッカー、ノイズメーカー、シェイプシフター、ファントム、そして 2026 年版で本体に加わった **ジャッジ（Judge）** などはバニラの役職で、PocketRoles の役職ではありません（ログの `Judge` は本体のものです）。バニラの「ロール設定」で人数を 0 にしておくと、PocketRoles の役職が付く人が増えます。登録オフ（便利ホスト）の部屋では PocketRoles の役職は配られません（[第 25 章](#25-便利ホスト登録オフと案内部屋)）。
+バニラの役職との関係: 科学者、エンジニア、守護天使、トラッカー、ノイズメーカー、シェイプシフター、ファントム、2026 年版で本体に加わった **ジャッジ（Judge）**、2026.9.29 で本体に加わった **インフルエンサー（Influencer）** などはバニラの役職で、PocketRoles の役職ではありません（ログの `Judge` は本体のものです）。インフルエンサーは死んだクルーの役職で、生きているクルーに画像を送れます（本体の機能で、PocketRoles は関わりません）。バニラの「ロール設定」で人数を 0 にしておくと、PocketRoles の役職が付く人が増えます。登録オフ（便利ホスト）の部屋では PocketRoles の役職は配られません（[第 25 章](#25-便利ホスト登録オフと案内部屋)）。
 
 | 役職 | 陣営 | 説明 | 主な設定（既定値） |
 |---|---|---|---|
@@ -1111,7 +1263,7 @@ MOD が読み込まれた後、ゲームのバージョンが対応版と違う�
 Enabled = true                  # MOD の有効 / 無効（/mod on|off）
 Language = auto                 # 部屋の既定言語: auto（ゲームの言語に合わせる。v0.5.5 からの既定）| ja | zh | en（参加者は /lang で個別に変更可）
 RegisterAsModdedLobby = true    # MOD 部屋登録（いわゆる +25）。公式ルールで必須、役職に必要。off はポリシー違反
-IgnoreVersionMismatch = false   # ゲームのバージョンが対応版（2026.8.18）と違っても MOD を動かす（自己責任）
+IgnoreVersionMismatch = false   # ゲームのバージョンが対応版（2026.9.29）と違っても MOD を動かす（自己責任）
 GameMaster = false              # ゲームマスター: ホストは役職を持たず、イントロ直後に死亡して観戦・進行役になる
 
 [Chat]
@@ -1798,7 +1950,7 @@ v0.4 の機能を試す時:
 
 v0.4b の機能を試す時（PC + スマホの 2 台。所要 10 分ほど）:
 
-1. **タイトル画面のパネル**: PC のメインメニュー右側に PocketRoles のパネル（アイコン、`v0.5.5 / Among Us 2026.8.18`、GitHub の行）が出て、GitHub の行をクリックするとブラウザが開くこと。オンラインメニューを開くと隠れ、戻ると再表示されること。
+1. **タイトル画面のパネル**: PC のメインメニュー右側に PocketRoles のパネル（アイコン、`v0.5.6 / Among Us 2026.9.29`、GitHub の行）が出て、GitHub の行をクリックするとブラウザが開くこと。オンラインメニューを開くと隠れ、戻ると再表示されること。
 2. **設定タブ**: ロビーのノート PC で「PocketRoles」が一番上、「バニラ設定」で 3 つのバニラボタンが展開すること。役職 / ロビー / チャット / 見た目 / ホスト支援 のページ切り替え、「?」にマウスを乗せると左の説明欄に説明が出ること。
 3. **挨拶**: スマホの挨拶が 2 行 × 3 言語（その人の言語 → 残り 2 言語）で届き、最後に「翻訳あり…」の行が 1 回だけ付くこと。設定の羅列が無いこと（`/cmd s` で出ること）。
 4. **翻訳**: スマホから `Hello, can I be sheriff?` のように **英語で** 書く → PC の画面に `[訳] <名前>: …` の日本語訳が出ること。スマホには「Display language switched to English. Type /cmd lang ja to switch back.」が届き、以後スマホ宛ての MOD メッセージが英語になること（言語の自動判定）。その後 PC から日本語で書く → スマホに `[Tr] <ホスト名>: …` の英訳が届くこと（外国語の人へ翻訳）。`/cmd lang ja` で戻せること。
@@ -1816,11 +1968,11 @@ v0.4b の機能を試す時（PC + スマホの 2 台。所要 10 分ほど）:
 
 ## 24. ゲームのバージョンチェック
 
-MOD は Among Us **2026.8.18** 用にビルドされています。起動時とタイトル画面で実際のゲームバージョン（`Application.version`）を比べ、違っていれば:
+MOD は Among Us **2026.9.29** 用にビルドされています。起動時とタイトル画面で実際のゲームバージョン（`Application.version`）を比べ、違っていれば:
 
 - MOD は **自動で無効** になります（役職は配られず、通信も行いません。バニラとして遊べます）。
 - 画面左上の表示に赤字で `(version mismatch)` が付きます。
-- 部屋を作るとホストのチャットに「PocketRoles は Among Us 2026.8.18 用です（現在 X.X.X）。mod は無効化されています。…」と出ます。
+- 部屋を作るとホストのチャットに「PocketRoles は Among Us 2026.9.29 用です（現在 X.X.X）。mod は無効化されています。…」と出ます。
 - ログにも警告が出ます。
 
 ゲームがアップデートされた時は [第 6 章](#6-ランチャーと更新) の手順で MOD 用コピーを更新し、PocketRoles を再ビルドしてください。
@@ -2147,6 +2299,7 @@ Harmony のパッチ適用に失敗した場合（ゲームの内部が大きく
   - **管理人キット**: `tools\make-admin-kit.ps1` が `Aegis-管理人キット-<版>.zip`（`aegis\AegisBan.cmd`・`aegis\AegisBan.ps1`・`assets\Aegis.ico`・`管理人キットの使い方.txt` の 4 つだけ）を作り、鍵・設定・証明書のファイルや秘密鍵らしい中身が入っていないことを確かめます。管理人には Discord などで直接渡します（GitHub のリリースには載せません）。管理人は、鍵やパスワードをだれにも頼まず、送られてきても受け取らないでください。管理人キットは作者から直接受け取ったものだけを使い、GitHub（公式の wakayamachannel/PocketRoles だけ）と作者以外から来たものは使わないでください（偽物に注意）。鍵・パスワード・トークンはだれにも教えないでください。窓口は、プレイヤーの異議申し立てが `pocketroles.report+help@gmail.com`、ホスト・管理人からの報告 zip や依頼が `pocketroles.report+host@gmail.com` です。
 - v0.5.5 からは **投票の言い当て通知** も動きます（登録オフの部屋。`[AntiCheat] Callout` と同じスイッチ）。インポスターがまだキル・ベント・変身・透明化のどれもしていない「手がかりのない会議」で、生きているクルーがまだ何もしていないインポスターに何試合も投票していたら（当たり 3 回以上・2 試合以上・外れが当たりの 3 分の 1 以下）、ホストの画面にだけ知らせます。退出はさせません。票はホスト自身が持つ投票の記録から読み、数えないインポスター（ホスト、先に名前が出た人、前の試合のインポスターなど）は会議チャットの言い当て通知と同じです。ホストが生きているクルーの間は、死んだ後か試合後に出します。ボイスチャットで名前が出てからの票は見分けられないので、誤検知が多ければ定義ファイルで `votecallout.lobby` を上げるか `level.VoteCallout = off` にします。`/ac test vote <名前>` で表示を試せます。
 - ゲームのバージョンが対応版と違うと MOD は自動で無効になります（第 24 章）。
+- スマート アプリ コントロール（Windows 11）が「オン」の PC では、Client・ランチャー・BepInEx が PC の中で作る部品（どれも署名なし）が止められ、MOD が動かないことがあります。作者はオンの PC で試せていません（[くわしく](#safety-sac)）。
 
 ---
 
@@ -2200,9 +2353,9 @@ build.cmd
 - 別のフォルダのゲームを参照する場合: `build.cmd -p:GameDir="C:\path\to\Among Us"`
 - ターゲット: net6.0、C# latest、Nullable off、ImplicitUsings off。NuGet のゲームライブラリや Reactor は使いません。
 - `lang\*.json` と `assets\PocketRoles-256.png`（タイトル画面のアイコン）は埋め込みリソースとして DLL に含まれ、言語ファイルは初回起動時に `BepInEx\PocketRoles\lang\` へ書き出されます。文言を変えたい時は DLL を作り直さなくても書き出されたファイルを編集すれば済みます。
-- 動作確認: MOD 用コピーの `Among Us.exe` を起動し、`BepInEx\LogOutput.log` に `PocketRoles v0.5.5 loaded` が出ていること、Harmony のパッチエラーが無いことを確認します。
+- 動作確認: MOD 用コピーの `Among Us.exe` を起動し、`BepInEx\LogOutput.log` に `PocketRoles v0.5.6 loaded` が出ていること、Harmony のパッチエラーが無いことを確認します。
 
-配布用 zip の作成: `powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1`（`-SkipBuild` でビルドを省略）。`dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README 3 種、LICENSE、NOTICE）と `dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis のトレイアプリ `aegis\Aegis.ps1` / `Aegis.cmd` と定義ファイル `aegis\definitions.txt` / `definitions.txt.sig`。開発者用の BAN 管理は入りません）、`SHA256SUMS.txt`、`SHA256SUMS.txt.sig` ができます。バージョンは `PocketRoles.csproj` の `<Version>` から取ります。v0.5.5 から、最後に `SHA256SUMS.txt` への署名で鍵のパスワードを 1 回聞きます（`-NoSign` で省けますが、その `dist` は公開できません）。**GitHub Releases には 4 つとも添付してください**（zip 2 つ・`SHA256SUMS.txt`・`SHA256SUMS.txt.sig`）。ランチャーの「更新を確認」「インストール」は最新版を取得できます（リリースの資産名 `PocketRoles-<ver>.zip` を探します）。手順は `support/RELEASE-SIGNING.md`。
+配布用 zip の作成: `powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <フォルダ>`（`-SkipBuild` でビルドを省略）。`dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README 3 種、LICENSE、NOTICE。v0.5.6 からは、大きさと SHA-256 を確かめた BepInEx 6.0.0-be.735 win-x64 の zip の中身（`changelog.txt` を除く）・`licenses\`・`!README-64bit.txt` も入れ、`BepInEx/plugins/PocketRoles.dll` を必ず最後の項目にします。BepInEx の zip は `-BepZip` で渡すか、無ければ配布元から取ります。ビルドが読むゲームのフォルダは `-GameDir`）と `dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis のトレイアプリ `aegis\Aegis.ps1` / `Aegis.cmd` と定義ファイル `aegis\definitions.txt` / `definitions.txt.sig`。開発者用の BAN 管理は入りません）、ソースの zip 3 つ（`Source-BepInEx-6.0.0-be.735-5fef357.zip`・`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`・`Source-UnityDoorstop-4.3.0.zip`。v0.5.6 から。LGPL の部品 BepInEx・Il2CppInterop・Unity Doorstop のソースで、`-SourceZipDir` で渡したフォルダから写します。名前・大きさ・SHA-256 がスクリプトに書いた値と違えば止まります）、`SHA256SUMS.txt`（上の zip 5 つの SHA-256。5 行）、`SHA256SUMS.txt.sig` ができます。バージョンは `PocketRoles.csproj` の `<Version>` から取ります。v0.5.5 から、最後に `SHA256SUMS.txt` への署名で鍵のパスワードを 1 回聞きます（`-NoSign` で省けますが、その `dist` は公開できません）。署名するビルド（`-NoSign` なし）には `-SourceZipDir <ソースの zip 3 つだけが入ったフォルダ>` が必ず要り、付け忘れると何も作らずに最初に止まります（省けるのは `-NoSign` の試しのビルドだけで、その一覧は zip 2 つの 2 行です。その `dist` には後からも署名しません）。**GitHub Releases には 7 つとも添付してください**（zip 2 つ・ソースの zip 3 つ・`SHA256SUMS.txt`・`SHA256SUMS.txt.sig`）。ランチャーの「更新を確認」「インストール」は最新版を取得できます（リリースの資産名 `PocketRoles-<ver>.zip` を探します）。手順は `support/RELEASE-SIGNING.md`。
 
 管理人キットの作成（v0.5.5、作者用）: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-admin-kit.ps1 [-OutDir <フォルダ>]`。`Aegis-管理人キット-<ver>.zip`（`aegis\AegisBan.cmd`・`aegis\AegisBan.ps1`・`assets\Aegis.ico`・`管理人キットの使い方.txt`）ができ、決めた 4 つ以外のファイルや、鍵・設定・証明書のファイル（`*.prkey` `*.xml` `*.cfg` など）、秘密鍵らしい中身があれば zip を消して止まります。バージョンは同じく `PocketRoles.csproj` の `<Version>` から。署名もビルドもせず、鍵のフォルダも開きません。`build-release.ps1` には入れていません（リリースの資産名に日本語を使えないことと、管理人には Discord で直接渡すため）。
 

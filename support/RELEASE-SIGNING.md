@@ -1,16 +1,19 @@
 # リリースのファイルに署名する（手順）
 
-PocketRoles のリリースには、これから **4 つ**のファイルを添付します。
+PocketRoles のリリースには、v0.5.6 から **7 つ**のファイルを添付します。
 
 | ファイル | 中身 |
 |---|---|
 | `PocketRoles-<版>.zip` | MOD 本体 |
 | `PocketRoles-Setup-<版>.zip` | 友達用ランチャー |
-| `SHA256SUMS.txt` | 上の 2 つの「指紋」（SHA-256）を書いた一覧 |
-| `SHA256SUMS.txt.sig` | その一覧への、あなたの署名（**v0.5.5 から。これが新しい分**） |
+| `Source-BepInEx-6.0.0-be.735-5fef357.zip` | BepInEx のソース（LGPL の部品。**v0.5.6 から**） |
+| `Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip` | Il2CppInterop のソース（LGPL の部品。**v0.5.6 から**） |
+| `Source-UnityDoorstop-4.3.0.zip` | Unity Doorstop のソース（LGPL の部品。**v0.5.6 から**） |
+| `SHA256SUMS.txt` | 上の 5 つの「指紋」（SHA-256）を書いた一覧（指紋の行は 5 行） |
+| `SHA256SUMS.txt.sig` | その一覧への、あなたの署名（v0.5.5 から） |
 
-`build-release.ps1` が 4 つとも作ります。作るのはいつもの 1 コマンドのままで、
-**途中で鍵のパスワードを 1 回聞かれる**のだけが増えます。
+`build-release.ps1` が 7 つとも `dist` に作ります（ソースの zip 3 つは、`-SourceZipDir` で渡したフォルダーから写します）。
+作るのは 1 コマンドで、**途中で鍵のパスワードを 1 回聞かれます**。
 
 ---
 
@@ -49,31 +52,43 @@ Client の中には**公開鍵だけ**が入っています。
    `build-release.ps1` は、いちばん最初に定義ファイルの署名を確かめ、合わなければ**そこで止まります**。
    止まったときは、zip も一覧も 1 つもできていません。
 
-1. **いつもどおりビルドします。**
+1. **ソースの zip 3 つのフォルダーを付けて、ビルドします。**
 
    ```
-   powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir "<ソースの zip 3 つだけが入ったフォルダー>"
    ```
+
+   v0.5.6 では、デスクトップの `PocketRoles-source-0.5.6` フォルダーです。
+   `-SourceZipDir` を付け忘れると、何も作らずに最初に止まります（署名するビルドには必ず要ります）。
+   フォルダーには、上の表の `Source-` で始まる 3 つ**だけ**を入れます。ほかの物があるときや、
+   大きさか SHA-256 が `build-release.ps1` に書いた値と違うときも止まります。
 
 2. **途中で「パスワード」と聞かれます。**
    「PocketRoles 署名の鍵」フォルダーの `定義ファイルに署名する.cmd` で入れているのと同じパスワードです。
    USB の控えを挿しているときは、どちらの鍵を使うかも聞かれます（番号を選びます）。
 
 3. **緑色で「署名しました」と出れば終わりです。**
-   `dist` フォルダーに 4 つのファイルができています。
+   `dist` フォルダーに 7 つのファイルができています。
+   最後に「GitHub のリリースに添付するのは 7 つです」と、7 つの名前が出ます。
 
-4. **GitHub のリリースに 4 つとも添付します。**
-   `SHA256SUMS.txt.sig` を入れ忘れないでください（入れ忘れると、新しい Client がインストールを止めます）。
+4. **GitHub のリリースに 7 つとも添付します。**
+   `SHA256SUMS.txt.sig` を入れ忘れないでください。入れ忘れても**今の Client（v1.1.2 まで）は止まりません**（署名を確かめる側がまだ入っていないためです。7 章）。
+   `CLIENT-SUMS-VERIFY-SPEC.md` の B を入れた将来の Client は、`.sig` が無いとインストールを止めます。
+   黄色の「メモ: … は前のビルドの残りで、この SHA256SUMS.txt に入っていません」が出たら、その `Source-` の zip は付けないでください。
 
 ### うまくいかないとき
 
 | 出てきた文 | どうするか |
 |---|---|
+| `署名するビルドには -SourceZipDir <ソースの zip 3 つだけが入ったフォルダ> が要ります` | `-SourceZipDir` を付けて、もう一度実行します（この時点では何もできていません） |
+| `-SourceZipDir に…があります` / `-SourceZipDir にソースの zip がありません` | フォルダーの中を、上の表の `Source-` で始まる 3 つだけにして、もう一度実行します |
+| `ソースの zip が、確かめた物と違います` | 別の zip か、GitHub が作り直した zip です。値を書き換える前に、`build-release.ps1` の `$SourceZips` の上の説明のとおり、中身をコミットと照らし直してください |
 | `aegis\definitions.txt の署名が合いません` | デスクトップの「PocketRoles 署名の鍵」の `定義ファイルに署名する.cmd` で署名し直してから、もう一度ビルドします（この時点では zip はまだ 1 つもできていません） |
 | `「PocketRoles-<版>.zip」の中身が一覧と違います` | `build-release.ps1` をもう一度最初から実行してください（zip を作り直したあとの古い一覧が残っています） |
 | `署名の鍵が見つかりません` | USB の控えを使うなら、挿してからもう一度。PC の鍵は「PocketRoles 署名の鍵」フォルダーにあります |
 | `この鍵は無効にしてあります` / `信頼する鍵の一覧に入っていません` | 新しい鍵で署名しようとしています。先に公開鍵を MOD とトレイアプリと Client に入れて出してください |
 | `dist\SHA256SUMS.txt に署名できませんでした` | 署名しないまま公開しないでください。パスワードを入れ直して、下の「あとから署名する」を実行します |
+| `licenses\ に [UNVERIFIED]（許諾を原典で確かめていない行）が残っています` | （v0.5.6 から）同梱した BepInEx などの許諾に、まだ確かめていない行があります。原典で確かめて印を消し、`build-release.ps1` を最初から実行し直します。`-NoSign` で作った dist にあとから署名する道でも、同じ理由で断ります |
 | `release=<版> はもう別の中身で署名しています` | その版は前にも署名しています。**まだ 1 度も公開していない**なら、鍵のフォルダーの `signed-releases.txt` のその 1 行を消してから、もう一度。**公開したあと**なら、版を上げてビルドし直してください（4 章） |
 
 ### あとから署名する
@@ -81,6 +96,8 @@ Client の中には**公開鍵だけ**が入っています。
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\sign-definitions.ps1 -SignRelease "dist\SHA256SUMS.txt"
 ```
+
+`-SourceZipDir` を付けずに作った `dist`（一覧が 2 行のもの）には、あとからも署名しないでください。
 
 ### 署名できているか確かめるだけ（パスワードは要りません）
 
@@ -94,14 +111,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\sign-definitions.ps1 -
 powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -NoSign
 ```
 
-**この `dist` は公開できません。** 署名がないので、新しい Client はインストールを止めます。
+**この `dist` は公開できません。** 署名がありません。今の Client（v1.1.2 まで）は署名をまだ確かめないので、これを入れても止まりませんが、
+だからこそ「署名のない物は公開しない」を人が守る必要があります（`CLIENT-SUMS-VERIFY-SPEC.md` の B を入れた将来の Client は、署名のないリリースのインストールを止めます。7 章）。
+`-SourceZipDir` も付けないと、一覧は MOD とランチャーの zip だけの 2 行になります。
+その `dist` には、あとからも署名しないでください（一度署名すると台帳に残り、同じ版の 5 行の一覧への署名を断られます。4 章）。
 
 ---
 
 ## 3. かかる時間
 
 パスワードを 1 回打つだけです。**1 リリースあたり 1 分もかかりません。**
-添付するファイルが 3 つから 4 つに増えます。
+添付するファイルは、v0.5.5 で 3 つから 4 つに、v0.5.6 でソースの zip 3 つが加わって 7 つになりました。
 
 ---
 
@@ -110,12 +130,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -NoSign
 ```
 # PocketRoles のリリースに添付するファイルの SHA-256
 # format=PocketRoles.Release.Sums.v1
-# release=0.5.5
-# built=2026-09-23T04:00:00Z
-9cd8…83  PocketRoles-0.5.5.zip
-4445…85  PocketRoles-Setup-0.5.5.zip
+# release=0.5.6
+# built=2026-10-02T04:00:00Z
+xxxx…xx  PocketRoles-0.5.6.zip
+xxxx…xx  PocketRoles-Setup-0.5.6.zip
+8664…56  Source-BepInEx-6.0.0-be.735-5fef357.zip
+c546…f8  Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip
+63a7…ac  Source-UnityDoorstop-4.3.0.zip
 ```
 
+（指紋は 64 文字です。ここでは先頭の 4 文字と最後の 2 文字だけ書いています。MOD とランチャーの zip の指紋はビルドのたびに変わるので `xxxx…xx` にしています。）
+
+- v0.5.6 から、指紋の行は 5 行です（MOD とランチャーの zip 2 つ、ソースの zip 3 つ）。
+  `-SourceZipDir` なしの試しのビルドだけ 2 行になり、それには署名しません。
 - `#` で始まる行は、ふつうのチェックサムの道具では読み飛ばされます。
   ただし**署名は、この行も含めたファイル全体にかかっています**。
 - `# release=` の版は、Client が「今インストールしようとしているリリース」と同じかを確かめます。
@@ -191,7 +218,7 @@ keyid=91400fdf0f5af4ca
 
 | ファイル | 中身 |
 |---|---|
-| `build-release.ps1` | 4 つのファイルを作り、最後に署名を求めます |
+| `build-release.ps1` | 7 つのファイルを作り（ソースの zip 3 つは `-SourceZipDir` のフォルダーから写します）、最後に署名を求めます |
 | `tools\sign-definitions.ps1` | `-SignRelease` / `-VerifyRelease`。鍵とパスワードは本人に聞きます |
 | 鍵のフォルダーの `signed-releases.txt` | 署名したリリースの台帳（秘密ではありません）。「1 つの版に 1 つの中身」を守ります（4 章） |
 | `support\CLIENT-SUMS-VERIFY-SPEC.md` | Client 側で署名をどう確かめるか（実装の仕様） |

@@ -10,7 +10,7 @@ Look for the folder that has `BepInEx` next to `Among Us.exe` and delete it. If 
 
 - Today's PocketRoles has no button or program that removes it (no uninstaller). It does not appear in Windows "Settings" → "Apps" either.
   Delete the folders and files yourself, in the order below.
-- Starpocket Client, which is still to be made, will come with a button that removes it ([Code signing policy](CODE-SIGNING.en.md)).
+- StarPocket Client has a button that removes it (Settings → "Uninstall" in the Client; [Code signing policy](CODE-SIGNING.en.md)).
 - **You do not need to delete your Steam copy of Among Us.** PocketRoles only makes a copy of it; it never changes the Steam copy itself
   ([8. What you do not need to delete](#8-what-you-do-not-need-to-delete)).
 
@@ -87,13 +87,15 @@ Delete these from the top down. You can normally delete each folder as a whole (
 
 - If you put ① somewhere of your own choosing (with `-GameDir` or similar), it is there. On a PC where ① is inside `%LOCALAPPDATA%\PocketRoles`, deleting ④ deletes ① too.
 - **If ① is the same place as Steam's `steamapps\common\Among Us`** (because you set it that way yourself with `-GameDir`, `POCKETROLES_GAMEDIR` or `game=` in the Aegis BAN 管理 settings), **do not delete the folder.**
-  Delete only `winhttp.dll`, `doorstop_config.ini`, `BepInEx`, `dotnet` and `steam_appid.txt` from it (and `.doorstop_version` and `changelog.txt` if they are there),
+  Delete only `winhttp.dll`, `doorstop_config.ini`, `BepInEx`, `dotnet` and `steam_appid.txt` from it (and `.doorstop_version` and `changelog.txt` if they are there;
+  also `README.md`, `README.en.md`, `README.zh-CN.md`, `LICENSE` and `NOTICE` from the mod zip, and since v0.5.6 `licenses` and `!README-64bit.txt`),
   then in Steam right-click Among Us → "Properties" → "Installed Files" → "Verify integrity of game files".
 - If you also extracted `PocketRoles-<version>.zip` (the mod) into ②, it is inside ② as well.
 - **Check first whether ② can be deleted as a whole.** If ② holds anything that is not PocketRoles' (your photos, documents, other games, ...),
   or if ② is your Desktop, Downloads or Documents folder itself, or Steam's `steamapps\common\Among Us`, **do not delete the folder.**
   Delete only these: `PocketRoles Launcher.cmd`, `PocketRolesLauncher.ps1`, `aegis`, `assets`, `はじめに.txt`, `launcher-state.json`, `launcher.log`
-  (if you also extracted the mod: `BepInEx`, `README.md`, `README.en.md`, `README.zh-CN.md`, `LICENSE`, `NOTICE` and `PocketRoles-<version>.zip` too).
+  (if you also extracted the mod: `BepInEx`, `README.md`, `README.en.md`, `README.zh-CN.md`, `LICENSE`, `NOTICE` and `PocketRoles-<version>.zip` too;
+  if you extracted a zip of v0.5.6 or later: `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `dotnet`, `licenses` and `!README-64bit.txt` as well).
 - **Do not mix them up:** delete `Among Us PocketRoles`. Do not delete Steam's `steamapps\common\Among Us`.
 - The "Among Us" shortcut that Steam made belongs to Steam. You can keep it.
 - Deleted items go to the Recycle Bin first. To really delete the records, empty the Recycle Bin at the end (right-click the Recycle Bin → "Empty Recycle Bin").

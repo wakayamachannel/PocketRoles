@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    v0.5.6: タイトル画面の「新しいランチャー StarPocket Client があります」を、誰に出すかの判定（src\Core\ClientHintCore.cs）の試験。
+    ゲームも Unity も BepInEx も要りません。ClientHintCore.cs はそのまま取り込みます。
+    触るのは、この試験が作る一時フォルダだけです（本物の %LOCALAPPDATA% は読みも書きもしません）。
+
+    走らせ方（リポジトリのフォルダで）:
+      dotnet run (project) tools\ClientHintTests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ClientHintTests</AssemblyName>
+    <RootNamespace>PocketRoles.Tests</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\Core\ClientHintCore.cs" Link="ClientHintCore.cs" />
+  </ItemGroup>
+</Project>

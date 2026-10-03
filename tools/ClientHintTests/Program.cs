@@ -1,0 +1,160 @@
+// v0.5.6: タイトル画面の「新しいランチャー StarPocket Client があります」を誰に出すか（src\Core\ClientHintCore.cs）の試験。
+//   dotnet run --project tools\ClientHintTests
+//
+// 見ていること:
+//   A. 判定の表（持ち主の決定 Q5: Client が入れた DLL の時だけ出さない。分からない時は出す）
+//   B. 本物と同じ形のファイル（Client の ModOriginFile.Record の書き方）を一時フォルダに置いて、読み取りから判定まで
+//   C. SHA-256 の書き方（小文字の 64 文字）
+//   D. 言語ファイル 3 つ: 新しいキー menu.panel.client が 3 つにあり、MenuPanel.cs の Lang.T の文と同じ。
+//      selfscan.fix.doorstop が win-x64 を指している（win-x86 に戻すと 64bit のゲームで MOD が動かなくなる）
+// 本物の %LOCALAPPDATA% は読みも書きもしません（一時フォルダだけ）。
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using PocketRoles.Core;
+
+internal static class Program
+{
+    private static int _ok, _ng;
+
+    private static void Check(string name, bool pass, string detail = null)
+    {
+        if (pass) { _ok++; Console.WriteLine("  ok   " + name); }
+        else { _ng++; Console.WriteLine("  NG   " + name + (detail == null ? "" : "  … " + detail)); }
+    }
+
+    private static void Is(string name, ClientHintCore.Why want, ClientHintCore.Why got)
+        => Check(name, want == got, "ほしい " + want + " / 出た " + got);
+
+    private static int Main()
+    {
+        Console.OutputEncoding = new UTF8Encoding(false);
+        const string H = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        const string H2 = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210";
+
+        // ----------------------------------------------------------------- A
+        Console.WriteLine("■ A. 判定の表");
+        Is("記録が無い → 出す", ClientHintCore.Why.NoNote, ClientHintCore.Decide(null, false, H));
+        Is("記録が読めない → 出す", ClientHintCore.Why.Unreadable, ClientHintCore.Decide(null, true, H));
+        Is("記録が読めない（中身があっても） → 出す", ClientHintCore.Why.Unreadable, ClientHintCore.Decide(H + "|release|0.5.6|2026-10-01 12:00:00", true, H));
+        Is("Client が入れた配布用（同じ指紋） → 出さない", ClientHintCore.Why.ClientInstalled, ClientHintCore.Decide(H + "|release|0.5.6|2026-10-01 12:00:00", false, H));
+        Is("Client が作った開発用（同じ指紋） → 出さない", ClientHintCore.Why.ClientInstalled, ClientHintCore.Decide(H + "|dev|0.5.6|2026-10-01 12:00:00", false, H));
+        Is("大文字の指紋でも同じ扱い", ClientHintCore.Why.ClientInstalled, ClientHintCore.Decide(H.ToUpperInvariant() + "|release|0.5.6|x", false, H));
+        Is("自分の指紋が大文字でも同じ扱い", ClientHintCore.Why.ClientInstalled, ClientHintCore.Decide(H + "|release|0.5.6|x", false, H.ToUpperInvariant()));
+        Is("末尾の改行・空白は気にしない", ClientHintCore.Why.ClientInstalled, ClientHintCore.Decide("  " + H + "|release|0.5.6|x\r\n", false, H));
+        Is("別のファイル（今までのランチャーが入れ直した） → 出す", ClientHintCore.Why.OtherFile, ClientHintCore.Decide(H2 + "|release|0.5.6|x", false, H));
+        Is("項目が 3 つしかない → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Decide(H + "|release|0.5.6", false, H));
+        Is("知らない種類 → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Decide(H + "|unknown|0.5.6|x", false, H));
+        Is("種類の大文字は別物（Client も書かない） → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Decide(H + "|Release|0.5.6|x", false, H));
+        Is("指紋が 63 文字 → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Decide(H.Substring(1) + "|release|0.5.6|x", false, H));
+        Is("指紋に 16 進でない字 → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Decide("g" + H.Substring(1) + "|release|0.5.6|x", false, H));
+        Is("空のファイル → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Decide("", false, H));
+        Is("自分の DLL の指紋が取れない → 出す", ClientHintCore.Why.NoOwnHash, ClientHintCore.Decide(H + "|release|0.5.6|x", false, null));
+        Is("自分の DLL の指紋がおかしい → 出す", ClientHintCore.Why.NoOwnHash, ClientHintCore.Decide(H + "|release|0.5.6|x", false, "abc"));
+        foreach (ClientHintCore.Why w in Enum.GetValues(typeof(ClientHintCore.Why)))
+            Check("Shows(" + w + ") = " + (w != ClientHintCore.Why.ClientInstalled), ClientHintCore.Shows(w) == (w != ClientHintCore.Why.ClientInstalled));
+
+        // ----------------------------------------------------------------- C
+        Console.WriteLine("■ C. SHA-256 の書き方");
+        string tmp = Path.Combine(Path.GetTempPath(), "pr-clienthint-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            string abc = Path.Combine(tmp, "abc.bin");
+            File.WriteAllBytes(abc, Encoding.ASCII.GetBytes("abc"));
+            Check("SHA-256(\"abc\") は既知の値（小文字 64 文字）", ClientHintCore.Sha256Hex(abc) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", ClientHintCore.Sha256Hex(abc));
+            Check("無いファイルは null", ClientHintCore.Sha256Hex(Path.Combine(tmp, "none.bin")) == null);
+            Check("空の道は null", ClientHintCore.Sha256Hex("") == null && ClientHintCore.Sha256Hex(null) == null);
+
+            // ------------------------------------------------------------- B
+            Console.WriteLine("■ B. 読み取りから判定まで（一時フォルダ）");
+            string local = Path.Combine(tmp, "LocalAppData");
+            string dll = Path.Combine(tmp, "PocketRoles.dll");
+            File.WriteAllBytes(dll, Encoding.ASCII.GetBytes("a PocketRoles.dll stand-in, 2026-10-01"));
+            string dllSha = ClientHintCore.Sha256Hex(dll);
+            Is("フォルダごと無い → 出す", ClientHintCore.Why.NoNote, ClientHintCore.Evaluate(local, dll));
+            Is("LOCALAPPDATA が分からない → 出す", ClientHintCore.Why.NoNote, ClientHintCore.Evaluate(null, dll));
+            string notePath = Path.Combine(local, ClientHintCore.OriginRelative);
+            Directory.CreateDirectory(Path.GetDirectoryName(notePath));
+            Check("記録の場所は %LOCALAPPDATA%\\StarPocket\\Client\\mod-origin.txt", notePath.EndsWith(Path.Combine("StarPocket", "Client", "mod-origin.txt"), StringComparison.OrdinalIgnoreCase), notePath);
+            // StarPocket Client の ModOriginFile.Record と同じ書き方: "<sha256>|<kind>|<version>|<yyyy-MM-dd HH:mm:ss>"、BOM なしの UTF-8、改行なし
+            File.WriteAllText(notePath, dllSha + "|release|0.5.6|2026-10-01 12:00:00", new UTF8Encoding(false));
+            Is("Client が入れた DLL → 出さない", ClientHintCore.Why.ClientInstalled, ClientHintCore.Evaluate(local, dll));
+            File.WriteAllText(notePath, dllSha + "|dev|0.5.6|2026-10-01 12:00:00", new UTF8Encoding(false));
+            Is("Client が作った開発用 → 出さない", ClientHintCore.Why.ClientInstalled, ClientHintCore.Evaluate(local, dll));
+            File.WriteAllText(notePath, dllSha + "|release|0.5.6|2026-10-01 12:00:00", new UTF8Encoding(true));
+            Is("BOM 付きで書かれていても読める", ClientHintCore.Why.ClientInstalled, ClientHintCore.Evaluate(local, dll));
+            File.WriteAllBytes(dll, Encoding.ASCII.GetBytes("the old launcher put another DLL here"));
+            Is("DLL が別物に変わった → 出す", ClientHintCore.Why.OtherFile, ClientHintCore.Evaluate(local, dll));
+            Is("自分の DLL が見つからない → 出す", ClientHintCore.Why.NoOwnHash, ClientHintCore.Evaluate(local, Path.Combine(tmp, "missing.dll")));
+            Is("自分の DLL の場所が空（Assembly.Location が空） → 出す", ClientHintCore.Why.NoOwnHash, ClientHintCore.Evaluate(local, ""));
+            using (new FileStream(notePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Is("記録をほかのアプリが掴んでいる → 出す（読めない）", ClientHintCore.Why.Unreadable, ClientHintCore.Evaluate(local, dll));
+            File.WriteAllText(notePath, "garbage", new UTF8Encoding(false));
+            Is("壊れた記録 → 出す", ClientHintCore.Why.BrokenNote, ClientHintCore.Evaluate(local, dll));
+            File.Delete(notePath);
+            Is("記録を消した → 出す", ClientHintCore.Why.NoNote, ClientHintCore.Evaluate(local, dll));
+        }
+        finally
+        {
+            try { Directory.Delete(tmp, true); } catch (Exception) { }
+        }
+
+        // ----------------------------------------------------------------- D
+        Console.WriteLine("■ D. 言語ファイル");
+        string repo = FindRepo();
+        if (repo == null) Check("リポジトリが見つかる（PocketRoles.csproj）", false, Directory.GetCurrentDirectory());
+        else
+        {
+            string menu = File.ReadAllText(Path.Combine(repo, "src", "UI", "MenuPanel.cs"), Encoding.UTF8);
+            var m = Regex.Match(menu, "Lang\\.T\\(\"menu\\.panel\\.client\",\\s*\"([^\"]*)\",\\s*\"([^\"]*)\",\\s*\"([^\"]*)\"\\)");
+            Check("MenuPanel.cs に Lang.T(\"menu.panel.client\", ja, en, zh) がある", m.Success);
+            var inline = new Dictionary<string, string>
+            {
+                ["ja.json"] = m.Success ? m.Groups[1].Value : null,
+                ["en.json"] = m.Success ? m.Groups[2].Value : null,
+                ["zh-CN.json"] = m.Success ? m.Groups[3].Value : null,
+            };
+            foreach (var file in new[] { "ja.json", "en.json", "zh-CN.json" })
+            {
+                var table = ReadTable(Path.Combine(repo, "lang", file));
+                table.TryGetValue("menu.panel.client", out string text);
+                Check(file + ": menu.panel.client がある", !string.IsNullOrWhiteSpace(text));
+                Check(file + ": menu.panel.client が MenuPanel.cs の文と同じ", text != null && text == inline[file], "表 \"" + text + "\" / ソース \"" + inline[file] + "\"");
+                Check(file + ": menu.panel.client に StarPocket Client の名前", text != null && text.Contains("StarPocket Client", StringComparison.Ordinal));
+                table.TryGetValue("selfscan.fix.doorstop", out string fix);
+                Check(file + ": selfscan.fix.doorstop は win-x64", fix != null && fix.Contains("win-x64", StringComparison.Ordinal) && !fix.Contains("win-x86", StringComparison.Ordinal), fix);
+            }
+            string scan = File.ReadAllText(Path.Combine(repo, "src", "Net", "SelfScan.cs"), Encoding.UTF8);
+            var fx = Regex.Match(scan, "Lang\\.T\\(\"selfscan\\.fix\\.doorstop\",(?<body>[^;]*);");
+            Check("SelfScan.cs の selfscan.fix.doorstop も win-x64", fx.Success && fx.Groups["body"].Value.Contains("win-x64") && !fx.Groups["body"].Value.Contains("win-x86"));
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("結果: ok " + _ok + " / NG " + _ng);
+        return _ng == 0 ? 0 : 1;
+    }
+
+    private static Dictionary<string, string> ReadTable(string path)
+    {
+        var d = new Dictionary<string, string>(StringComparer.Ordinal);
+        using (var doc = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8)))
+            foreach (var p in doc.RootElement.EnumerateObject())
+                d[p.Name] = p.Value.GetString();
+        return d;
+    }
+
+    private static string FindRepo()
+    {
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "PocketRoles.csproj"))) return d.FullName;
+        }
+        return null;
+    }
+}

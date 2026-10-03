@@ -4,7 +4,7 @@
 # replaced. Lang.Load gives a host's BepInEx/PocketRoles/lang/<file> the new default only where the text is still one
 # of these (replaced after the generation that file last got, BepInEx/PocketRoles/lang/defaults-applied.txt); a text
 # the host wrote is never touched.
-generation	8
+generation	10
 # file	key	generation	hash
 en.json	about.compat.1	1	3abb97425674abfb
 en.json	about.compat.1	1	9591740a618289ae
@@ -64,6 +64,8 @@ en.json	cmd.announce.compat.self	1	7fcf3414a96d5332
 en.json	cmd.announce.step3	1	48a92a3e55383d65
 en.json	cmd.announce.step3	1	9afb7610b8eacabf
 en.json	cmd.ban.usage	1	0f37d87a105a75ff
+en.json	cmd.dummy.online	10	8d0b63bc3a8a664f
+en.json	cmd.dummy.usage	9	3ff907454224e7c2
 en.json	cmd.id.none	8	3fff0278a9ad7588
 en.json	cmd.id.reply	1	11a76805504325bc
 en.json	cmd.id.reply	8	40e0e53b3e8a92ee
@@ -100,6 +102,7 @@ en.json	compat.on.public	1	763f2ce495c0361f
 en.json	compat.roles.off	1	72097615f4a29003
 en.json	compat.roles.off	1	9c68eafcbc5b4c56
 en.json	compat.roles.off	1	b5fb2a0451cea603
+en.json	compat.welcome	9	06920e26f8bb0c7f
 en.json	compat.welcome	1	447f985ca4322b3f
 en.json	compat.welcome	1	46732b2680459709
 en.json	compat.welcome	1	8c3f9676d9fcd46a
@@ -181,6 +184,7 @@ en.json	register.migrated	1	089567fe5f02e01c
 en.json	role.sheriff.desc	1	58d4cb3e480e5547
 en.json	role.sheriff.desc	1	8c0a72f5ac4f3074
 en.json	role.snitch.desc	4	14152ee388deae12
+en.json	selfscan.fix.doorstop	9	a12d59be4aa62d91
 en.json	summary.legend	1	ad9f881501629877
 en.json	summary.legend.compat	1	6184beebaf06e313
 en.json	translate.compat.oneway	1	2e9bea6239c61c93
@@ -193,6 +197,7 @@ en.json	version.mismatch	1	634a15b5674e2f98
 en.json	version.mismatch.ignored	1	95bf9aa39fc81692
 en.json	vset.usage	1	ab6a52a15b17a7e7
 en.json	welcome.1	1	05e1315ac40b4876
+en.json	welcome.1	9	53c051a617b81a4e
 en.json	welcome.1	1	7491e2b12c7e54f7
 en.json	welcome.1	1	a37ceb741b205fdc
 en.json	welcome.1	1	cb100c7dbf9e0e31
@@ -257,6 +262,8 @@ ja.json	cmd.announce.compat.self	1	29d9533f6082f0b3
 ja.json	cmd.announce.step3	1	41042710a2d96069
 ja.json	cmd.announce.step3	1	8ee6d8431ad1063f
 ja.json	cmd.ban.usage	1	0de3f6f3d64c41a6
+ja.json	cmd.dummy.online	10	60c17560d8af0c60
+ja.json	cmd.dummy.usage	9	8e4b930d3d989215
 ja.json	cmd.id.none	8	e08e1c77b4be785b
 ja.json	cmd.id.reply	8	eb756188a480d688
 ja.json	cmd.lang.default	1	14724f4a45444a7d
@@ -366,6 +373,7 @@ ja.json	register.migrated	1	74de5f235de19011
 ja.json	role.sheriff.desc	1	0cf99ee3b13ae694
 ja.json	role.sheriff.desc	1	dcbac034c24c043e
 ja.json	role.snitch.desc	4	f7645534473068aa
+ja.json	selfscan.fix.doorstop	9	e11490e54f34ad28
 ja.json	summary.legend	1	09eab5276e88283b
 ja.json	summary.legend.compat	1	35fe3058c9256118
 ja.json	translate.compat.oneway	1	200e0a5724865ab8
@@ -533,6 +541,8 @@ zh-CN.json	cmd.announce.step4	3	8f32d597e97fdf7d
 zh-CN.json	cmd.ban.usage	7	3c2dd6d0188c08d6
 zh-CN.json	cmd.ban.usage	1	3d42a0c212922d16
 zh-CN.json	cmd.ban.usage	6	f39cb84199e23e91
+zh-CN.json	cmd.dummy.online	10	e83745a75378355e
+zh-CN.json	cmd.dummy.usage	9	1771d43fd3597869
 zh-CN.json	cmd.haison.already	3	4aa9d305184742b7
 zh-CN.json	cmd.haison.busy	3	8c7205a8d7b10ccb
 zh-CN.json	cmd.haison.game	3	e31be0ac86ed1dbf
@@ -909,6 +919,7 @@ zh-CN.json	roleinfo.samurai	1	3c76cb47ae96f312
 zh-CN.json	roleinfo.vanilla.imp	1	00825af6f9dcd8f2
 zh-CN.json	roleinfo.worshipper.converted	3	9765ef81396a9ce5
 zh-CN.json	roleinfo.worshipper.uses	3	6fd7735f833806a1
+zh-CN.json	selfscan.fix.doorstop	9	0c8298260210f2af
 zh-CN.json	summary.side.imp	5	af6bce6fbb39fd32
 zh-CN.json	summary.side.imp	1	eed41871e5084f60
 zh-CN.json	summary.side.imp.vanilla	1	5ad7800f511029e1

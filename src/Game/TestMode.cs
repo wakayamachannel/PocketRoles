@@ -160,6 +160,14 @@ namespace PocketRoles.Game
                         PocketRolesPlugin.Logger.LogWarning($"TestMode: forced role {role} for #{id} skipped (player missing)");
                         continue;
                     }
+                    // 2026-10-03: a /assign on the Game Master host is dropped (README §20: the Game Master never plays).
+                    // GameMaster.OnSelectRolesPrefix already removes the host from ForcedRoles; this holds whatever the order
+                    // of the SelectRoles prefixes is (RoleAssignment.AssignCustomRoles keeps the host out of the pools the same way).
+                    if (Core.Game.GameMasterActive && Core.Game.IsHost(id))
+                    {
+                        PocketRolesPlugin.Logger.LogWarning($"TestMode: forced role {role} for #{id} {Core.Game.NameOf(id)} dropped (Game Master: the host never plays)");
+                        continue;
+                    }
                     var info = Roles.Info(role);
                     RoleTypes vanilla = Core.Game.VanillaRoleOf(id);
                     bool vanillaImp = IsImpostorRole(vanilla);

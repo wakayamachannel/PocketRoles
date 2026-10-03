@@ -6,7 +6,10 @@
 # 見つけたら「ファイル:行: 言い方 → 公式の言い方（キー）」を出して終了コード 1、なければ 0。
 # 直す先の言い方はこのファイルに書いてあります（用語集がなくても動きます）。用語集 glossary.tsv（run.ps1 がゲームから
 # 取り出したもの。既定は隣の local\glossary.tsv、なければ隣の glossary.tsv）があれば、直す先が今のゲームの言葉と同じかも確かめます。
-# 読むファイル: .json .cs .ps1 .psm1 .md .txt .html .htm .srt .tsv .cmd .csproj .yml（UTF-8、BOM あり・なしどちらでも）。
+# 読むファイル: .json .cs .ps1 .psm1 .md .txt .html .htm .srt .tsv .cmd .csproj .yml。
+#   文字コードは中身から見分けます（BOM → 厳密な UTF-8 → だめなら CP932）。.cmd は CP932 で書いてあるので、
+#   UTF-8 として読んでいた前の版では .cmd の日本語がすべて化けて、中身を検査しないまま通っていました。
+#   どの文字コードで何件読んだかと、読めなかったファイルの名前は、最後に必ず出します（読めなかったら失敗）。
 # 読まないもの: .git / bin / obj / node_modules、昔の記録（support\release-notes-*、support\design-*、DESIGN*.md、
 #   support\verify-findings.md）、lang\defaults-history.tsv（ハッシュだけ）、tools\terms\（この道具）。-NoDefaultExcludes で全部読みます。
 # 行を飛ばす: 行に「terms-ok」がある（例: プレイヤーが打つ言葉の一覧、古い名前の別名）、
@@ -165,12 +168,45 @@ function Allowed([string]$rel, [string]$term, [string]$text) {
     return -1
 }
 
+# ------------------------------------------------------------------ 文字コードを見分けて読む
+# 何もかも UTF-8 として読んでいると、CP932 で書かれた .cmd の日本語は全部「?」に化けます。化けた文字は下の表の
+# どれにも当たらないので、検査が 1 つも走らないまま「問題なし」で通ります（update-game.cmd は 913 文字が化けていました）。
+# 見分け方: BOM があればそれに従い、無ければまず厳密な UTF-8（おかしなバイトがあれば例外）で試し、だめなら CP932。
+# 拡張子では決めません。ASCII だけの .cmd も UTF-8 で書いた .cmd もそのまま正しく読めるので、この順でよいのです。
+$utf8Strict = New-Object System.Text.UTF8Encoding($false, $true)
+$cp932 = $null
+try { $cp932 = [Text.Encoding]::GetEncoding(932) } catch { $cp932 = [Text.Encoding]::Default }
+function ReadDetect([string]$file) {
+    $b = [IO.File]::ReadAllBytes($file)
+    if ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) {
+        return @{ Enc = 'UTF-8(BOM)'; Text = [Text.Encoding]::UTF8.GetString($b, 3, $b.Length - 3) }
+    }
+    if ($b.Length -ge 2 -and $b[0] -eq 0xFF -and $b[1] -eq 0xFE) {
+        return @{ Enc = 'UTF-16LE'; Text = [Text.Encoding]::Unicode.GetString($b, 2, $b.Length - 2) }
+    }
+    if ($b.Length -ge 2 -and $b[0] -eq 0xFE -and $b[1] -eq 0xFF) {
+        return @{ Enc = 'UTF-16BE'; Text = [Text.Encoding]::BigEndianUnicode.GetString($b, 2, $b.Length - 2) }
+    }
+    try { return @{ Enc = 'UTF-8'; Text = $utf8Strict.GetString($b) } } catch { }
+    return @{ Enc = 'CP932'; Text = $cp932.GetString($b) }
+}
+
 # ------------------------------------------------------------------ 探す
 $hits = 0; $hitFiles = @{}; $skipped = 0
+$encCount = @{}                                                  # 文字コード → 読んだファイル数（最後に出します）
+$unreadable = New-Object System.Collections.Generic.List[string]  # 読めなかったファイル（黙って飛ばしません）
 foreach ($file in $files) {
     $ext = [IO.Path]::GetExtension($file).ToLowerInvariant()
     $code = ($ext -eq '.cs' -or $ext -eq '.ps1' -or $ext -eq '.psm1')
-    $lines = [IO.File]::ReadAllLines($file, $utf8)
+    $read = $null
+    try { $read = ReadDetect $file } catch {
+        $why = $_.Exception.Message
+        if ($_.Exception.InnerException) { $why = $_.Exception.InnerException.Message }   # 外側の「Exception calling …」を外す
+        $unreadable.Add((Rel $file) + '  ← ' + $why)
+    }
+    if ($null -eq $read) { continue }
+    $encCount[$read.Enc] = 1 + $(if ($encCount.ContainsKey($read.Enc)) { $encCount[$read.Enc] } else { 0 })
+    $lines = [regex]::Split($read.Text, '\r\n|\n|\r')
     for ($i = 0; $i -lt $lines.Length; $i++) {
         $text = $lines[$i]
         $hasAny = $false
@@ -210,7 +246,23 @@ foreach ($file in $files) {
 
 Write-Output ''
 $gl = if ($Glossary) { "用語集: $Glossary" } else { '用語集: なし（直す先はこのファイルの表）' }
-Write-Output ("読んだファイル: {0}  公式と違う言い方: {1} 件（{2} ファイル）  飛ばした行（terms-ok・コメント・許可リスト）: {3}  {4}" -f $files.Count, $hits, $hitFiles.Count, $skipped, $gl)
+# 文字コードごとの件数を出します。CP932 が 0 件なのに .cmd があるときは、見分けが効いていないということです。
+$readTotal = 0; foreach ($v in $encCount.Values) { $readTotal += $v }
+$encParts = @()
+foreach ($k in ($encCount.Keys | Sort-Object)) { $encParts += ("{0} {1}" -f $k, $encCount[$k]) }
+$encText = if ($encParts.Count -gt 0) { '（' + ($encParts -join '・') + '）' } else { '' }
+Write-Output ("読んだファイル: {0}{1}  公式と違う言い方: {2} 件（{3} ファイル）  飛ばした行（terms-ok・コメント・許可リスト）: {4}  {5}" -f $readTotal, $encText, $hits, $hitFiles.Count, $skipped, $gl)
+
+# 読めなかったファイルは「検査していない」のと同じです。黙って飛ばさず、名前と件数を出して失敗にします。
+if ($unreadable.Count -gt 0) {
+    Write-Output ("読めなかったファイル: {0} 件（この中は検査できていません）" -f $unreadable.Count)
+    foreach ($u in $unreadable) { Write-Output ('    ' + $u) }
+}
+# 「1 件も読まずに 0 件で成功」は、検査が死んでいることに気づけない一番悪い形なので、ここで止めます。
+if ($readTotal -eq 0) {
+    Write-Output '検査したファイルが 1 件もありません（0 件は失敗として扱います。指定した道か、読まないものの一覧を見てください）'
+    exit 2
+}
 
 # ファイルまるごとの許可（「行に含まれる文字」が空の行）は、そのファイルの中身を全部見逃します。
 # 何件見逃しているかを毎回出して、まだ直していない所の目印にします（0 件になったら、その許可行は消せます）。
@@ -228,5 +280,5 @@ if ($whole.Count -gt 0) {
     }
 }
 if ($drift -gt 0) { Write-Output ("用語集と違う直す先: {0} 件（上を見て、このファイルの表を直してください）" -f $drift) }
-if ($hits -gt 0 -or $drift -gt 0) { exit 1 }
+if ($hits -gt 0 -or $drift -gt 0 -or $unreadable.Count -gt 0) { exit 1 }
 exit 0

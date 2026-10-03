@@ -17,7 +17,7 @@
 # Safety: this workflow runs code from the pull request, also from forks. So it uses the pull_request event only,
 # gets a read-only token (permissions: contents: read) and no secrets. Do not change it to pull_request_target or
 # workflow_run, do not add secrets or write permissions, and do not add steps that publish or sign anything here:
-# release builds and signing get their own workflow later (docs/CODE-SIGNING.md).
+# release builds stay on the author's PC (build-release.ps1); code signing, if approved, is for StarPocket Client only (docs/CODE-SIGNING.md).
 #
 # A green result is advice, not proof: with pull_request, GitHub runs the pull request's own copy of this workflow and
 # of tools/check-*.ps1, so a pull request that edits them can make its own check pass. The real gate is the owner's

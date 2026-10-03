@@ -737,48 +737,12 @@ namespace PocketRoles.Game
         }
     }
 
-    /// <summary>Team passes of the vanilla role selection (candidate count, team, cap, default role).</summary>
-    [HarmonyPatch(typeof(LogicRoleSelectionNormal), nameof(LogicRoleSelectionNormal.AssignRolesForTeam))]
-    internal static class Diag_AssignRolesForTeamPatch
-    {
-        private static string Default(Il2CppSystem.Nullable<RoleTypes> d)
-        {
-            try { return d == null ? "null" : (d.HasValue ? d.Value.ToString() : "none"); }
-            catch (Exception) { return "?"; }
-        }
-
-        private static void Prefix(Il2CppSystem.Collections.Generic.List<NetworkedPlayerInfo> players, RoleTeamTypes team, int teamMax, Il2CppSystem.Nullable<RoleTypes> defaultRole)
-        {
-            try
-            {
-                if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-                Diagnostics.LogVerbose($"AssignRolesForTeam (pre): team={team} teamMax={teamMax} candidates={(players == null ? -1 : players.Count)} default={Default(defaultRole)}");
-            }
-            catch (Exception e)
-            {
-                PocketRolesPlugin.Logger.LogError($"Diag_AssignRolesForTeamPatch prefix: {e}");
-            }
-        }
-
-        private static void Postfix(Il2CppSystem.Collections.Generic.List<NetworkedPlayerInfo> players, RoleTeamTypes team)
-        {
-            try
-            {
-                if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost) return;
-                var sb = new StringBuilder();
-                foreach (var pc in PlayerControl.AllPlayerControls)
-                {
-                    if (pc == null || pc.Data == null) continue;
-                    sb.Append(" #").Append(pc.PlayerId).Append('=').Append(pc.Data.Role == null ? "null" : pc.Data.Role.Role.ToString()).Append(pc.roleAssigned ? "*" : "");
-                }
-                Diagnostics.LogVerbose($"AssignRolesForTeam (post): team={team} candidatesLeft={(players == null ? -1 : players.Count)} roles:{sb}");
-            }
-            catch (Exception e)
-            {
-                PocketRolesPlugin.Logger.LogError($"Diag_AssignRolesForTeamPatch postfix: {e}");
-            }
-        }
-    }
+    // 2026-10-01: there is deliberately NO patch on LogicRoleSelectionNormal.AssignRolesForTeam any more. Since Among Us
+    // 2026.9.29 the game is 64-bit, and that method takes a Nullable<RoleTypes> (4 bytes) by value: on x64 it arrives in a
+    // register, but the Il2CppInterop detour reads it as a pointer to the struct, so any patch on that method crashed the
+    // game at every start (an IL2CPP exception unwinding through the detour; found with /dummy). The candidates and the
+    // roles handed out are still traced below (AssignRolesFromList is how AssignRolesForTeam hands out every role), and
+    // RoleManager.SelectRoles (post) prints the result. tools\PatchAbiCheck keeps such parameters out of every patch.
 
 
     /// <summary>Guaranteed / chance role lists handed to the vanilla selection.</summary>

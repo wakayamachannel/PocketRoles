@@ -19,7 +19,12 @@ namespace PocketRoles.Game
         /// </summary>
         internal static readonly System.Collections.Generic.Dictionary<byte, RoleTypes> AliveRoles = new System.Collections.Generic.Dictionary<byte, RoleTypes>();
 
-        internal static bool IsGhostRole(RoleTypes t) => t == RoleTypes.CrewmateGhost || t == RoleTypes.ImpostorGhost || t == RoleTypes.GuardianAngel;
+        /// <summary>
+        /// 本体の「幽霊の役職」。2026.9.29（v19.0.0）で <c>SpiritGuide</c>（画面上の名前はインフルエンサー、値 21）が
+        /// 増えました。既存の番号はひとつもずれていません。同じ一覧が CheatDetector.cs（役職の記録・生きている役職の判定）と
+        /// RoleAssignment.cs（LiveRole・守護天使の差し替え）にもあります。**幽霊の役職が増えたら 4 つとも直してください。**
+        /// </summary>
+        internal static bool IsGhostRole(RoleTypes t) => t == RoleTypes.CrewmateGhost || t == RoleTypes.ImpostorGhost || t == RoleTypes.GuardianAngel || t == RoleTypes.SpiritGuide;
 
         internal static void Record(PlayerControl player, RoleTypes roleType)
         {
@@ -226,13 +231,13 @@ namespace PocketRoles.Game
             return type.ToString();
         }
 
-        /// <summary>Vanilla 2026.8.18 role names (ja / en / zh-CN); null for a type not in the table.</summary>
+        /// <summary>Vanilla 2026.9.29 role names (ja / en / zh-CN); null for a type not in the table.</summary>
         private static string VanillaRoleName(RoleTypes type)
         {
             switch (type)
             {
-                // ghost roles (CrewmateGhost / ImpostorGhost / Guardian Angel) are only ever assigned after a death: name the living side
-                case RoleTypes.Crewmate: case RoleTypes.CrewmateGhost: case RoleTypes.GuardianAngel: return Lang.T("vanrole.crewmate", "クルー", "Crewmate", "船员");
+                // ghost roles (CrewmateGhost / ImpostorGhost / Guardian Angel / SpiritGuide) are only ever assigned after a death: name the living side
+                case RoleTypes.Crewmate: case RoleTypes.CrewmateGhost: case RoleTypes.GuardianAngel: case RoleTypes.SpiritGuide: return Lang.T("vanrole.crewmate", "クルー", "Crewmate", "船员");
                 case RoleTypes.Impostor: case RoleTypes.ImpostorGhost: return Lang.T("vanrole.impostor", "インポスター", "Impostor", "伪装者");
                 case RoleTypes.Scientist: return Lang.T("vanrole.scientist", "科学者", "Scientist", "科学家");
                 case RoleTypes.Engineer: return Lang.T("vanrole.engineer", "エンジニア", "Engineer", "工程师");

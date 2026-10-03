@@ -19,6 +19,46 @@ namespace PocketRoles.Net
 
         public static bool ShouldRegister => Hosting && Registered;
 
+        /// <summary>True while the AU MCI mod GUID is set on the game (an invite-only closed-test build only).</summary>
+        public static bool ModGuidActive;
+
+        /// <summary>
+        /// AU MCI (Among Us 18.0+, Innersloth's own mechanism): CurrentModRegistration.ModRegistrationGuidString.
+        /// Empty = no registration and the normal HostGame path, which is what the released host-only build does:
+        /// the people who join install nothing. A GUID makes the game create the lobby with the HostModdedGame tag
+        /// carrying that GUID. Innersloth's document says clients without the same GUID then cannot join; MEASURED
+        /// 2026-09-26 that is not what happens - an unmodified Android client joined by room code, on the same
+        /// region, and was not kicked. Treat this as "the lobby is tagged", never as access control. Whether it
+        /// hides the lobby from the public game list, or relaxes anti-cheat, is still untested.
+        /// Set only while WE create an online lobby, so joining other people's lobbies is unaffected.
+        /// </summary>
+        public static void ApplyModGuid(string why)
+        {
+            string want = "";
+            try
+            {
+                if (Hosting && Registered)
+                {
+                    string configured = Options.ClosedTestModGuid;
+                    if (configured.Length > 0)
+                    {
+                        Guid parsed;
+                        if (Guid.TryParse(configured, out parsed)) want = configured;
+                        else PocketRolesPlugin.Logger.LogError($"Registration: [General] ClosedTestModGuid is not a valid GUID, ignored ({why})");
+                    }
+                }
+                ModGuidActive = want.Length > 0;
+                string now = CurrentModRegistration.ModRegistrationGuidString ?? "";
+                if (now == want) return;
+                CurrentModRegistration.ModRegistrationGuidString = want;
+                if (want.Length > 0)
+                    PocketRolesPlugin.Logger.LogWarning($"Registration: closed-test mod GUID ON ({why}) - the lobby is created as a HostModdedGame carrying the GUID. Measured 2026-09-26: this does NOT stop an unmodified client joining by room code, so it is not an access control");
+                else
+                    PocketRolesPlugin.Logger.LogInfo($"Registration: mod GUID cleared ({why})");
+            }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration.ApplyModGuid: {e}"); }
+        }
+
         /// <summary>
         /// Unregistered-compatible mode ("互換モード" / 便利ホスト, findings #21/#22/#28): we host an online lobby that
         /// was created with RegisterAsModdedLobby=false (no +25), so the lobby appears in the vanilla public list but
@@ -82,6 +122,11 @@ namespace PocketRoles.Net
             try
             {
                 Registration.UpdateSafeMode("LobbyBehaviour.Start");
+                if (Registration.ModGuidActive)
+                    Chat.Chat.LocalWhenReady(() => Lang.T("register.closedtest",
+                        "限定テスト中: この部屋は MOD 部屋として作られます。ただし 2026-09-26 の実測では、MOD を入れていない人も部屋コードで入れました。入室制限にはなりません（設定の ClosedTestModGuid を空にすると元に戻ります）",
+                        "Closed test: this lobby is created as a modded game. Measured 2026-09-26, an unmodified client still joined it by room code, so this is NOT an access control (clear ClosedTestModGuid in the config to go back).",
+                        "限定测试中：本房间以 MOD 房间的形式创建。但据 2026-09-26 实测，未安装 MOD 的玩家仍可用房间代码加入，因此不能用于限制入室（将配置中的 ClosedTestModGuid 清空即可恢复）"));
                 if (!Rpc.SafeMode || Registration_OnGameJoinedPatch.Warned) return;
                 Registration_OnGameJoinedPatch.Warned = true;
                 // The local player may not exist yet right after the lobby scene loaded: retry until it does.
@@ -137,7 +182,18 @@ namespace PocketRoles.Net
     [HarmonyPatch(typeof(AmongUsClient), nameof(AmongUsClient.CoCreateOnlineGame))]
     internal static class Registration_CoCreateOnlineGamePatch
     {
+        /// <summary>This prefix ran for the creation now starting (the routine's first step then skips the work).</summary>
+        internal static bool MarkedByFactory;
+
         private static bool Prefix()
+        {
+            Mark("CoCreateOnlineGame");
+            MarkedByFactory = true;
+            return true;
+        }
+
+        /// <summary>Marks the online lobby being created as ours (Hosting) and takes its +25 decision (Registered).</summary>
+        internal static void Mark(string via)
         {
             try
             {
@@ -147,7 +203,8 @@ namespace PocketRoles.Net
                 bool inert = Core.Game.VersionMismatch && !Options.IgnoreVersionMismatch;
                 Registration.Registered = Options.HostAuthorityMode && !inert;
                 Registration.Hosting = true;
-                PocketRolesPlugin.Logger.LogInfo($"Registration: creating lobby, register(+25)={Registration.Registered}" + (inert && Options.HostAuthorityMode ? " (not registered: game version mismatch, the mod is inert)" : ""));
+                Registration.ApplyModGuid("lobby creation");
+                PocketRolesPlugin.Logger.LogInfo($"Registration: creating lobby ({via}), register(+25)={Registration.Registered}" + (inert && Options.HostAuthorityMode ? " (not registered: game version mismatch, the mod is inert)" : ""));
                 try
                 {
                     PocketRoles.Game.VanillaRanges.LogHealth("lobby creation");
@@ -164,7 +221,100 @@ namespace PocketRoles.Net
             {
                 PocketRolesPlugin.Logger.LogError($"Registration_CoCreateOnlineGamePatch: {e}");
             }
+        }
+    }
+
+    /// <summary>
+    /// 64-bit game (2026.9.29): the prefixes on <c>AmongUsClient.CoCreateOnlineGame</c> (here, SelfScan, UpdateFloor) do
+    /// not run - that method only builds its state machine, and the 64-bit build reaches the state machine without
+    /// calling the hooked method. Measured 2026-10-03 on v0.5.6: no "Registration: creating lobby" line, Hosting stayed
+    /// false, so the mod was inert in every online lobby (F7 / F8 "mod inactive", no compat-mode helpers, no +25).
+    /// The state machine's MoveNext is a real call; its first step (state 0) runs before the connection to the server,
+    /// so the lobby is marked here, with the same self-scan / update-floor refusals as those prefixes. When the factory
+    /// prefix did run (the 32-bit game), this step only clears its flag.
+    /// </summary>
+    [HarmonyPatch]
+    internal static class Registration_CreateRoutinePatch
+    {
+        private static System.Reflection.MethodBase _target;
+
+        private static bool Prepare()
+        {
+            _target = RoutineStep.Find("_CoCreateOnlineGame_d__");
+            return _target != null;
+        }
+
+        private static System.Reflection.MethodBase TargetMethod() => _target;
+
+        private static bool Prefix(object __instance, ref bool __result)
+        {
+            try
+            {
+                if (RoutineStep.State(__instance) != 0) return true;
+                if (Registration_CoCreateOnlineGamePatch.MarkedByFactory)
+                {
+                    Registration_CoCreateOnlineGamePatch.MarkedByFactory = false;
+                    return true;
+                }
+                bool refuse = false;
+                try { refuse = SelfScan.Refusing; }
+                catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_CreateRoutinePatch (self-scan): {e}"); }
+                if (refuse)
+                {
+                    try { SelfScan.AbortPendingRehost(); SelfScan.OnHostRefused("lobby routine"); }
+                    catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_CreateRoutinePatch (self-scan refusal): {e}"); }
+                    __result = false;   // ends the routine before it connects: no lobby
+                    return false;
+                }
+                UpdateFloor.Recompute();
+                if (UpdateFloor.Blocking && !UpdateFloor.InFreeplay())
+                {
+                    try { SelfScan.AbortPendingRehost(); UpdateFloor.OnRefused("lobby routine"); }
+                    catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_CreateRoutinePatch (update floor refusal): {e}"); }
+                    __result = false;
+                    return false;
+                }
+                Registration_CoCreateOnlineGamePatch.Mark("lobby routine");
+            }
+            catch (Exception e)
+            {
+                PocketRolesPlugin.Logger.LogError($"Registration_CreateRoutinePatch: {e}");
+            }
             return true;
+        }
+    }
+
+    /// <summary>The state machines (MoveNext) behind AmongUsClient's coroutines, found by their compiler-made names.</summary>
+    internal static class RoutineStep
+    {
+        /// <summary>MoveNext of the nested AmongUsClient type whose name starts with <paramref name="prefix"/> (exactly one), or null.</summary>
+        internal static System.Reflection.MethodBase Find(string prefix)
+        {
+            try
+            {
+                System.Reflection.MethodBase found = null;
+                int n = 0;
+                foreach (var t in typeof(AmongUsClient).GetNestedTypes(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+                {
+                    if (!t.Name.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                    var m = AccessTools.DeclaredMethod(t, "MoveNext");
+                    if (m == null) continue;
+                    found = m;
+                    n++;
+                }
+                if (n == 1) return found;
+                PocketRolesPlugin.Logger?.LogWarning($"Registration: {prefix}* MoveNext not found as one method ({n} match(es)); that 64-bit fallback is skipped");
+            }
+            catch (Exception e) { PocketRolesPlugin.Logger?.LogError($"RoutineStep.Find({prefix}): {e}"); }
+            return null;
+        }
+
+        /// <summary>The state machine's state (0 = the first step), or -99 when it cannot be read.</summary>
+        internal static int State(object routine)
+        {
+            if (routine == null) return -99;
+            var p = AccessTools.Property(routine.GetType(), "__1__state");
+            return p != null && p.GetValue(routine) is int s ? s : -99;
         }
     }
 
@@ -173,7 +323,7 @@ namespace PocketRoles.Net
     {
         private static bool Prefix()
         {
-            try { Registration.Hosting = false; }
+            try { Registration.Hosting = false; Registration.ApplyModGuid("joining"); }
             catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_CoJoinOnlineGameFromCodePatch: {e}"); }
             return true;
         }
@@ -184,7 +334,7 @@ namespace PocketRoles.Net
     {
         private static bool Prefix()
         {
-            try { Registration.Hosting = false; }
+            try { Registration.Hosting = false; Registration.ApplyModGuid("joining"); }
             catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_CoJoinOnlineGameFromListingPatch: {e}"); }
             return true;
         }
@@ -195,7 +345,7 @@ namespace PocketRoles.Net
     {
         private static bool Prefix()
         {
-            try { Registration.Hosting = false; }
+            try { Registration.Hosting = false; Registration.ApplyModGuid("joining"); }
             catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_CoJoinOnlineGameDirectPatch: {e}"); }
             return true;
         }
@@ -216,6 +366,7 @@ namespace PocketRoles.Net
                 if (__instance != null && __instance.GameState != InnerNet.InnerNetClient.GameStates.NotJoined)
                     Registration.Hosting = false;
                 Rpc.SafeMode = false;
+                Registration.ApplyModGuid("disconnected");
             }
             catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_OnDisconnectedPatch: {e}"); }
             return true;
@@ -280,6 +431,26 @@ namespace PocketRoles.Net
                 PocketRolesPlugin.Logger.LogError($"Registration_BeginGamePatch: {e}");
                 return true;
             }
+        }
+    }
+
+    /// <summary>
+    /// Back at the main menu: no lobby is being created or joined any more, so the hosting flags and the AU MCI mod
+    /// GUID must not survive. Without this, a lobby creation that fails before any lobby was joined would leave the
+    /// GUID set - OnDisconnected deliberately keeps Hosting in that case (see above) - and the matchmaking filter
+    /// would then hide every lobby in the public list.
+    /// </summary>
+    [HarmonyPatch(typeof(MainMenuManager), nameof(MainMenuManager.Start))]
+    internal static class Registration_MainMenuPatch
+    {
+        private static void Postfix()
+        {
+            try
+            {
+                Registration.Hosting = false;
+                Registration.ApplyModGuid("main menu");
+            }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"Registration_MainMenuPatch: {e}"); }
         }
     }
 }

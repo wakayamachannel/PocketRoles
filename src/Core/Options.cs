@@ -51,6 +51,7 @@ namespace PocketRoles.Core
         private static ConfigEntry<bool> _enabled;
         private static ConfigEntry<string> _language;
         private static ConfigEntry<bool> _register;
+        private static ConfigEntry<string> _modGuid;   // closed test only: AU MCI mod GUID ("" = off = the normal host-only release)
         private static ConfigEntry<bool> _ignoreVersion;
         private static ConfigEntry<bool> _welcome;
         private static ConfigEntry<bool> _roleInfoAtMeeting;
@@ -342,6 +343,12 @@ namespace PocketRoles.Core
             _register = cfg.Bind("General", "RegisterAsModdedLobby", true,
                 "Mod-lobby registration (the so-called +25, the host-authority protocol flag): register the lobby as modded when hosting. REQUIRED by Innersloth's Among Us Mod Policy (2026-07-30) for any mod that changes gameplay / roles on official servers. " +
                 "Turning this off is a policy violation, disables the private /cmd command channel and exposes the host to the full server anti-cheat. Registered lobbies do not appear in the vanilla public lobby list (players join by room code or through the guide room).");
+            _modGuid = cfg.Bind("General", "ClosedTestModGuid", "",
+                "CLOSED TEST ONLY - leave EMPTY for the normal release. Empty = no mod registration and the normal HostGame path: PocketRoles stays a host-only mod and the people who join install nothing. " +
+                "Set it to a self-assigned v4 UUID and Among Us 18.0+ (CurrentModRegistration.ModRegistrationGuidString, Innersloth's AU MCI) creates the lobby with the HostModdedGame tag carrying that GUID. " +
+                "Innersloth's document says clients without the same GUID then cannot join. MEASURED 2026-09-26: they CAN - an unmodified client joined by room code, on the same region, and was not kicked. DO NOT use this as an access control. " +
+                "Whether it hides the lobby from the public game list, or relaxes anti-cheat, has not been tested. " +
+                "Applied when WE create an online lobby and cleared when joining someone else's. Needs RegisterAsModdedLobby=true.");
             _ignoreVersion = cfg.Bind("General", "IgnoreVersionMismatch", false,
                 "Keep the mod active even when the game version differs from the one PocketRoles was built for (" + PocketRolesPlugin.SupportedGameVersion + "). Off = the mod stays inert on a mismatch (safe default)");
             _welcome = cfg.Bind("Chat", "WelcomeMessage", true, "Send a private notice to every player who joins explaining that this lobby uses a host-side role mod");
@@ -668,6 +675,8 @@ namespace PocketRoles.Core
             PocketRolesPlugin.Logger?.LogInfo($"Config migration: [General] Language ja (the pre-v0.5.5 default) → auto (the game runs in {game}); the host is told at the next lobby");
         }
         public static bool HostAuthorityMode { get => _register == null || _register.Value; set { if (_register != null) _register.Value = value; } }
+        /// <summary>[General] ClosedTestModGuid: the AU MCI mod GUID of an invite-only all-client test build ("" = off = the normal host-only release).</summary>
+        public static string ClosedTestModGuid { get => _modGuid == null ? "" : (_modGuid.Value ?? "").Trim(); set { if (_modGuid != null) _modGuid.Value = (value ?? "").Trim(); } }
         public static bool IgnoreVersionMismatch { get => _ignoreVersion != null && _ignoreVersion.Value; set { if (_ignoreVersion != null) _ignoreVersion.Value = value; } }
         public static bool WelcomeMessage { get => _welcome == null || _welcome.Value; set { if (_welcome != null) _welcome.Value = value; } }
         public static bool RoleInfoAtMeeting { get => _roleInfoAtMeeting == null || _roleInfoAtMeeting.Value; set { if (_roleInfoAtMeeting != null) _roleInfoAtMeeting.Value = value; } }

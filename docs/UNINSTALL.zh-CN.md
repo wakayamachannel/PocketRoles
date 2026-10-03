@@ -10,7 +10,7 @@
 
 - 现在的 PocketRoles 没有用来删除的按钮或程序（没有卸载程序），Windows 的“设置”→“应用”里也不会出现。
   请按下面的顺序，自己删除文件夹和文件。
-- 今后制作的 Starpocket Client 会带有用来删除的按钮（[代码签名政策](CODE-SIGNING.zh-CN.md)）。
+- StarPocket Client 带有用来删除的按钮（Client 的“设置”→“卸载”。[代码签名政策](CODE-SIGNING.zh-CN.md)）。
 - **不需要删除 Steam 版 Among Us。** PocketRoles 只是复制 Steam 版 Among Us 来使用，不会修改 Steam 版本身
   （[8. 不需要删除的东西](#8-不需要删除的东西)）。
 
@@ -87,13 +87,15 @@
 
 - 如果你用 `-GameDir` 等把 ① 放在了自己选的位置，就在那里。① 在 `%LOCALAPPDATA%\PocketRoles` 里面的电脑上，删除 ④ 时 ① 也会一起删除。
 - **① 和 Steam 的 `steamapps\common\Among Us` 是同一个位置时**（自己用 `-GameDir`・`POCKETROLES_GAMEDIR`・Aegis BAN 管理设置里的 `game=` 这样设置了时），**不要删除整个文件夹。**
-  只删除其中的 `winhttp.dll`・`doorstop_config.ini`・`BepInEx`・`dotnet`・`steam_appid.txt`（如果有 `.doorstop_version`・`changelog.txt`，也删除），
+  只删除其中的 `winhttp.dll`・`doorstop_config.ini`・`BepInEx`・`dotnet`・`steam_appid.txt`（如果有 `.doorstop_version`・`changelog.txt`，也删除。
+  还有从模组 zip 放进去的 `README.md`・`README.en.md`・`README.zh-CN.md`・`LICENSE`・`NOTICE`，v0.5.6 起还有 `licenses`・`!README-64bit.txt`），
   然后在 Steam 里右键点击 Among Us →“属性”→“已安装文件”→“验证游戏文件的完整性”。
 - 如果你把 `PocketRoles-<版本>.zip`（模组本体）也解压到了 ②，它也在 ② 里面。
 - **请先确认 ② 能不能整个删除。** 如果 ② 里有不属于 PocketRoles 的东西（自己的照片、文件、其他游戏等），
   或者 ② 就是桌面、下载、文档文件夹本身，或者是 Steam 的 `steamapps\common\Among Us`，**不要删除整个文件夹。**
   只删除这些：`PocketRoles Launcher.cmd`、`PocketRolesLauncher.ps1`、`aegis`、`assets`、`はじめに.txt`、`launcher-state.json`、`launcher.log`
-  （也解压了模组本体的人，还有 `BepInEx`、`README.md`・`README.en.md`・`README.zh-CN.md`、`LICENSE`、`NOTICE`、`PocketRoles-<版本>.zip`）。
+  （也解压了模组本体的人，还有 `BepInEx`、`README.md`・`README.en.md`・`README.zh-CN.md`、`LICENSE`、`NOTICE`、`PocketRoles-<版本>.zip`。
+  解压了 v0.5.6 以后的 zip 的人，还有 `winhttp.dll`・`doorstop_config.ini`・`.doorstop_version`・`dotnet`・`licenses`・`!README-64bit.txt`）。
 - **请不要弄错：** 要删除的是 `Among Us PocketRoles`。不要删除 Steam 的 `steamapps\common\Among Us`。
 - Steam 创建的“Among Us”快捷方式属于 Steam，可以保留。
 - 删除的东西会先进入“回收站”。要真正删除记录，最后请清空回收站（右键点击回收站 →“清空回收站”）。

@@ -43,14 +43,14 @@ $script:Repo        = 'wakayamachannel/PocketRoles'
 $script:ApiLatest   = 'https://api.github.com/repos/' + $script:Repo + '/releases/latest'
 $script:UserAgent   = 'PocketRolesLauncher/' + $script:LauncherVersion + ' (+https://github.com/' + $script:Repo + ')'
 $script:BepVer      = '6.0.0-be.735'
-# 確認済み (2026-09-07): builds.bepinex.dev の be.735 / Unity.IL2CPP / win-x86 (31 MB, dotnet ランタイム同梱)
+# 確認済み (2026-10-01, v0.5.6): builds.bepinex.dev の be.735 / Unity.IL2CPP / win-x64 (34,202,062 バイト, dotnet ランタイム同梱。Among Us は 2026.9.29 から 64bit で、x86 は読み込まれない。キャッシュの名前も x86 と別)
 $script:BepUrls     = @(
-    'https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735%2B5fef357.zip',
-    'https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735+5fef357.zip'
+    'https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735%2B5fef357.zip',
+    'https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735+5fef357.zip'
 )
 $script:BepIndex    = 'https://builds.bepinex.dev/projects/bepinex_be'   # 予備: この一覧から href を探す
-$script:BepPattern  = 'BepInEx-Unity\.IL2CPP-win-x86-6\.0\.0-be\.735[^"''\s]*\.zip'
-$script:BepZipName  = 'BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735.zip'
+$script:BepPattern  = 'BepInEx-Unity\.IL2CPP-win-x64-6\.0\.0-be\.735[^"''\s]*\.zip'
+$script:BepZipName  = 'BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735.zip'
 $script:SteamAppId  = '945360'
 $script:MailBug     = 'pocketroles.report@gmail.com'
 $script:MailReq     = 'pocketroles.report+request@gmail.com'

@@ -1,0 +1,66 @@
+MIT License - the components bundled in PocketRoles-<version>.zip that have no licence file of their own here
+==============================================================================================================
+
+The copyright notices below are copied from each component's own DLL (its version resource) and from its NuGet
+package of the same version, or from its licence file at that version upstream (read 2026-10-01). The permission notice
+after them is the MIT License text and applies to each of them.
+Which files belong to which component: THIRD-PARTY.txt in this folder.
+
+MonoMod.RuntimeDetour / MonoMod.Utils 22.7.31.1 (https://github.com/MonoMod/MonoMod)
+    Copyright 2022 0x0ade
+
+Mono.Cecil 0.11.4 (https://github.com/jbevain/cecil)
+    Copyright © 2008 - 2018 Jb Evain
+
+AsmResolver 6.0.0-beta.1 (https://github.com/Washi1337/AsmResolver)
+    Copyright © Washi 2016-2024
+    (the NuGet package of this version carries no licence field; LICENSE.md at tag v6.0.0-beta.1 is the MIT License,
+    Copyright © 2016-2024 Washi)
+
+Cpp2IL.Core / LibCpp2IL 2022.1.0-pre-release.19 (https://github.com/SamboyCoding/Cpp2IL)
+    Copyright © Samboy063 2019-2023
+
+StableNameDotNet 0.1.0-pre-release.19 (https://github.com/SamboyCoding/Cpp2IL)
+    Copyright © Samboy063 2022-2023
+
+WasmDisassembler 2022.1.0-pre-release.19 (https://github.com/SamboyCoding/Cpp2IL)
+    Samboy063 (the DLL and the package name no copyright line; the package licence is MIT)
+
+Disarm 2022.1.0-master.57 (https://github.com/SamboyCoding/Disarm)
+    Copyright © Samboy063 2022
+
+Gee.External.Capstone 2.3.2 (AssetRipper.Gee.External.Capstone, https://github.com/ds5678/Capstone.NET)
+    Copyright (c) Ahmed Garhy
+
+AssetRipper.CIL 1.1.2 (https://github.com/AssetRipper/AssetRipper.CIL)
+    Copyright (c) 2024 ds5678
+
+AssetRipper.Primitives 3.1.3 (https://github.com/AssetRipper/AssetRipper.Primitives)
+    Copyright (c) 2022-2024 ds5678
+
+SemanticVersioning 2.0.2 (https://github.com/adamreeve/semver.net)
+    Copyright 2016 Adam Reeve
+    Copyright (c) 2016 Adam Reeve (LICENSE at tag 2.0.2, the MIT License; the NuGet package names only a licence URL)
+
+MsQuic 1.7.0.0 (msquic.dll in dotnet\, https://github.com/microsoft/msquic)
+    Copyright (c) Microsoft Corporation. (LICENSE at tag v1.7.0, the MIT License)
+
+--------------------------------------------------------------------------------------------------------------
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

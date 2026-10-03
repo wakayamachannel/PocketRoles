@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    B-91 の判定（src\Net\SelfBanCore.cs）の試験。ゲームも Unity も BepInEx も要りません。
+    SelfBanCore.cs はそのまま取り込みます（internal がそのまま見えるので、公開の口を増やさずに済みます）。
+
+    走らせ方（リポジトリのフォルダで）:
+      dotnet run (project) tools\SelfBanTests
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SelfBanTests</AssemblyName>
+    <RootNamespace>PocketRoles.Tests</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\Net\SelfBanCore.cs" Link="SelfBanCore.cs" />
+  </ItemGroup>
+</Project>

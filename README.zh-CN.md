@@ -2,9 +2,11 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
-⚠️ **公告（2026-10-01）：PocketRoles 目前还不支持 Among Us 2026.9.29 的更新（游戏本体已改为 64 位）。** 我们正在准备支持的版本，完成后会在这里通知大家。普通的 Among Us 可以照常游玩。
+⚠️ **Among Us 从 2026.9.29 起变为 64 位，PocketRoles v0.5.6 已支持。** 使用原来启动器的人，按“检查更新”→“是”即可恢复（自己下载 zip 的人请**不要解压**，直接放到启动器的文件夹后点“安装”）。今后推荐使用新的启动器 **StarPocket Client** → **[更换步骤](#client)**
 
 🚫 在房间里看到“[Aegis] … 被限制进入 …”后被移出了？→ **[致被限制进入房间的人](#restricted)** | 日本語: [入室制限された人へ](README.md#restricted) | English: [Restricted?](README.en.md#restricted)
+
+🛡 遇到蓝色警告画面、杀毒软件、智能应用控制的问题 → **[这里](#safety)**（请只从 GitHub 的官方页面下载文件）
 
 ▶ 视频: [安装篇（bilibili，1 分半）](https://www.bilibili.com/video/BV17obV6CESH) / [玩法篇（bilibili，3 分半）](https://www.bilibili.com/video/BV1qobV6kERQ)　日本語: [导入篇（YouTube）](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [玩法篇（YouTube）](https://www.youtube.com/watch?v=UyvmPzYSrRM)
 
@@ -14,7 +16,7 @@
 
 <p align="center"><img src="assets/PocketRoles-256.png" width="128" alt="PocketRoles"></p>
 
-**这是一个只需建房的人安装的 Among Us（2026.8.18 / Steam）职业模组。** 朋友们用 PC、手机或 Switch 上平时的 Among Us，输入房间代码就能加入。警长、豺狼、小丑等 26 种职业会通过名字标签和聊天悄悄地只告诉本人。设置在房间的电脑里完成，提示支持 日本語 / 中文 / English 三种语言。也有外语聊天自动翻译，但**默认关闭**，只有房主自己开启后才会运行。房间超时和拖沓的会议也能由房主一键处理。免费、非营利，源代码在 GitHub 公开（**v0.5.1**）。
+**这是一个只需建房的人安装的 Among Us（2026.9.29 / Steam）职业模组。** 朋友们用 PC、手机或 Switch 上平时的 Among Us，输入房间代码就能加入。警长、豺狼、小丑等 26 种职业会通过名字标签和聊天悄悄地只告诉本人。设置在房间的电脑里完成，提示支持 日本語 / 中文 / English 三种语言。也有外语聊天自动翻译，但**默认关闭**，只有房主自己开启后才会运行。房间超时和拖沓的会议也能由房主一键处理。免费、非营利，源代码在 GitHub 公开（**v0.5.6**）。
 
 - **玩家什么都不用装** — 模组只装在房主的一台 PC 上。其他人保持原版，像平时一样玩
 - **26 种职业，三种语言悄悄告知** — 警长、市长、告密者、豺狼、小丑、恋人……职业说明以 日本語 / 中文 / English 只发给本人。外语聊天自动翻译（并用模式）**默认关闭**，可用 `/opt translate.enabled on` 开启
@@ -36,15 +38,157 @@
 
 ## 3 分钟安装（Windows + Steam 版）
 
-1. 从 **[GitHub Releases](https://github.com/wakayamachannel/PocketRoles/releases)** 下载两个 zip：`PocketRoles-Setup-0.5.4.zip`（启动器）和 `PocketRoles-0.5.4.zip`（模组本体）。
-2. **把两个 zip 解压到同一个文件夹**（例如 `文档\PocketRoles`，放在不会删除的地方。有网络时只用 Setup zip 也可以 — 启动器会自动下载本体）。
-3. **双击“PocketRoles Launcher.cmd”**。出现蓝色的“Windows 已保护你的电脑”时，点“更多信息”→“仍要运行”（这是因为没有使用代码签名证书，不是病毒）。
+1. 从 **[GitHub Releases](https://github.com/wakayamachannel/PocketRoles/releases)** 下载两个 zip：`PocketRoles-Setup-0.5.6.zip`（启动器）和 `PocketRoles-0.5.6.zip`（模组本体）。
+2. **解压 Setup zip**（例如 `文档\PocketRoles`，放在不会删除的地方），**模组本体的 zip 不要解压，以 zip 的形式直接放进同一个文件夹**（先解压再放进去的话，就不会用到 zip 里的 64 位 BepInEx。有网络时只用 Setup zip 也可以 — 启动器会自动下载本体）。
+3. **双击“PocketRoles Launcher.cmd”**。出现蓝色的“Windows 已保护你的电脑”时，点“更多信息”→“仍要运行”（这是因为没有签名才出现的画面。请先确认文件是从 GitHub 的官方页面下载的 → [警告画面与辨别真假文件](#safety)）。
 4. 点击 **“安装”**。启动器会把 Steam 版 Among Us 复制到桌面的“Among Us PocketRoles”，并自动安装 BepInEx 和 PocketRoles（需要几分钟。Steam 版本身不会被修改）。如果桌面由 OneDrive 备份，则改为复制到 `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles`（避免把 1 GB 同步到云端；启动器参数 `-GameDir` 可以选择任意文件夹）。
 5. **先启动 Steam，再点“启动”**。首次启动到标题画面需要 1〜2 分钟（中途出现黑色窗口也请不要关闭）。标题画面右侧窗口显示 PocketRoles 面板即安装完成。之后 **在线 → 创建房间** 就能启用职业。
 
 详细步骤和手动安装见 [第 5 章](#5-安装步骤steam)，启动器的用法见 [第 6 章](#6-启动器与更新)，玩法见 [第 7 章](#7-游玩方法)。
 
 想删除时，请看 [卸载方法（docs/UNINSTALL.zh-CN.md）](docs/UNINSTALL.zh-CN.md)。
+
+<a id="client"></a>
+
+## 更换为新的启动器 StarPocket Client
+
+Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launcher）也可以继续使用：v0.5.6 的“检查更新”会换成 64 位的 BepInEx。今后推荐使用新的启动器 **StarPocket Client**。**顺序很重要**（Client 只在第一次打开时，从桌面上“PocketRoles Launcher”的图标接手设置。旧图标请在 Client 打开过一次之后再删除）。
+
+<a id="client-why"></a>
+
+**推荐 StarPocket Client 的理由（安全方面）**
+- 只有打开 Client 的 exe 时才会出现警告画面。模组和 BepInEx 由 Client 自己下载安装。Client 下载的文件不会带上 Windows 的“来自网络”标记，所以不会出现警告画面。
+- 相应地，Client 会检查内容。BepInEx 在解压前会确认指纹是否和记录的相同。
+- 原来的启动器是用 PowerShell 运行的 `.cmd`。这种形式容易被杀毒软件怀疑，在开启智能应用控制的电脑上也可能打不开（Client 在有签名之前，也可能打不开）。
+- Client 只在你按下按钮时才创建快捷方式，也有卸载方法（“设置”→“卸载”）。
+
+1. 玩完之后再开始。关闭原来的启动器和任务栏托盘里的 Aegis。
+2. 打开 <https://github.com/wakayamachannel/StarPocketClient/releases/latest> ，下载 `StarPocketClient-unsigned.zip`。如果浏览器拦截，请选择“保留”。 **请不要从这个页面以外的地方下载**（[辨别真假文件](#safety-real)）。
+3. 右键 zip →“全部解压缩”。**解压到与原来的启动器不同的文件夹**（例如：`文档\StarPocket Client`）。
+4. 双击 `StarPocket Client.exe`。出现蓝色画面“Windows 已保护你的电脑”时，点 **“更多信息”→“仍要运行”**（这是因为没有签名才出现的画面。[详细说明](#safety-smartscreen)）。打不开，或出现智能应用控制的通知时，请看[这里](#safety-sac)。
+5. 在第一个画面阅读并回答使用条款、隐私政策和游戏规则。
+6. 如果显示“需要修复”，请按 **“修复”**（会换成 64 位的 BepInEx。游戏副本、设置和限制进入的记录保持不变）。
+7. 点 **“设置”→“添加桌面快捷方式”**（Client 只在你点击时才创建图标）。
+8. 启动 Steam 后按 **“开始游戏”**。左上角显示“PocketRoles v0.5.6”即完成。如果没有显示，请关闭游戏，按“检查更新”，出现“更新”时点它，然后再按“开始游戏”。
+   - 如果用“设置”→“PocketRoles”→“Among Us 的位置”→“更改安装位置”移动了游戏副本，请不要再打开原来的启动器（打开的话，会在桌面上再做一个副本）。
+9. 原来启动器的**文件夹请保留，不要删除**（备用）。完成以上步骤后，桌面上旧的“PocketRoles Launcher”图标可以删除（以免误开）。**不要同时打开两个。**原来启动器的“检查更新”以后不用再按。
+   - Client 第一次打开时什么都不删除。**从第二次打开起**，会删除超过 30 天的游戏日志，以及桌面上的报告 zip 和证据 zip。想保留的文件，请在第二次打开之前移到别的文件夹。
+
+<a id="safety"></a>
+
+## 警告画面、杀毒软件、智能应用控制的问题
+
+<a id="safety-smartscreen"></a>
+
+### 出现“Windows 已保护你的电脑”时
+
+第一次打开从网上下载的应用时，Windows 可能会显示这个蓝色画面。StarPocket Client（`StarPocket Client.exe`）和原来的启动器（`PocketRoles Launcher.cmd`）都会出现。
+
+1. 先按下面的“[辨别真假文件](#safety-real)”，确认文件是从 GitHub 的官方页面下载的。
+2. 点画面上的“**更多信息**”。会出现“应用:”“发布者:”和“仍要运行”按钮。
+3. 如果“应用:”后面是你刚打开的文件名（`PocketRoles Launcher.cmd` 或 `StarPocket Client.exe`），“发布者:”是“未知发布者”，就点“**仍要运行**”。
+   - 现在（在作者开始签名之前），PocketRoles 和 StarPocket Client 都没有签名，所以作者发布的文件会显示“未知发布者”。如果“发布者:”显示了某个公司或个人的名字，那就不是 PocketRoles 的文件。请不要打开，直接删除。开始签名后，我们会修改这段说明，并在这里通知。
+   - 根据 Windows 的版本，也可能出现其他样子的警告。
+
+这个画面的意思是“Windows 还不太了解这个应用”，并不表示发现了病毒。但是，**假冒的文件也会出现同样的画面**。所以请不要靠这个画面判断，而要看文件是从哪里下载的。
+
+- 模组（PocketRoles）和 BepInEx 不会出现这个画面，因为它们是由 StarPocket Client 自己下载并安装的（[推荐 Client 的理由](#client-why)）。
+- StarPocket Client 换成新版本时（下载新的 zip 时），可能会再次出现。因为 Windows 是按版本分别记住的。
+
+**为什么没有签名？**
+有代码签名的话，Windows 就能确认“是谁做的”。但是个人申请签名证书时，证书上会写上真实姓名和居住地区（城市等），任何人都能看到，而且要花钱。作者不公开真实姓名，所以现在没有签名。
+我们于 2026-09-26 向面向开源项目、不需要公开真实姓名的免费签名（SignPath Foundation）提出了申请。2026-10-02 收到回复：这次没有通过。原因是这个项目还不够广为人知（对方说明这并不是对质量的评价）。等使用的人多了，我们会再次申请。即使有了签名，一开始也可能会出现这个画面（[代码签名政策](docs/CODE-SIGNING.zh-CN.md)）。
+
+<a id="safety-real"></a>
+
+### 辨别真假文件
+
+**1. 只从 GitHub 的官方发布页下载。**
+
+- PocketRoles：<https://github.com/wakayamachannel/PocketRoles/releases>
+- StarPocket Client：<https://github.com/wakayamachannel/StarPocketClient/releases>
+- 请看浏览器上方的地址是否以 `https://github.com/wakayamachannel/` 开头。
+- 作者只在这里放文件。其他网站、视频简介、私信、网盘里发的文件，请不要打开。
+- 文件名：
+  - StarPocket Client：`StarPocketClient-unsigned.zip`（unsigned 的意思是“没有签名”，作者发布的文件也带这个词）
+  - PocketRoles：`PocketRoles-<版本>.zip`、`PocketRoles-Setup-<版本>.zip`、`SHA256SUMS.txt`（指纹列表）、`SHA256SUMS.txt.sig`（作者对该列表的签名）
+  - 从 v0.5.6 起，还附有以 `Source-` 开头的 zip（BepInEx 等的源代码。按照许可证的规定一起放在这里。玩游戏的人不用下载）。最下面的“Source code (zip)”“Source code (tar.gz)”是 GitHub 自动加上的
+- 请不要把从别人那里拿到的 `PocketRoles-….zip` 放进 StarPocket Client 或原来的启动器的文件夹。连不上网时，应用会使用那个文件夹里的 zip。
+
+**2. 比较指纹（SHA-256）。**（从朋友那里拿到文件等，不是从上面的页面下载时，一定要比较）
+
+指纹是根据文件内容算出的 64 个英文字母和数字。内容哪怕只差一个字，指纹也会完全不同。
+
+- 官方指纹在这里：
+  - GitHub 发布页上**每个文件旁边**显示的 `sha256:` 的值。页面上只显示前面一部分。点旁边的**复制按钮**（两个方块重叠的图标），就能复制全部。
+  - **请使用文件旁边的值，而不是发布说明（正文）里写的值。**
+  - PocketRoles 还写在同一发布中的 `SHA256SUMS.txt` 里（附有作者密钥的签名 `SHA256SUMS.txt.sig`）
+- 算出自己文件的指纹（只需要输入一个词）：
+  1. 在开始菜单搜索“PowerShell”并打开。
+  2. 输入 `Get-FileHash`，再输入一个空格。
+  3. 把下载的文件拖进窗口，然后按 Enter。
+  4. 把显示的 `Hash` 和官方指纹比较。打开记事本，把用复制按钮复制的值（`sha256:` 后面的部分）和 `Hash` 贴成上下两行，就容易比较。全部相同，就是和 GitHub 上公开的文件相同（大小写不同没关系）。
+- 装了 7-Zip 的人，也可以右键点击文件 →（Windows 11 先点“显示更多选项”）→“7-Zip”→“CRC SHA”→“SHA-256”。
+- 不擅长用命令的人，只从第 1 点的官方页面下载，就是最好的确认方法。
+
+<a id="safety-sac"></a>
+
+### 被智能应用控制（Windows 11）拦截时
+
+智能应用控制是 Windows 11 中很强的保护功能，会拦截既没有签名、也没有使用记录（信誉）的应用和组件。全新安装的 Windows 可能会自动开启它（据 Microsoft 说明，只限部分地区）。
+
+**在智能应用控制为开启状态的电脑上，现在的 PocketRoles 可能无法运行。**
+- StarPocket Client 和原来的启动器没有签名，可能打不开。
+- 运行模组用的 BepInEx 会在第一次启动游戏时，在电脑里生成组件（DLL）。这些组件没有签名，所以可能游戏能启动，但只有模组被拦截（BepInEx 官方的问题报告 [#1223](https://github.com/BepInEx/BepInEx/issues/1223) 中，Among Us 的模组就发生过）。
+- 即使作者加上签名，BepInEx 的组件预计也不会因此解决。作者还没能在开启智能应用控制的电脑上测试。
+
+**怎么判断**
+1. 出现了带有“智能应用控制”字样的通知（例如“智能应用控制已阻止此应用的一部分”）。
+2. 在开始菜单搜索“Windows 安全中心”并打开，看“应用和浏览器控制”→“智能应用控制设置”，是开启状态（如果是“评估”或关闭，就不会拦截）。
+3. 在同一个“Windows 安全中心”的“病毒和威胁防护”→“保护历史记录”中，有智能应用控制或被阻止的应用的记录。
+
+（熟悉电脑的人：在事件查看器的“应用程序和服务日志”→“Microsoft”→“Windows”→“CodeIntegrity”→“Operational”中有 ID 3077，就是拦截的记录。）
+
+**能做的和不能做的**
+- 没有只允许某一个应用的方法（Microsoft 的说明）。
+- 可以关闭它。但这样整台电脑都会失去拦截陌生应用的保护。
+  - 以前的 Windows 一旦关闭，就要重装 Windows 才能再打开。Microsoft 的支持页面写着“最近的更新可以不重装就重新开启”，但根据你的 Windows，可能还是无法重新开启。
+- **作者不建议为了 PocketRoles 而关闭它。** 是否关闭，请在了解以上内容后自己决定。
+- 如果保持开启，请不要在这台电脑上当房主，改为加入别人的房间（加入房间不需要模组，和以前一样）。
+- 被拦截时，如果能告诉我们是哪个文件被拦截，会很有帮助（`pocketroles.report+help@gmail.com`）。
+
+<a id="safety-av"></a>
+
+### 被杀毒软件拦截时
+
+杀毒软件有时会拦截 PocketRoles、BepInEx 或 StarPocket Client 的文件（下载的文件不见了、`winhttp.dll` 被删除导致模组不运行等）。不是病毒却被当成病毒，叫做“误报”。
+
+**请先不要做的事**
+- 不要急着点“允许”或“排除”。
+- 不要把整个文件夹加入排除。否则那里真的进了病毒也发现不了。
+- 不要关闭杀毒软件。
+
+**确认是不是误报**（使用者没有能 100% 判断的方法）
+1. 是否是从 GitHub 官方页面下载的（[辨别真假文件](#safety-real) 的第 1 点）。
+2. 指纹（SHA-256）是否与官方相同（同上第 2 点）。
+3. （熟悉电脑的人）在 VirusTotal（<https://www.virustotal.com>）的搜索栏里粘贴指纹，可以看到各家的判断。**请不要上传文件**（上传的文件会一直保留）。只有 1〜2 家拦截时，常常是误报（但仅凭这一点不能说是安全的）。
+
+1 或 2 有一项不符时，可能不是误报。请不要使用这个文件，删除后从官方页面重新下载。
+
+**报告**
+- 请告诉作者。作者会以“误报”向那家公司报告（不花钱。修好可能需要几天）。
+  - 请告诉我们：杀毒软件的名称、显示的内容（检测名，例如“Trojan:…”）、文件名、截图。
+  - 联系方式：`pocketroles.report+help@gmail.com`、Discord、GitHub Issue。
+- 也可以自己报告。Windows 自带的 Microsoft Defender，可以在 Microsoft 的提交页面（<https://www.microsoft.com/wdsi/filesubmission>，英文页面，选择“Home customer”）提交。其他软件请在各公司的支持页面里找“误报”的窗口。
+
+**恢复被拦截的文件时**
+- 请先确认上面的 1 和 2，然后**只恢复那一个文件**。
+- Microsoft Defender（需要管理员权限）：
+  1. “Windows 安全中心”→“病毒和威胁防护”→“保护历史记录”→ 打开那条记录，点“**在设备上允许**”。
+  2. 被删除的文件不会回来。**请从官方页面重新下载**（如果是用 StarPocket Client 安装的，在 Client 里再点一次“安装”或“修复”）。“在设备上允许”会在下次遇到这个文件时生效。
+  - 请不要用“还原”。还原后，Defender 会马上再次拦截（Microsoft 的说明）。
+  - Microsoft 也写着：不确定是否安全时，最好保持隔离。
+- 拿不准时，请不要恢复，等作者的回复。
 
 ## 如何招人
 
@@ -159,6 +303,8 @@ Aegis 不会擅自把数据发给作者或其他服务器（作者没有收集�
 
 Aegis 以外还有：聊天翻译（**默认关闭**。只有房主在设置标签页“聊天”分页的“聊天翻译”或用 `/opt translate.enabled on` 开启后，才会为了翻译把聊天文字发送到 Google / DeepL；用 `/opt translate off` 可随时关闭。[第 13 章](#13-语言日本語--中文--english)），以及向 Discord 发布房间代码（只在房主设置了自己的 Webhook 时）。
 
+另外，游戏崩溃时，根据 Windows 的设置，.NET 可能会在错误报告中加入额外的数据并发送给 Microsoft（.NET 是 BepInEx 运行所需的 Microsoft 组件。以前的版本中它也随 BepInEx 一起安装，自 v0.5.6 起它也包含在模组本体的 zip 中。数据通过 Windows 错误报告送达 Microsoft，并不是由 PocketRoles 发送的）。Microsoft 隐私声明：<https://www.microsoft.com/zh-cn/privacy/privacystatement>
+
 **Q. 进入房间后会记录什么？**
 
 只在该房间房主的电脑上，可能会留下：
@@ -254,7 +400,9 @@ Aegis 托盘程序只在启动器打开期间或游戏运行期间待在通知�
 | 问题 | 回答 |
 |---|---|
 | 怎么安装？ | 见上面的“3 分钟安装”，只需启动器的“安装”按钮（[第 5 章](#5-安装步骤steam)） |
-| 出现“Windows 已保护你的电脑” | “更多信息”→“仍要运行”。还是打不开的话：右键文件 → 属性 → 勾选“解除锁定” |
+| 出现“Windows 已保护你的电脑” | 如果是从 GitHub 官方页面下载的，点“更多信息”→“仍要运行”。还是打不开的话：右键文件 → 属性 → 勾选“解除锁定”（[详细说明](#safety)） |
+| 被杀毒软件拦截了 | 请不要急着允许或排除。先确认是作者发布的文件，再告诉作者（[方法](#safety-av)） |
+| 被智能应用控制拦截 | 在智能应用控制为开启状态的电脑上，现在的 PocketRoles 可能无法运行。不建议关闭它（[详细说明](#safety-sac)） |
 | 游戏启动不了 / 一直是黑窗口 | 首次启动等 1〜3 分钟。确认 Steam 已运行、Among Us 没有重复启动、杀毒软件没有隔离 `winhttp.dll`（请发报告 zip，[第 28 章](#28-如何报告问题)） |
 | 玩家需要做什么？ | 什么都不用装，用房间代码加入即可。聊天里可用 `/cmd h`（帮助）、`/cmd n`（自己的职业）、`/cmd lang zh`（语言）（[第 26 章](#26-原版玩家看到的是什么)） |
 | 房间不在公开列表里 | 职业 MOD 的房间按官方规则不会出现在公开列表里（属正常现象）。在 Discord 等地方告诉对方房间代码，或用上面的引导房（[第 25 章](#25-简易房关闭注册与引导房)） |
@@ -338,7 +486,7 @@ Aegis 托盘程序只在启动器打开期间或游戏运行期间待在通知�
 - 原版设置范围扩展（v0.4b）同样直接使用原版的设置同步。房主在设置界面选择的数值（例如击杀冷却 5 秒）会原样显示在玩家的房间设置列表中。
 - 聊天翻译（v0.4b）由房主的电脑把文本发送到 Google / DeepL 进行翻译。**默认关闭**，只有房主在设置标签页“聊天”分页的“聊天翻译”或用 `/opt translate.enabled on` 开启后才会运行（开启后为 **并用模式**：外语聊天翻译成房主的语言发给所有人，房主的话单独翻译给外语玩家）。再次关闭用 `/opt translate off`（[第 13 章](#13-语言日本語--中文--english)）。
 - 只有 **开启了 MOD 房间注册的房间** 才能分配职业。未注册的房间（简易房）中，只要向单个玩家发送一条消息房主就会被服务器断开，因此那里的职业和私密通知全部停用，只在原版对局之上保留房主工具（[第 25 章](#25-简易房关闭注册与引导房)）。
-- 房主屏幕左上角（ping 显示处）显示 `PocketRoles v0.5.4 (host) · 亚洲` 这样带当前区域名的一行，在线房间中还显示 `房间剩余 mm:ss`（`/code on` 后还会大字显示房间代码 `职业房 ABCDEF`，默认关闭），游戏内的模组标记也会显示。标题画面右侧的大窗口中显示 **PocketRoles 面板**（图标、`v0.5.4 / Among Us 2026.8.18`、作者名、可点击的 GitHub 行、“仅房主安装即可游玩职业”“参与者无需安装即可加入”）（[第 9 章](#9-齿轮菜单的pocketroles-设置面板)）。
+- 房主屏幕左上角（ping 显示处）显示 `PocketRoles v0.5.6 (host) · 亚洲` 这样带当前区域名的一行，在线房间中还显示 `房间剩余 mm:ss`（`/code on` 后还会大字显示房间代码 `职业房 ABCDEF`，默认关闭），游戏内的模组标记也会显示。标题画面右侧的大窗口中显示 **PocketRoles 面板**（图标、`v0.5.6 / Among Us 2026.9.29`、作者名、可点击的 GitHub 行、“仅房主安装即可游玩职业”“参与者无需安装即可加入”）（[第 9 章](#9-齿轮菜单的pocketroles-设置面板)）。
 - 仅支持 **经典模式**（躲猫猫 / Seek Fools 模式下模组不做任何事）。
 
 原版玩家实际看到的效果汇总在 [第 26 章](#26-原版玩家看到的是什么)。
@@ -419,7 +567,7 @@ Aegis 托盘程序只在启动器打开期间或游戏运行期间待在通知�
 | 欢迎语编辑 | 用 `/welcome` 自由设置（支持 `{roles}` 等占位符） | [14](#14-加入时的欢迎语与规则行) |
 | 自动重建房间 / 自动公开 | 断线后自动重新创建房间；几秒后自动设为公开；`/public now` | [15](#15-自动重建房间与自动公开) |
 | 测试模式 | `/test on` 后 1 个人也能开始，胜负判定暂停。`/assign` 指定职业，`/end` 结束 | [23](#23-测试模式用一台手机验证) |
-| 版本检查 | 游戏版本与支持版本（2026.8.18）不一致时自动停用模组 | [24](#24-游戏版本检查) |
+| 版本检查 | 游戏版本与支持版本（2026.9.29）不一致时自动停用模组 | [24](#24-游戏版本检查) |
 | 安全模式 | 关闭注册（`/opt register off`）创建房间时的低流量模式（v0.4e 起为无职业的“简易房”） | [25](#25-简易房关闭注册与引导房) |
 | 启动器 | 从桌面的“PocketRoles Launcher”进行更新、构建、启动（v0.4b 扩展为朋友用安装器） | [6](#6-启动器与更新) |
 | 署名行 | 在标题画面右下角显示作者名和网址（`[Credits]`。v0.4b 起作为面板的备用） | [12](#12-配置文件) |
@@ -495,8 +643,8 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 | 项目 | 内容 |
 |---|---|
-| 游戏 | Steam 版 Among Us **2026.8.18**（Windows，游戏本体为 **32 位**） |
-| BepInEx | **6.0.0-be.735**，Unity.IL2CPP，**win-x86** 版<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x86-6.0.0-be.735%2B5fef357.zip>（启动器会自动下载） |
+| 游戏 | Steam 版 Among Us **2026.9.29**（Windows，游戏本体为 **64 位**。从 2026.9.29 起由 32 位改为 64 位） |
+| BepInEx | **6.0.0-be.735**，Unity.IL2CPP，**win-x64** 版<br><https://builds.bepinex.dev/projects/bepinex_be/735/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735%2B5fef357.zip>（启动器会自动下载）<br>大小 34,202,062 字节 / SHA-256 `badef8112853a00939a0df6ca143bc0a4e3dc02bd4d21b873302731bfa0e4df4` |
 | 模组本体 | `PocketRoles.dll`（包含在 GitHub Releases 的 `PocketRoles-<ver>.zip` 中，启动器会自动获取。自己构建需要 .NET 8 SDK） |
 | 启动器 | `PocketRoles-Setup-<ver>.zip`（GitHub Releases）。依赖 PowerShell 5.1 和 .NET Framework（Windows 10 / 11 自带）。不需要管理员权限 |
 | 其他 | 启动游戏时 Steam 客户端处于运行状态。下载、检查更新和聊天翻译需要联网 |
@@ -509,18 +657,20 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 无论哪种方法，都是把 Steam 的游戏文件夹 **复制到另一个位置**，再把 BepInEx 和模组放进去。这样 Steam 版仍保持原版，可以正常加入别人的房间，Steam 的自动更新也不会破坏模组环境。
 
+> **请务必使用 win-x64 版的 BepInEx。** 从 2026.9.29 起 Among Us 变成了 64 位。如果装了 32 位（win-x86）的 BepInEx，Windows 无法加载它的 `winhttp.dll`，**模组会完全不工作，而且不会报任何错误**（游戏照常启动，因此很难发现）。从旧版本升级时，请用 x64 版覆盖旧的 `winhttp.dll`、`doorstop_config.ini`、`BepInEx\core` 和 `dotnet`。**从 v0.5.6 起，模组本体的 zip（`PocketRoles-<ver>.zip`）里包含整套 64 位的 BepInEx。** 因此使用原来的启动器（PocketRoles Launcher）时，按“检查更新”→“是”就会换好（自己下载 zip 时请**不要解压**，直接放到启动器的文件夹后点“安装”；解压出来的文件不会安装 BepInEx）。StarPocket Client 按“检查更新”→“更新”装上 v0.5.6 即可换好（v1.1.2 显示“需要修复”时按“修复”也可以。[更换步骤](#client)）。
+
 ### 5.1 推荐：用启动器安装（PocketRoles-Setup zip）
 
 1. 从 GitHub Releases（<https://github.com/wakayamachannel/PocketRoles/releases>）下载 **`PocketRoles-Setup-<版本>.zip`**。
-2. 解压到一个不会删除的文件夹（例如 `文档\PocketRoles`）。**把 `PocketRoles-<版本>.zip`（模组本体）也放进同一个文件夹（解压与否都可以）**，没有网络也能安装。桌面快捷方式会指向这个文件夹，之后请不要移动或删除。
-3. **双击“PocketRoles Launcher.cmd”**。首次运行如果出现“Windows 已保护你的电脑”（SmartScreen），请点 **“更多信息”→“仍要运行”**。这是因为没有使用签名证书，不是病毒。
+2. 解压到一个不会删除的文件夹（例如 `文档\PocketRoles`）。**把 `PocketRoles-<版本>.zip`（模组本体）不解压、以 zip 的形式放进同一个文件夹**，没有网络也能安装（先解压再放进去的话，就不会用到 zip 里的 64 位 BepInEx）。桌面快捷方式会指向这个文件夹，之后请不要移动或删除。
+3. **双击“PocketRoles Launcher.cmd”**。首次运行如果出现“Windows 已保护你的电脑”（SmartScreen），请点 **“更多信息”→“仍要运行”**。这是因为没有签名才出现的画面。假冒的文件也会出现同样的画面，所以请先确认文件是从 GitHub 的官方页面下载的（[警告画面与辨别真假文件](#safety)）。
 4. 点击启动器的 **“安装”**。它会自动完成以下步骤（需要几分钟，进度显示在下方）：
    1. 查找 Steam 版 Among Us（找不到时会让你选择文件夹），复制到 `桌面\Among Us PocketRoles`（1 GB 左右）。如果桌面由 OneDrive 备份，则改为复制到 `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles`（参数 `-GameDir` 可以选择任意文件夹）
-   2. 从 builds.bepinex.dev 下载 BepInEx 6.0.0-be.735（win-x86）并解压
-   3. 从 GitHub 的最新发布获取 `PocketRoles-<ver>.zip` 并放置（把 `PocketRoles-<ver>.zip` 放在启动器同一文件夹中即可离线安装）。
+   2. 从 builds.bepinex.dev 下载 BepInEx 6.0.0-be.735（**win-x64**）并解压
+   3. 从 GitHub 的最新发布获取 `PocketRoles-<ver>.zip`，把里面的文件全部放置（从 v0.5.6 起也包含整套 64 位 BepInEx；把 `PocketRoles-<ver>.zip` 不解压放在启动器同一文件夹中即可离线安装）。
    4. 在桌面创建“PocketRoles Launcher”快捷方式
 5. **先启动 Steam，再点“启动”**。首次启动时 BepInEx 需要生成 interop，到标题画面大约 **1〜2 分钟**（中途可能出现黑色控制台窗口，请不要关闭）。
-6. 标题画面右侧出现 PocketRoles 面板、左上角显示 `PocketRoles v0.5.4` 即安装完成。
+6. 标题画面右侧出现 PocketRoles 面板、左上角显示 `PocketRoles v0.5.6` 即安装完成。
 
 如果某个步骤失败，修正原因（网络连接、Steam 位置等）后再点一次“安装”，已完成的步骤会跳过，从失败处继续。启动器右上角的“语言”可切换 日本語 / 中文 / English。随附的 `はじめに.txt` 用三种语言写了同样的步骤。
 
@@ -529,8 +679,8 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 1. 把 `C:\Program Files (x86)\Steam\steamapps\common\Among Us` 整个复制到另一个文件夹（例如 `桌面\Among Us PocketRoles`）。
 2. 把上面的 BepInEx zip 解压到复制的文件夹中（`Among Us.exe` 同级目录下应有 `winhttp.dll`、`doorstop_config.ini` 和 `BepInEx\` 文件夹）。
 3. **在 Steam 已启动的状态下**，把复制出来的 `Among Us.exe` **运行一次**。首次运行时 BepInEx 会生成 `BepInEx\interop`，出现标题画面需要 **1〜3 分钟**。出现标题画面后可以关闭。
-4. 把 GitHub Releases 的 `PocketRoles-<ver>.zip` 解压到复制的文件夹中（包含 `BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README、LICENSE 和 NOTICE）。
-5. 运行复制出来的 `Among Us.exe`（不要从 Steam 库启动，而是直接运行复制目录中的 exe，同时保持 Steam 运行）。屏幕左上角出现 `PocketRoles v0.5.4`、标题画面右侧窗口出现 PocketRoles 面板即表示模组已加载。也可以通过 `BepInEx\LogOutput.log` 中的 `PocketRoles v0.5.4 loaded` 来确认。
+4. 把 GitHub Releases 的 `PocketRoles-<ver>.zip` 解压到复制的文件夹中（包含 `BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README、LICENSE 和 NOTICE。从 v0.5.6 起还包含与第 2 步相同的整套 64 位 BepInEx、`licenses` 文件夹和 `!README-64bit.txt`，覆盖即可）。
+5. 运行复制出来的 `Among Us.exe`（不要从 Steam 库启动，而是直接运行复制目录中的 exe，同时保持 Steam 运行）。屏幕左上角出现 `PocketRoles v0.5.6`、标题画面右侧窗口出现 PocketRoles 面板即表示模组已加载。也可以通过 `BepInEx\LogOutput.log` 中的 `PocketRoles v0.5.6 loaded` 来确认。
 
 首次启动时会生成 `BepInEx\config\jp.pocketroles.mod.cfg`（配置）、`BepInEx\PocketRoles\lang\`（语言文件）、`BepInEx\PocketRoles\{hats,visors,nameplates,music,images}\` 和 `README.txt`（外观自定义用）。权限文件 `Admin.txt` / `Moderator.txt` / `VIP.txt` / `Banlist.txt` 会在第一次创建房间时生成在 `BepInEx\PocketRoles\` 中。使用 DeepL 时的 `deepl-key.txt` 需要自己创建（[第 13 章](#13-语言日本語--中文--english)）。
 
@@ -578,7 +728,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 | 按钮 | 动作 |
 |---|---|
 | **安装** | 执行 [5.1](#51-推荐用启动器安装pocketroles-setup-zip) 的步骤。即使有步骤失败，修正原因后再点一次即可从失败处继续（已完成的步骤跳过）。游戏运行中无法执行 |
-| **检查更新** | 比较 GitHub 最新发布和已安装的 `PocketRoles.dll` 版本，有新版本时询问“现在更新吗？”→ 下载并放置（不会覆盖 `BepInEx\config\`，设置会保留。外观文件也保留）。接着如果 Steam 版已更新，会询问“要更新 mod 副本吗？”（见下面的“Among Us 更新之后”） |
+| **检查更新** | 比较 GitHub 最新发布和已安装的 `PocketRoles.dll` 版本，有新版本时询问“现在更新吗？”→ 下载并放置（不会覆盖 `BepInEx\config\`，设置会保留。外观文件也保留）。从 v0.5.6 起模组 zip 里包含整套 64 位 BepInEx，BepInEx 也会一起换好。接着如果 Steam 版已更新，会询问“要更新 mod 副本吗？”（见下面的“Among Us 更新之后”） |
 | **启动** | 启动模组副本中的 `Among Us.exe`。未安装 / Among Us 运行中 / Steam 未启动时只给出提示。Steam 版已更新时会先建议更新副本（不更新无法进入在线模式）。v0.5.5：模组比所需版本旧时，只提供“更新”（以及原版 Among Us、取消）（[6.4](#64-必须更新v055)） |
 | **原版 Among Us (Steam)**（v0.5.5） | 启动 Steam 的 Among Us（无模组）。PocketRoles 只装在另一份副本“Among Us PocketRoles”里，所以 Steam 的 Among Us 和平时一样 |
 | **生成报告 zip** | 在桌面生成 `PocketRoles-report-YYYYMMDD-HHMM.zip`，并弹出显示收件地址和打开邮件按钮的对话框（[第 28 章](#28-如何报告问题)） |
@@ -616,9 +766,10 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 **更新流程（Among Us 更新之后，开发模式）**：启动器的“检查 / 更新游戏”（或命令行版 `update-game.cmd`）会执行以下步骤。请 **关闭游戏、保持 Steam 运行** 后执行。
 
 1. 把 Steam 版的游戏文件复制到模组副本（不会覆盖 `BepInEx`、`dotnet`、`winhttp.dll`、`doorstop_config.ini`、`steam_appid.txt`，因此配置、plugins、语言文件、外观自定义文件都会保留）
-2. 删除旧的 `BepInEx\interop` 和 `BepInEx\cache`
-3. 启动游戏重新生成 interop（1〜3 分钟。启动器在日志出现 `Chainloader startup complete` 后自动关闭游戏；使用 `update-game.cmd` 时请在出现标题画面后手动关闭）
-4. 重新构建 `PocketRoles`（相当于 `build.cmd`）
+2. **确认 BepInEx 与游戏的位数（32 位 / 64 位）一致** —— 第 1 步不会覆盖 BepInEx，所以游戏位数改变时必须在这里发现。Windows 不会加载位数不同的 `winhttp.dll`，因此**不会报错，模组只是完全不运行**（2026.9.29 确实从 32 位改成了 64 位）。`update-game.cmd` 会自动确认，不一致时会停下
+3. 删除旧的 `BepInEx\interop` 和 `BepInEx\cache`
+4. 启动游戏重新生成 interop（1〜3 分钟。启动器在日志出现 `Chainloader startup complete` 后自动关闭游戏；使用 `update-game.cmd` 时请在出现标题画面后手动关闭）
+5. 重新构建 `PocketRoles`（相当于 `build.cmd`）
 
 如果游戏的 API 发生了变化，构建会失败。此时启动器会显示错误的前几行，请附上这些内容，提出“请让 PocketRoles 适配新版本”的请求。在修复之前无法带模组进入在线模式（原版 Steam 版仍可正常游玩）。
 
@@ -780,14 +931,15 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 | 行 | 内容 |
 |---|---|
 | 图标和“PocketRoles” | 模组内嵌的 `PocketRoles-256.png` |
-| `v0.5.4 / Among Us 2026.8.18` | 模组版本和对应的游戏版本 |
+| `v0.5.6 / Among Us 2026.9.29` | 模组版本和对应的游戏版本 |
 | `作者：もみじちゃ` | `[Credits] Author`（为空则不显示） |
 | `GitHub: github.com/wakayamachannel/PocketRoles（点击打开）` | `[Credits] RepoUrl`。点击后打开浏览器（为空则不显示） |
 | “仅房主安装即可游玩职业”“参与者无需安装即可加入” | 按房间默认语言显示 |
+| “新启动器“StarPocket Client”已发布（详见说明书）”（v0.5.6） | 只在 DLL 不是 StarPocket Client 安装的时候显示（原来的启动器、手动放的 zip、自己构建的 DLL）。比较 Client 写在 `%LOCALAPPDATA%\StarPocket\Client\mod-origin.txt` 里的指纹和已加载的 `PocketRoles.dll` 的 SHA-256，相同就不显示。没有记录或读不出来时会显示（对 Client 用户多显示一行，比漏掉原来启动器的用户危害小）。只读取这一个文件，不写入，也不发送任何东西 |
 
 - 打开在线 / 账户 / 输入代码 / 游戏模式 / 创建房间 / 制作人员等子菜单期间会隐藏，回到主画面后重新显示。
 - `[Credits] ShowInMenu = false`（设置标签页“显示制作信息”，`/opt credits.show off`）会同时隐藏面板和署名行。
-- 如果游戏 UI 变化导致面板无法创建，会改为显示 v0.2 的右下角署名行（`PocketRoles v0.5.4  © 2026 もみじちゃ` 和网址），并上移以免与原版的版本显示重叠。
+- 如果游戏 UI 变化导致面板无法创建，会改为显示 v0.2 的右下角署名行（`PocketRoles v0.5.6  © 2026 もみじちゃ` 和网址），并上移以免与原版的版本显示重叠。
 - 不发送任何数据（仅房主屏幕）。
 
 ---
@@ -796,7 +948,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 职业在原版职业分配完成后，从成为“普通船员”“普通伪装者”的玩家中抽选（成为原版特殊职业的玩家不会获得。GM 模式下的房主和废局的一次性对局不参与抽选）。
 
-与原版职业的关系：科学家、工程师、守护天使、侦察员、大嗓门、变形者、幻象师，以及 2026 年版本加入游戏本体的 **法官（Judge）** 等都是原版职业，不是 PocketRoles 的职业（日志里的 `Judge` 是游戏本体的）。把原版“职业设置”里的人数设为 0，能让更多玩家获得 PocketRoles 的职业。未注册（简易房）的房间不会分配 PocketRoles 的职业（[第 25 章](#25-简易房关闭注册与引导房)）。
+与原版职业的关系：科学家、工程师、守护天使、侦察员、大嗓门、变形者、幻象师、2026 年版本加入游戏本体的 **法官（Judge）**，以及 2026.9.29 加入游戏本体的 **网红（Influencer）** 等都是原版职业，不是 PocketRoles 的职业（日志里的 `Judge` 是游戏本体的）。网红是死亡船员的职业，可以向存活的船员发送图片（这是游戏本体的功能，与 PocketRoles 无关）。把原版“职业设置”里的人数设为 0，能让更多玩家获得 PocketRoles 的职业。未注册（简易房）的房间不会分配 PocketRoles 的职业（[第 25 章](#25-简易房关闭注册与引导房)）。
 
 | 职业 | 阵营 | 说明 | 主要设置（默认值） |
 |---|---|---|---|
@@ -1112,7 +1264,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 Enabled = true                  # 启用 / 停用模组（/mod on|off）
 Language = auto                 # 房间默认语言：auto（跟随游戏语言，v0.5.5 起的默认）| ja | zh | en（玩家可用 /lang 单独更改）
 RegisterAsModdedLobby = true    # MOD 房间注册（即所谓的 +25）。官方规则要求、职业必需。off 违反政策
-IgnoreVersionMismatch = false   # 即使游戏版本与支持版本（2026.8.18）不同也运行模组（风险自负）
+IgnoreVersionMismatch = false   # 即使游戏版本与支持版本（2026.9.29）不同也运行模组（风险自负）
 GameMaster = false              # GM：房主不持有职业，开场动画后立即死亡，只观战
 
 [Chat]
@@ -1799,7 +1951,7 @@ Taro: hat=hat_pk05_Cheese visor=visor_Cat plate=nameplate_Bavarian skin=- pet=-
 
 测试 v0.4b 功能时（PC + 手机两台设备，约 10 分钟）：
 
-1. **标题画面面板**：PC 主菜单右侧出现 PocketRoles 面板（图标、`v0.5.4 / Among Us 2026.8.18`、GitHub 行），点击 GitHub 行会打开浏览器。打开在线菜单时隐藏，返回后重新显示。
+1. **标题画面面板**：PC 主菜单右侧出现 PocketRoles 面板（图标、`v0.5.6 / Among Us 2026.9.29`、GitHub 行），点击 GitHub 行会打开浏览器。打开在线菜单时隐藏，返回后重新显示。
 2. **设置标签页**：房间里的笔记本电脑中“PocketRoles”在最上方，点“原版设置”会展开 3 个原版按钮。职业 / 房间 / 聊天 / 外观 / 房主工具 的分页切换，鼠标悬停在“?”上时左侧说明栏显示说明。
 3. **欢迎语**：手机收到的欢迎语为 2 行 × 3 种语言（该玩家的语言 → 其余两种语言），最后只附带一次“自动翻译已开启…”行，并且没有设置的罗列（用 `/cmd s` 显示）。
 4. **翻译**：手机 **用英文** 发送 `Hello, can I be sheriff?` 之类的消息 → PC 屏幕上出现 `[译] <名字>: …` 的中文翻译。手机收到“Display language switched to English. Type /cmd lang zh to switch back.”，此后发给手机的模组消息变为英文（语言自动识别）。然后 PC 用中文发言 → 手机收到 `[Tr] <房主名>: …` 的英文翻译（为外语玩家翻译）。用 `/cmd lang zh` 可以切换回来。
@@ -1817,11 +1969,11 @@ Taro: hat=hat_pk05_Cheese visor=visor_Cat plate=nameplate_Bavarian skin=- pet=-
 
 ## 24. 游戏版本检查
 
-模组针对 Among Us **2026.8.18** 构建。启动时和标题画面会比较实际的游戏版本（`Application.version`），不一致时：
+模组针对 Among Us **2026.9.29** 构建。启动时和标题画面会比较实际的游戏版本（`Application.version`），不一致时：
 
 - 模组 **自动停用**（不分配职业、不进行通信，可以当原版玩）。
 - 屏幕左上角的显示会附加红字 `(version mismatch)`。
-- 创建房间时房主的聊天中会显示“PocketRoles 适用于 Among Us 2026.8.18（当前 X.X.X）。模组已禁用。可在配置中设置 IgnoreVersionMismatch=true 强制启用。”
+- 创建房间时房主的聊天中会显示“PocketRoles 适用于 Among Us 2026.9.29（当前 X.X.X）。模组已禁用。可在配置中设置 IgnoreVersionMismatch=true 强制启用。”
 - 日志中也会有警告。
 
 游戏更新后，请按 [第 6 章](#6-启动器与更新) 的步骤更新模组副本并重新构建 PocketRoles。
@@ -2148,6 +2300,7 @@ Harmony 补丁应用失败时（游戏内部变化较大时）模组也会自动
   - **管理员工具包**：`tools\make-admin-kit.ps1` 生成 `Aegis-管理人キット-<版本>.zip`（只有 `aegis\AegisBan.cmd`、`aegis\AegisBan.ps1`、`assets\Aegis.ico` 和 `管理人キットの使い方.txt`），并确认其中没有密钥、配置或证书文件，也没有疑似私钥的内容。请通过 Discord 等直接交给管理员（不放在 GitHub 的发布中）。管理员不要向任何人索要密钥或密码，别人发来也不要接收。管理员只使用直接从作者那里收到的管理员工具包，不要使用来自作者和官方 GitHub（wakayamachannel/PocketRoles）以外的工具包（小心假冒），也不要把密钥、密码或令牌告诉任何人。玩家的申诉发到 `pocketroles.report+help@gmail.com`，房主和管理员的报告 zip 与请求发到 `pocketroles.report+host@gmail.com`。
 - v0.5.5 起**投票点中提示**也会运行（未注册房间，与 `[AntiCheat] Callout` 同一个开关）。在伪装者还没有击杀、钻通风口、变形、消失的“没有线索的会议”中，存活船员如果多局投票给尚未行动的伪装者（命中 3 次以上、跨 2 局以上、未命中不超过命中的 3 分之 1），就只提示房主。不会移出。票从房主自己持有的投票记录读取，不计入的伪装者（房主、别人先说出名字的人、之前对局的伪装者等）与会议聊天的点中提示相同。房主是存活船员时，在房主死亡后或赛后显示。语音聊天里说出名字后投的票无法区分，误报多时可在定义文件中调高 `votecallout.lobby` 或设为 `level.VoteCallout = off`。用 `/ac test vote <名字>` 可以测试显示。
 - 游戏版本与支持版本不同时模组自动停用（第 24 章）。
+- 在智能应用控制（Windows 11）为开启状态的电脑上，Client、启动器以及 BepInEx 在电脑里生成的组件（都没有签名）可能会被拦截，导致模组无法运行。作者还没能在开启的电脑上测试（[详细说明](#safety-sac)）。
 
 ---
 
@@ -2201,9 +2354,9 @@ build.cmd
 - 引用其他文件夹中的游戏：`build.cmd -p:GameDir="C:\path\to\Among Us"`
 - 目标：net6.0，C# latest，Nullable off，ImplicitUsings off。不使用 NuGet 的游戏库或 Reactor。
 - `lang\*.json` 和 `assets\PocketRoles-256.png`（标题画面的图标）作为嵌入资源包含在 DLL 中，语言文件在首次启动时写出到 `BepInEx\PocketRoles\lang\`。想修改文本时不必重新构建 DLL，编辑写出的文件即可。
-- 运行确认：启动模组副本中的 `Among Us.exe`，确认 `BepInEx\LogOutput.log` 中有 `PocketRoles v0.5.4 loaded` 且没有 Harmony 补丁错误。
+- 运行确认：启动模组副本中的 `Among Us.exe`，确认 `BepInEx\LogOutput.log` 中有 `PocketRoles v0.5.6 loaded` 且没有 Harmony 补丁错误。
 
-生成发布 zip：`powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1`（`-SkipBuild` 跳过构建）。会生成 `dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、3 种 README、LICENSE、NOTICE）、`dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis 托盘程序 `aegis\Aegis.ps1` / `Aegis.cmd` 和定义文件 `aegis\definitions.txt` / `definitions.txt.sig`；开发者用的封禁管理不包含在内）、`SHA256SUMS.txt` 和 `SHA256SUMS.txt.sig`。版本取自 `PocketRoles.csproj` 的 `<Version>`。从 v0.5.5 起，脚本最后会为 `SHA256SUMS.txt` 签名，并询问一次签名密钥的密码（`-NoSign` 可以跳过，但那样的 `dist` 不能发布）。**请把 4 个文件全部附加到 GitHub Releases**（2 个 zip、`SHA256SUMS.txt`、`SHA256SUMS.txt.sig`）；启动器的“检查更新”“安装”就能获取最新版本（会查找名为 `PocketRoles-<ver>.zip` 的资源）。步骤见 `support/RELEASE-SIGNING.md`。
+生成发布 zip：`powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <文件夹>`（`-SkipBuild` 跳过构建）。会生成 `dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、3 种 README、LICENSE、NOTICE。从 v0.5.6 起还会放入确认过大小和 SHA-256 的 BepInEx 6.0.0-be.735 win-x64 zip 的内容（`changelog.txt` 除外）、`licenses\` 和 `!README-64bit.txt`，并且 `BepInEx/plugins/PocketRoles.dll` 一定是最后一项。BepInEx 的 zip 用 `-BepZip` 指定，没有的话脚本会从发布处下载；构建读取的游戏文件夹用 `-GameDir` 指定）、`dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis 托盘程序 `aegis\Aegis.ps1` / `Aegis.cmd` 和定义文件 `aegis\definitions.txt` / `definitions.txt.sig`；开发者用的封禁管理不包含在内）、3 个源代码 zip（`Source-BepInEx-6.0.0-be.735-5fef357.zip`、`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`、`Source-UnityDoorstop-4.3.0.zip`；从 v0.5.6 起。是 LGPL 组件 BepInEx、Il2CppInterop、Unity Doorstop 的源代码，从 `-SourceZipDir` 指定的文件夹复制过来；名称、大小或 SHA-256 与脚本里写的值不同就会停止）、`SHA256SUMS.txt`（上面 5 个 zip 的 SHA-256，共 5 行）和 `SHA256SUMS.txt.sig`。版本取自 `PocketRoles.csproj` 的 `<Version>`。从 v0.5.5 起，脚本最后会为 `SHA256SUMS.txt` 签名，并询问一次签名密钥的密码（`-NoSign` 可以跳过，但那样的 `dist` 不能发布）。要签名的构建（不加 `-NoSign`）必须加上 `-SourceZipDir <只放了 3 个源代码 zip 的文件夹>`，忘了加的话脚本会在一开始就停止，什么也不生成（只有加 `-NoSign` 的试做构建可以省略；那时的列表只有 2 个 zip 的 2 行，那样的 `dist` 以后也不要签名）。**请把 7 个文件全部附加到 GitHub Releases**（2 个 zip、3 个源代码 zip、`SHA256SUMS.txt`、`SHA256SUMS.txt.sig`）；启动器的“检查更新”“安装”就能获取最新版本（会查找名为 `PocketRoles-<ver>.zip` 的资源）。步骤见 `support/RELEASE-SIGNING.md`。
 
 生成管理员工具包（v0.5.5，作者用）：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-admin-kit.ps1 [-OutDir <文件夹>]`。会生成 `Aegis-管理人キット-<ver>.zip`（`aegis\AegisBan.cmd`、`aegis\AegisBan.ps1`、`assets\Aegis.ico`、`管理人キットの使い方.txt`）；如果其中有这 4 个以外的文件、密钥、配置、证书类文件（`*.prkey`、`*.xml`、`*.cfg` 等）或疑似私钥的内容，就删除 zip 并停止。版本同样取自 `PocketRoles.csproj` 的 `<Version>`。不签名、不构建，也不打开密钥文件夹。没有放进 `build-release.ps1`（发布资源名不能用日文，而且工具包是在 Discord 上直接交给管理员的）。
 

@@ -91,6 +91,31 @@ namespace PocketRoles.UI
         internal static string Desc1() => Lang.T("menu.panel.desc1", "ホストだけ導入で役職が遊べる", "Roles for everyone; only the host installs it", "仅房主安装即可游玩职业");
         internal static string Desc2() => Lang.T("menu.panel.desc2", "参加者は何も入れずに遊べる", "Players can join with vanilla Among Us", "参与者无需安装即可加入");
 
+        /// <summary>v0.5.6 (owner decision Q5, 2026-10-01): the line about the new launcher, under the two description lines.</summary>
+        internal static string ClientHintLine() => Lang.T("menu.panel.client", "新しいランチャー「StarPocket Client」があります（説明書を見てください）", "New launcher: StarPocket Client (see the README)", "新启动器“StarPocket Client”已发布（详见说明书）");
+
+        /// <summary>Mint: readable on the dark backing, and not the gold of the version line or the blue of the GitHub bar.</summary>
+        private static readonly Color _clientHintColor = new Color(0.55f, 0.95f, 0.80f, 1f);
+        private static ClientHintCore.Why? _clientHint;
+
+        /// <summary>
+        /// Whether the line is drawn: only when StarPocket Client did NOT put this DLL here (<see cref="ClientHintCore"/>; when
+        /// that cannot be told, the line is shown). Worked out once per game start — the DLL does not change while it runs —
+        /// and logged once with the reason.
+        /// </summary>
+        internal static bool ClientHintShows()
+        {
+            if (_clientHint == null)
+            {
+                string dll = null;
+                try { dll = typeof(MenuPanel).Assembly.Location; } catch (Exception) { }
+                var why = ClientHintCore.Evaluate(ClientHintCore.LocalAppData(), dll);
+                _clientHint = why;
+                PocketRolesPlugin.Logger.LogInfo($"MenuPanel: StarPocket Client line {(ClientHintCore.Shows(why) ? "shown" : "hidden")} ({why})");
+            }
+            return ClientHintCore.Shows(_clientHint.Value);
+        }
+
         // ------------------------------------------------------------------ build
 
         /// <summary>The right window transform (parent of the game-mode buttons, else "RightPanel" under mainMenuUI).</summary>
@@ -350,6 +375,18 @@ namespace PocketRoles.UI
             y -= 0.38f * s;
             AddText(root.transform, template, "Desc2", Desc2(), baseSize * 0.85f, Color.white, false,
                 new Vector3(textLeft, y, zText), colW, sortingLayer, order, parentScale);
+            // v0.5.6 (Q5): 「新しいランチャー StarPocket Client があります」, only when the Client did not install this DLL.
+            // Its own try: a failure here must not cost the panel (the panel is still marked as built below).
+            try
+            {
+                if (ClientHintShows())
+                {
+                    y -= 0.42f * s;
+                    AddText(root.transform, template, "ClientHint", ClientHintLine(), baseSize * 0.85f, _clientHintColor, true,
+                        new Vector3(textLeft, y, zText), colW, sortingLayer, order, parentScale);
+                }
+            }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"MenuPanel: StarPocket Client line skipped ({e.Message})"); }
 
             // vanilla "Among Us" logo sits in the same window; hide it while the panel is shown
             try

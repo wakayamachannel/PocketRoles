@@ -303,6 +303,13 @@ namespace PocketRoles.Core
                     _joinFrame = -1;
                 }
 
+                // 2026-10-01: 試験用のダミーの番号を忘れます。**同じ部屋に居続ける時以外は必ず忘れること。**
+                // 覚えたままにすると、次の部屋で /dummy clear を打った時に RemoveAll が「その番号の人」を
+                // 探して Despawn します。次の部屋でその番号に座っているのは**本物の参加者**です。
+                // 部屋を出た時点で、本体がダミーごと片付けているので、ここでは忘れるだけです。試合の終わりに本体がダミーを
+                // 残していた場合に備えて、RemoveAll は番号のほかに本体の印（isDummy ＋ [TEST] の名前）でも探して消します（2026-10-02）。
+                if (!sameLobby) PocketRoles.Game.DummyPlayer.Forget();
+
                 // Scheduler: on game end / join / disconnect everything goes (the old behaviour of RoleAssignment.Cleanup);
                 // at lobby start only the game-scoped tags (LobbyBehaviour.Start may have queued lobby work already).
                 if (lobbyStart)

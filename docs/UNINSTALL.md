@@ -10,7 +10,7 @@ README の「手動で入れる」で入れた人は、自分で作ったコピ�
 
 - いまの PocketRoles には、消すためのボタンやプログラム（アンインストーラー）がありません。Windows の「設定」→「アプリ」にも出てきません。
   下の順番で、フォルダとファイルを自分で消してください。
-- これから作る Starpocket Client には、消すためのボタンを付ける予定です（[コード署名のポリシー](CODE-SIGNING.md)）。
+- StarPocket Client には、消すためのボタンがあります（Client の「設定」→「アンインストール」。[コード署名のポリシー](CODE-SIGNING.md)）。
 - **Steam の Among Us は消さなくて大丈夫です。** PocketRoles は Steam の Among Us をコピーして使うだけで、Steam の Among Us そのものは書き換えていません
   （[8. 消さなくていいもの](#8-消さなくていいもの)）。
 
@@ -87,13 +87,15 @@ README の「手動で入れる」で入れた人は、自分で作ったコピ�
 
 - ① を `-GameDir` などで自分で決めた場所に置いた人は、その場所です。① が `%LOCALAPPDATA%\PocketRoles` の中にある PC では、④ を消すと ① もいっしょに消えます。
 - **① が Steam の `steamapps\common\Among Us` と同じ場所の時**（`-GameDir`・`POCKETROLES_GAMEDIR`・BAN 管理の設定の `game=` で、自分でそうした時）は、**フォルダごと消さないでください。**
-  そこから `winhttp.dll`・`doorstop_config.ini`・`BepInEx`・`dotnet`・`steam_appid.txt`（あれば `.doorstop_version`・`changelog.txt` も）だけを消して、
+  そこから `winhttp.dll`・`doorstop_config.ini`・`BepInEx`・`dotnet`・`steam_appid.txt`（あれば `.doorstop_version`・`changelog.txt` も。
+  MOD の zip から入った `README.md`・`README.en.md`・`README.zh-CN.md`・`LICENSE`・`NOTICE`、v0.5.6 からは `licenses`・`!README-64bit.txt` も）だけを消して、
   Steam で Among Us を右クリック →「プロパティ」→「インストール済みファイル」→「ゲームファイルの整合性を確認」をします。
 - ② に `PocketRoles-<版>.zip`（MOD 本体）も展開した人は、それも ② の中にあります。
 - **② をフォルダごと消してよいか、先に確かめてください。** ② の中に PocketRoles のもの以外（自分の写真・書類・ほかのゲームなど）がある時や、
   ② がデスクトップ・ダウンロード・ドキュメントそのもの、または Steam の `steamapps\common\Among Us` の時は、**フォルダごと消さないでください。**
   次のものだけを消します: `PocketRoles Launcher.cmd`、`PocketRolesLauncher.ps1`、`aegis`、`assets`、`はじめに.txt`、`launcher-state.json`、`launcher.log`
-  （MOD 本体も展開した人は `BepInEx`、`README.md`・`README.en.md`・`README.zh-CN.md`、`LICENSE`、`NOTICE`、`PocketRoles-<版>.zip` も）。
+  （MOD 本体も展開した人は `BepInEx`、`README.md`・`README.en.md`・`README.zh-CN.md`、`LICENSE`、`NOTICE`、`PocketRoles-<版>.zip` も。
+  v0.5.6 からの zip を展開した人は `winhttp.dll`・`doorstop_config.ini`・`.doorstop_version`・`dotnet`・`licenses`・`!README-64bit.txt` も）。
 - **まちがえないでください:** 消すのは `Among Us PocketRoles` です。Steam の `steamapps\common\Among Us` は消さないでください。
 - Steam が作った「Among Us」のショートカットは Steam のものです。残して大丈夫です。
 - 消したものは、まず「ごみ箱」に入ります。記録を本当に消すには、最後にごみ箱を空にします（ごみ箱を右クリック →「ごみ箱を空にする」）。
