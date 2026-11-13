@@ -34,13 +34,30 @@ namespace PocketRoles.UI
             }
         }
 
+        internal static bool HasWarning => MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking);
+
         internal static string BuildText()
         {
-            string author = (Options.CreditAuthor ?? "").Trim();
-            string line = "PocketRoles v" + PocketRolesPlugin.Version;
-            if (author.Length > 0) line += "  © " + DateTime.Now.Year + " " + author;
-            string url = Url;
-            if (url.Length > 0) line += "\n" + url;
+            string line = MenuStatusCore.ShowVersion(MenuPanel.Visible) ? "PocketRoles v" + PocketRolesPlugin.Version : "";
+            if (!MenuPanel.Visible && Options.ShowCredits)
+            {
+                string author = (Options.CreditAuthor ?? "").Trim();
+                if (author.Length > 0) line += "  © " + DateTime.Now.Year + " " + author;
+                string url = Url;
+                if (url.Length > 0) line += "\n" + url;
+            }
+            if (Core.Game.VersionMismatch)
+            {
+                string notice = Options.IgnoreVersionMismatch
+                    ? Lang.T("menu.status.mismatch.ignored", "非対応の Among Us（不一致を無視して動作中）", "Unsupported Among Us version (override is on)", "Among Us 版本不受支持（已忽略不匹配）")
+                    : Lang.T("menu.status.mismatch", "非対応の Among Us（MOD は停止中）", "Unsupported Among Us version (MOD stopped)", "Among Us 版本不受支持（MOD 已停止）");
+                line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
+            }
+            if (Net.UpdateFloor.Blocking)
+            {
+                string notice = Lang.T("menu.status.update", "PocketRoles の更新が必要です（ランチャーの「更新を確認」）", "PocketRoles update required (check for updates in the launcher)", "需要更新 PocketRoles（在启动器中检查更新）");
+                line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
+            }
             return line;
         }
 
@@ -118,7 +135,7 @@ namespace PocketRoles.UI
             Root = go.transform;
             ReassertFrames = 60;
             Reposition();
-            if (Url.Length > 0) MakeClickable(go, tmp);
+            if (Options.ShowCredits && Url.Length > 0) MakeClickable(go, tmp);
         }
 
         /// <summary>Bottom-right corner of the main camera, at the template's depth.</summary>
@@ -185,15 +202,17 @@ namespace PocketRoles.UI
             // the main-menu info panel (MenuPanel) replaces this line while it is visible
             if (Root != null)
             {
-                bool show = !MenuPanel.Visible;
+                bool show = MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking);
                 if (Root.gameObject.activeSelf != show) Root.gameObject.SetActive(show);
                 if (!show) return;
             }
-            if (ReassertFrames > 0)
+            string text = BuildText();
+            if (text != _text || (ReassertFrames > 0 && Label.text != text))
             {
-                ReassertFrames--;
-                if (_text != null && Label.text != _text) Label.SetText(_text);
+                _text = text;
+                Label.SetText(text);
             }
+            if (ReassertFrames > 0) ReassertFrames--;
             Reposition();
         }
     }
@@ -207,7 +226,7 @@ namespace PocketRoles.UI
             {
                 Credits.Label = null;
                 Credits.Root = null;
-                if (!Options.ShowCredits) return;
+                // The version and local warnings remain visible even when optional credits are disabled.
                 Credits.Create(__instance);
             }
             catch (Exception e)

@@ -134,6 +134,37 @@ internal static class Program
             Check("SelfScan.cs の selfscan.fix.doorstop も win-x64", fx.Success && fx.Groups["body"].Value.Contains("win-x64") && !fx.Groups["body"].Value.Contains("win-x86"));
         }
 
+        Console.WriteLine("■ E. タイトル画面の版と警告");
+        foreach (bool panel in new[] { false, true })
+        foreach (bool mismatch in new[] { false, true })
+        foreach (bool update in new[] { false, true })
+        {
+            string scenario = "panel=" + panel + ", mismatch=" + mismatch + ", update=" + update;
+            Check(scenario + ": 警告", MenuStatusCore.HasWarning(mismatch, update) == (mismatch || update));
+            Check(scenario + ": 右下の表示", MenuStatusCore.ShowLine(panel, mismatch, update) == (!panel || mismatch || update));
+            Check(scenario + ": 代わりの版", MenuStatusCore.ShowVersion(panel) == !panel);
+        }
+        if (repo != null)
+        {
+            string credits = File.ReadAllText(Path.Combine(repo, "src", "UI", "Credits.cs"), Encoding.UTF8);
+            string menu = File.ReadAllText(Path.Combine(repo, "src", "UI", "MenuPanel.cs"), Encoding.UTF8);
+            string plugin = File.ReadAllText(Path.Combine(repo, "src", "PocketRolesPlugin.cs"), Encoding.UTF8);
+            string project = File.ReadAllText(Path.Combine(repo, "PocketRoles.csproj"), Encoding.UTF8);
+            Check("版の行が新しい名前付きの鍵と実際の版を使う", menu.Contains("menu.panel.version.named") && menu.Contains("PocketRolesPlugin.Version, PocketRolesPlugin.SupportedGameVersion"));
+            Check("パネルの版行に失敗したら代わりの表示へ", menu.Contains("version line could not be created"));
+            Check("不一致と更新の両方を別々に表示", credits.Contains("if (Core.Game.VersionMismatch)") && credits.Contains("if (Net.UpdateFloor.Blocking)"));
+            Check("不一致の無視を区別し赤色で表示", credits.Contains("Options.IgnoreVersionMismatch") && credits.Contains("<color=#ff4040>"));
+            Check("版番号は両方 0.5.7", plugin.Contains("public const string Version = \"0.5.7\";") && project.Contains("<Version>0.5.7</Version>"));
+            foreach (string file in new[] { "ja.json", "en.json", "zh-CN.json" })
+            {
+                var table = ReadTable(Path.Combine(repo, "lang", file));
+                foreach (string key in new[] { "menu.panel.version.named", "menu.status.mismatch", "menu.status.mismatch.ignored", "menu.status.update" })
+                    Check(file + ": " + key, table.TryGetValue(key, out string value) && !string.IsNullOrWhiteSpace(value));
+                string version = table["menu.panel.version.named"];
+                Check(file + ": 版は名前と変数を含む", version.Contains("PocketRoles v{0}") && version.Contains("{1}"));
+            }
+        }
+
         Console.WriteLine();
         Console.WriteLine("結果: ok " + _ok + " / NG " + _ng);
         return _ng == 0 ? 0 : 1;

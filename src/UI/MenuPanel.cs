@@ -50,7 +50,7 @@ namespace PocketRoles.UI
 
         internal static string VersionLine()
         {
-            return Lang.TF("menu.panel.version", "v{0} / Among Us {1}", "v{0} / Among Us {1}", PocketRolesPlugin.Version, PocketRolesPlugin.SupportedGameVersion);
+            return Lang.TF("menu.panel.version.named", "PocketRoles v{0} / Among Us {1}", "PocketRoles v{0} / Among Us {1}", PocketRolesPlugin.Version, PocketRolesPlugin.SupportedGameVersion);
         }
 
         internal static string AuthorLine()
@@ -347,8 +347,9 @@ namespace PocketRoles.UI
             AddText(root.transform, template, "Title", "PocketRoles", baseSize * 2.3f, Color.white, true,
                 new Vector3(textLeft, contentTop - 0.42f * s, zText), colW, sortingLayer, order, parentScale);
             // version line: at least as large as the vanilla button labels (bold, 1.6x)
-            AddText(root.transform, template, "Version", VersionLine(), baseSize * 1.6f, new Color(1f, 0.84f, 0.29f, 1f), true,
-                new Vector3(textLeft, contentTop - 1.02f * s, zText), colW, sortingLayer, order, parentScale);
+            if (AddText(root.transform, template, "Version", VersionLine(), baseSize * 1.6f, new Color(1f, 0.84f, 0.29f, 1f), true,
+                new Vector3(textLeft, contentTop - 1.02f * s, zText), colW, sortingLayer, order, parentScale) == null)
+                throw new InvalidOperationException("MenuPanel: version line could not be created");
             float y = contentTop - 1.50f * s;
             string author = AuthorLine();
             if (author.Length > 0)
@@ -685,7 +686,7 @@ namespace PocketRoles.UI
                 try
                 {
                     var creditRoot = Credits.Root;
-                    if (Visible && creditRoot != null && creditRoot.gameObject.activeSelf) creditRoot.gameObject.SetActive(false);
+                    if (Visible && !Credits.HasWarning && creditRoot != null && creditRoot.gameObject.activeSelf) creditRoot.gameObject.SetActive(false);
                 }
                 catch (Exception) { }
             }
@@ -732,7 +733,7 @@ namespace PocketRoles.UI
         /// </summary>
         internal static void AvoidCreditOverlap()
         {
-            if (Visible) return;
+            if (Visible && !Credits.HasWarning) return;
             var root = Credits.Root; var label = Credits.Label;
             if (root == null || label == null || !root.gameObject.activeInHierarchy) return;
             Rect mine;
