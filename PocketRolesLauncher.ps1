@@ -38,7 +38,7 @@ if (-not $script:Headless) { [System.Windows.Forms.Application]::EnableVisualSty
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
 # ---------- constants ----------
-$script:LauncherVersion = '0.4.0'
+$script:LauncherVersion = '0.4.1'
 $script:Repo        = 'wakayamachannel/PocketRoles'
 $script:ApiLatest   = 'https://api.github.com/repos/' + $script:Repo + '/releases/latest'
 $script:UserAgent   = 'PocketRolesLauncher/' + $script:LauncherVersion + ' (+https://github.com/' + $script:Repo + ')'
@@ -195,11 +195,11 @@ $script:Strings = @{
     sync_q = 'Steam 版が更新されています ({0} → {1})。mod 用コピーを更新しますか？ (更新しないとオンラインに入れません)'
     sync_start = 'Steam 版のゲームファイルを mod 用コピーへコピーします...'
     sync_done = 'コピー完了。古い interop を削除しました。次回起動時に再生成されます (1〜2 分)。PocketRoles が新バージョンに対応していない場合は「更新を確認」を押してください。'
-    la_running = 'Among Us はすでに起動しています。'
+    la_running = '今動いている Among Us は、MOD の無いゲームかもしれません。全部閉じてから、もう一度「{0}」を押してください。'
     la_steam = 'Steam を先に起動してください。'
     la_notinstalled = 'まだインストールされていません。「インストール」を押してください。'
     la_start = 'mod 付きの Among Us を起動します...'
-    la_started = '起動しました。左上に "PocketRoles v..." と表示されれば mod が有効です。'
+    la_started = '起動しました。タイトル画面の右の PocketRoles パネルを確認してください（左上の版表示は部屋に入った後です）。'
     la_aegis_block = 'Aegis が次の問題を見つけたので、起動を止めました。直してからもう一度起動してください。'
     la_update_q = 'アップデートを検知しました。先に更新しますか？ (更新しないとオンラインに入れません)'
     la_rebuild_q = 'PocketRoles.dll の再ビルドが必要です。今ビルドしますか？'
@@ -265,6 +265,15 @@ $script:Strings = @{
     ex_subject = '[PocketRoles] ひとり分の証拠 v{0}'
     ex_body = 'デスクトップの {0} を添付してください。{1}{1}■ 異議申し立てをした人の名前・チケットの番号 (分かれば):{1}'
     ex_backing = '30 日たったログを消す前に、{0} 件の証拠の記録を裏づけるログの行を、その記録の隣に残しました'
+    al_arch = 'BepInEx が 32 ビットのまま（ゲームは 64 ビット）。「インストール」をもう一度押してください'
+    al_exe32 = 'ゲームの写しが 32 ビットです。「インストール」で写しを更新してください。'
+    la_bep_repair = 'BepInEx の修復が必要です。「インストール」をもう一度押してください。'
+    warn_latest = '最新版か確かめられませんでした。時間をおいて「{1}」を押すか、MOD の zip を展開せずに {0} に置いて「インストール」を押してください。'
+    warn_dir = '展開したフォルダーから入れたので、BepInEx は入れ替わっていません。zip を展開せずに {0} に置いて、もう一度「インストール」を押してください。'
+    in_howto = 'Steam のライブラリや、このランチャーの「{1}」から開くと MOD は入っていません。タイトル画面の右に PocketRoles のパネルが出れば読み込まれています（部屋に入ると左上にも PocketRoles v… が出ます）。写しの場所: {0}'
+    la_missing_winhttp = 'winhttp.dll がありません。ウイルス対策ソフトに消された可能性があります。隔離された物は戻さずに「インストール」をもう一度押してください（ランチャーが入れ直します）。入れた物は公式の GitHub（https://github.com/wakayamachannel/PocketRoles/releases）から取った物だけを使ってください。'
+    la_missing_mod = 'ウイルス対策ソフトに消された可能性もあります。'
+    folder_missing = '写しのフォルダーがありません。「インストール」を押してください。'
 }
 'zh-CN' = @{
     title_dev = 'PocketRoles Launcher — 仅房主安装的职业 mod'
@@ -362,11 +371,11 @@ $script:Strings = @{
     sync_q = 'Steam 版已更新 ({0} → {1})。要更新 mod 副本吗？(不更新将无法进入在线游戏)'
     sync_start = '正在把 Steam 版的游戏文件复制到 mod 副本...'
     sync_done = '复制完成，已删除旧的 interop。下次启动时会重新生成 (1〜2 分钟)。如果 PocketRoles 不支持新版本，请点击“检查更新”。'
-    la_running = 'Among Us 已在运行。'
+    la_running = '当前运行的 Among Us 可能是不带 MOD 的游戏。请全部关闭后再次点击“{0}”。'
     la_steam = '请先启动 Steam。'
     la_notinstalled = '尚未安装。请点击“安装”。'
     la_start = '正在启动带 mod 的 Among Us...'
-    la_started = '已启动。左上角显示 "PocketRoles v..." 即表示 mod 生效。'
+    la_started = '已启动。请查看标题画面右侧的 PocketRoles 面板（左上角的版本在进入房间后显示）。'
     la_aegis_block = 'Aegis 发现了以下问题，已阻止启动。请处理后再启动。'
     la_update_q = '检测到游戏更新。要先更新吗？(不更新将无法进入在线游戏)'
     la_rebuild_q = '需要重新编译 PocketRoles.dll。现在编译吗？'
@@ -432,6 +441,15 @@ $script:Strings = @{
     ex_subject = '[PocketRoles] 单人证据 v{0}'
     ex_body = '请附上桌面上的 {0}。{1}{1}■ 提出申诉的人的名字・工单编号 (如果知道):{1}'
     ex_backing = '在删除超过 30 天的日志之前，已把证明 {0} 条证据记录的日志行保存在该记录旁边'
+    al_arch = 'BepInEx 仍为 32 位（游戏为 64 位）。请再次点击“安装”。'
+    al_exe32 = '游戏副本是 32 位。请通过“安装”更新副本。'
+    la_bep_repair = '需要修复 BepInEx。请再次点击“安装”。'
+    warn_latest = '无法确认是否为最新版。请稍后点击“{1}”，或将未解压的 MOD zip 放到 {0} 后点击“安装”。'
+    warn_dir = '由于从已解压的文件夹安装，BepInEx 没有被替换。请将未解压的 zip 放到 {0} 后再次点击“安装”。'
+    in_howto = '从 Steam 库或此启动器的“{1}”打开的是不带 MOD 的游戏。标题画面右侧出现 PocketRoles 面板即表示已加载（进入房间后左上角也会显示 PocketRoles v…）。副本位置：{0}'
+    la_missing_winhttp = '缺少 winhttp.dll，可能被杀毒软件删除。请不要恢复隔离的文件，重新点击“安装”（启动器会重新安装）。只使用从官方 GitHub（https://github.com/wakayamachannel/PocketRoles/releases）下载的文件。'
+    la_missing_mod = '也可能被杀毒软件删除。'
+    folder_missing = '副本文件夹不存在。请点击“安装”。'
 }
 'en' = @{
     title_dev = 'PocketRoles Launcher — host-only role mod'
@@ -529,11 +547,11 @@ $script:Strings = @{
     sync_q = 'The Steam version was updated ({0} → {1}). Refresh the modded copy? (required to play online)'
     sync_start = 'Copying the Steam game files into the modded copy...'
     sync_done = 'Copy finished; old interop removed. It is regenerated on the next launch (1-2 min). If PocketRoles does not support the new game version yet, press "Check for updates".'
-    la_running = 'Among Us is already running.'
+    la_running = 'The running Among Us may be the game without the MOD. Close all instances and press “{0}” again.'
     la_steam = 'Please start Steam first.'
     la_notinstalled = 'Not installed yet. Press "Install".'
     la_start = 'Launching Among Us with the mod...'
-    la_started = 'Launched. The mod is active when "PocketRoles v..." appears at the top-left.'
+    la_started = 'Launched. Look for the PocketRoles panel on the right of the title screen (the version at the top left appears after entering a room).'
     la_aegis_block = 'Aegis found the problems below and stopped the start. Fix them, then start again.'
     la_update_q = 'A game update was detected. Update first? (required to play online)'
     la_rebuild_q = 'PocketRoles.dll needs a rebuild. Build now?'
@@ -599,6 +617,15 @@ $script:Strings = @{
     ex_subject = '[PocketRoles] one player''s evidence v{0}'
     ex_body = 'Please attach {0} from your Desktop.{1}{1}* Name of the player who appealed / ticket number (if known):{1}'
     ex_backing = 'Before deleting logs older than 30 days, kept the log lines that back {0} evidence record(s) next to those records'
+    al_arch = 'BepInEx is still 32-bit (the game is 64-bit). Press “Install” again.'
+    al_exe32 = 'The game copy is 32-bit. Update the copy with “Install”.'
+    la_bep_repair = 'BepInEx needs repair. Press “Install” again.'
+    warn_latest = 'Could not confirm the latest version. Try “{1}” later, or put the MOD zip without extracting it in {0} and press “Install”.'
+    warn_dir = 'BepInEx was not replaced because the mod came from an extracted folder. Put the zip without extracting it in {0} and press “Install” again.'
+    in_howto = 'Opening from the Steam library or the “{1}” button in this launcher opens the game without the MOD. The PocketRoles panel on the right of the title screen means it loaded (PocketRoles v… also appears at the top left after entering a room). Copy location: {0}'
+    la_missing_winhttp = 'winhttp.dll is missing. Antivirus software may have removed it. Do not restore quarantined files; press “Install” again (the launcher will reinstall it). Use only files downloaded from the official GitHub (https://github.com/wakayamachannel/PocketRoles/releases).'
+    la_missing_mod = 'Antivirus software may also have removed it.'
+    folder_missing = 'The game copy folder is missing. Press “Install”.'
 }
 }
 
@@ -1017,6 +1044,40 @@ function Get-InstallInfo {
     return $i
 }
 
+# PE inspection reads only the DOS and PE headers, and permits a running game to keep the file open.
+function Get-PeArch([string]$path) {
+    $fs = $null
+    try {
+        $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+        if ($fs.Length -lt 64) { return 'unknown' }
+        $b = New-Object byte[] 64
+        if ($fs.Read($b, 0, 64) -ne 64 -or $b[0] -ne 0x4d -or $b[1] -ne 0x5a) { return 'unknown' }
+        $offset = [BitConverter]::ToUInt32($b, 60)
+        if ($offset -gt 4090 -or $offset -gt ($fs.Length - 6)) { return 'unknown' }
+        [void]$fs.Seek($offset, [IO.SeekOrigin]::Begin)
+        if ($fs.Read($b, 0, 6) -ne 6 -or $b[0] -ne 0x50 -or $b[1] -ne 0x45 -or $b[2] -ne 0 -or $b[3] -ne 0) { return 'unknown' }
+        switch ([BitConverter]::ToUInt16($b, 4)) { 0x8664 { return '64' } 0x014c { return '32' } default { return 'unknown' } }
+    } catch { return 'unknown' } finally { if ($fs) { $fs.Dispose() } }
+}
+function Get-BepDecision([string]$version, [bool]$hasDll, [string]$dllArch, [bool]$hasIni, [string]$exeArch) {
+    if ($exeArch -eq '32') { return 'exe32' }
+    if (-not $hasDll -or -not $hasIni) { return 'repair' }
+    if ($dllArch -eq 'unknown' -or $exeArch -eq 'unknown') { if ($version -like ('*' + $script:BepVer + '*')) { return 'skip' }; return 'repair' }
+    if ($dllArch -eq '32' -and $exeArch -eq '64') { return 'repair' }
+    if ($version -notlike ('*' + $script:BepVer + '*')) { return 'repair' }
+    return 'skip'
+}
+function Get-CopyBepDecision {
+    $dll = Join-Path $script:Modded 'winhttp.dll'
+    $core = Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll'
+    return (Get-BepDecision (Get-ProductVer $core) ([IO.File]::Exists($dll)) (Get-PeArch $dll) ([IO.File]::Exists((Join-Path $script:Modded 'doorstop_config.ini'))) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')))
+}
+function Get-InstallWarning([string]$source) {
+    switch ($source) { 'existing' { return 'warn_latest' } 'directory' { return 'warn_dir' } default { return '' } }
+}
+function Set-InstallWarning([string]$key) { $script:InstallWarning = $key; Update-State @{ installWarning = $key } }
+function Test-InstallSuccess([int]$failed) { return ($failed -eq 0) }
+
 # ---------- install (friend mode; idempotent / resumable) ----------
 function Step-CopyGame {
     if (-not $script:Steam -or -not (Test-Path (Join-Path $script:Steam 'Among Us.exe'))) {
@@ -1038,11 +1099,10 @@ function Step-CopyGame {
 
 function Step-BepInEx {
     $core = Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll'
-    if (Test-Path $core) {
-        $pv = Get-ProductVer $core
-        if ($pv -like ('*' + $script:BepVer + '*')) { Log (T 'in_bep_skip' $script:BepVer); return $true }
-        Log (T 'in_bep_other' $pv $script:BepVer)
-    }
+    $decision = Get-CopyBepDecision
+    if ($decision -eq 'exe32') { Log (T 'al_exe32'); return $false }
+    if ($decision -eq 'skip') { Log (T 'in_bep_skip' $script:BepVer); return $true }
+    if (Test-Path $core) { Log (T 'in_bep_other' (Get-ProductVer $core) $script:BepVer) }
     $zip = Join-Path $script:Cache $script:BepZipName
     $want = 'BepInEx/core/BepInEx.Core.dll'
     if ((Test-Path $zip) -and (Test-ZipHas $zip $want)) { Log (T 'in_cached' $zip) }
@@ -1091,7 +1151,9 @@ function Get-FileSourceKey([string]$prefix, [string]$path) {
 function Step-Mod {
     $installed = Normalize-Version (Get-DllVersionString $script:DllPath)
     $rel = Get-LatestRelease
+    if (-not $rel.ok -and ($rel.status -eq 403 -or $rel.status -eq 429)) { Log-ReleaseError $rel; $rel = Get-LatestReleaseByRedirect }
     if ($rel.ok) {
+        Set-InstallWarning ''
         if (Test-ModCurrent $installed $rel.version $rel.assetKey) { Log (T 'in_mod_skip' $installed); return $true }
         $ok = Install-ModRelease $rel
         if ($ok) { Update-State @{ modSource = $rel.assetKey } }
@@ -1112,12 +1174,13 @@ function Step-Mod {
     if ($localDll) {
         $lv = Normalize-Version (Get-DllVersionString $localDll)
         $key = Get-FileSourceKey 'dll' $localDll
-        if (Test-ModCurrent $installed $lv $key) { Log (T 'in_mod_skip' $installed); return $true }
+        if (Test-ModCurrent $installed $lv $key) { Set-InstallWarning (Get-InstallWarning 'directory'); Log (T 'in_mod_skip' $installed); return $true }
         $ok = Install-ModDir $localDll
+        if ($ok) { Set-InstallWarning (Get-InstallWarning 'directory') }
         if ($ok) { Update-State @{ modSource = $key } }
         return $ok
     }
-    if ($installed) { Log (T 'in_mod_skip' $installed); return $true }
+    if ($installed) { Set-InstallWarning (Get-InstallWarning 'existing'); Log (T 'in_mod_skip' $installed); return $true }
     if ($rel.status -eq 404) { Log (T 'in_mod_norelease') } else { Log (T 'in_mod_fail') }
     return $false
 }
@@ -1148,7 +1211,7 @@ function Step-Finish {
 }
 
 function Invoke-Install {
-    if (Game-Running) { Log (T 'game_running'); return $false }
+    if (Game-Running) { $msg = T 'game_running'; Log $msg; if (-not $script:Headless) { Show-Info $msg }; return $false }
     Log (T 'in_start')
     $failed = 0
     $steps = @(
@@ -1161,20 +1224,24 @@ function Invoke-Install {
         Log $st.msg
         $ok = $false
         try { $ok = [bool](& $st.fn) } catch { Log (T 'err' $_.Exception.Message) }
-        if (-not $ok) { $failed++; Log (T 'hint_continue') }
+        if (-not $ok) { if ($st.msg -ne (T 'in_step2' $script:BepVer)) { $failed++ }; Log (T 'hint_continue') }
+        if ((Get-CopyBepDecision) -eq 'exe32') { $failed++; break }
     }
     Log (T 'in_step5')
     $info = Get-InstallInfo
     Update-State @{ installedVersion = $info.dllVer; gameVersion = $info.gameVer; bepinex = $info.bepVer; lastCheck = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); launcher = $script:LauncherVersion; lang = $script:Lang }
-    if ($failed -eq 0) { Log (T 'in_done'); Log (T 'in_firstrun') } else { Log (T 'in_partial' $failed) }
+    if ((Get-CopyBepDecision) -ne 'skip' -and (Get-CopyBepDecision) -ne 'exe32') { $failed++; Log (T 'in_bep_fail') }
+    if (Test-InstallSuccess $failed) { Log (T 'in_done'); Log (T 'in_firstrun'); Log (T 'in_howto' $script:Modded (T 'btn_vanilla_friend')) } else { Log (T 'in_partial' $failed) }
     Refresh-Status
-    return ($failed -eq 0)
+    return (Test-InstallSuccess $failed)
 }
 
 # ---------- update check (both modes) ----------
 function Invoke-CheckUpdate {
     Log (T 'up_checking')
     $rel = Get-LatestRelease
+    if (-not $rel.ok -and ($rel.status -eq 403 -or $rel.status -eq 429)) { Log-ReleaseError $rel; $rel = Get-LatestReleaseByRedirect }
+    if ($rel.ok) { Set-InstallWarning '' }
     Update-State @{ lastCheck = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
     if (-not $rel.ok) { Log-ReleaseError $rel; return $false }
     $instText = Get-DllVersionString $script:DllPath
@@ -1646,6 +1713,24 @@ function Read-TextCapped([string]$path, [long]$max) {
     } finally { $fs.Dispose() }
 }
 
+function Get-Fix1Summary([string]$dir) {
+    $dll = Join-Path $dir 'winhttp.dll'
+    $log = Join-Path $dir 'BepInEx\LogOutput.log'
+    $dllInfo = if ([IO.File]::Exists($dll)) { 'present / ' + (Get-PeArch $dll) } else { 'missing / unknown' }
+    $logInfo = 'no log'
+    if ([IO.File]::Exists($log)) {
+        $logInfo = 'unknown / none'
+        $fs = $null
+        try {
+            $time = [IO.File]::GetLastWriteTime($log).ToString('yyyy-MM-dd HH:mm:ss')
+            $fs = [IO.File]::Open($log, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+            $buf = New-Object byte[] ([int][Math]::Min(262144, $fs.Length)); $n = $fs.Read($buf, 0, $buf.Length)
+            $m = [regex]::Match([Text.Encoding]::UTF8.GetString($buf, 0, $n), 'PocketRoles v([0-9]+(?:\.[0-9]+)+(?:[-+][0-9A-Za-z.-]+)?) loaded')
+            $logInfo = $time + ' / ' + $(if ($m.Success) { $m.Groups[1].Value } else { 'none' })
+        } catch { } finally { if ($fs) { $fs.Dispose() } }
+    }
+    return @(('winhttp         : ' + $dllInfo), ('BepInEx log     : ' + $logInfo), ('non-ASCII path  : ' + $(if ($dir -match '[^\x00-\x7f]') { 'yes' } else { 'no' })))
+}
 function Get-SystemSummary {
     $os = $null
     try { $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction Stop } catch { }
@@ -1659,6 +1744,7 @@ function Get-SystemSummary {
     $L += 'game dir        : ' + (Mask-Text $script:Modded)
     $L += 'game version    : ' + $(Get-GameVersion $script:Modded) + '  (exe FileVersion ' + $(Get-FileVer $exe) + ', Unity ' + $(Get-ProductVer $exe) + ')'
     $L += 'PocketRoles.dll : ' + $(if (Test-Path $script:DllPath) { (Get-DllVersionString $script:DllPath) + '  FileVersion ' + (Get-FileVer $script:DllPath) + '  ' + (Get-Item $script:DllPath).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss') + '  ' + (Get-Item $script:DllPath).Length + ' bytes' } else { 'missing' })
+    $L += Get-Fix1Summary $script:Modded
     $L += 'BepInEx core    : ' + $(if (Test-Path $core) { Get-ProductVer $core } else { 'missing' })
     $L += 'interop         : ' + $(if (Test-Path (Join-Path $script:Modded 'BepInEx\interop\Assembly-CSharp.dll')) { 'present (' + @(Get-ChildItem (Join-Path $script:Modded 'BepInEx\interop') -Filter *.dll -ErrorAction SilentlyContinue).Count + ' dlls)' } else { 'missing' })
     $L += 'dotnet runtime  : ' + $(if (Test-Path (Join-Path $script:Modded 'dotnet')) { 'present' } else { 'missing' })
@@ -2523,6 +2609,8 @@ function Get-StatusLines {
 
 function Refresh-Status {
     $lines = Get-StatusLines
+    $savedWarning = Load-State
+    $script:InstallWarning = if ($savedWarning) { [string]$savedWarning.installWarning } else { '' }
     if (-not $script:StatusLabel) { return }
     $script:StatusLabel.Text = ($lines -join [Environment]::NewLine)
     if ($script:DevMode) {
@@ -2531,7 +2619,10 @@ function Refresh-Status {
         else { $script:AlertLabel.Text = (T 'al_ok_dev'); $script:AlertLabel.ForeColor = [Drawing.Color]::ForestGreen }
     } else {
         if (-not $script:Installed) { $script:AlertLabel.Text = (T 'al_notinstalled'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
+        elseif ((Get-CopyBepDecision) -eq 'exe32') { $script:AlertLabel.Text = (T 'al_exe32'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
+        elseif ((Get-PeArch (Join-Path $script:Modded 'winhttp.dll')) -eq '32' -and (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')) -eq '64') { $script:AlertLabel.Text = (T 'al_arch'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
         elseif ($script:NeedsModUpdate) { $script:AlertLabel.Text = (T 'rq_alert' (Get-DllVersionString $script:DllPath) $script:UpdFloor.floor); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }   # v0.5.5
+        elseif ($script:InstallWarning) { $script:AlertLabel.Text = (T $script:InstallWarning $script:Here (T 'btn_check')); $script:AlertLabel.ForeColor = [Drawing.Color]::DarkOrange }
         elseif ($script:NeedsUpdate) { $script:AlertLabel.Text = (T 'al_gameupdated' $script:ModVer $script:SteamVer); $script:AlertLabel.ForeColor = [Drawing.Color]::DarkOrange }
         else { $script:AlertLabel.Text = (T 'al_ok'); $script:AlertLabel.ForeColor = [Drawing.Color]::ForestGreen }
     }
@@ -2812,9 +2903,10 @@ function Test-AegisPreLaunch {
 }
 
 function Invoke-Launch {
-    if (Game-Running) { Log (T 'la_running'); return }
+    if (Game-Running) { $msg = T 'la_running' (T 'btn_launch'); Log $msg; if (-not $script:Headless) { Show-Info $msg }; return }
     [void](Get-StatusLines)
-    if (-not $script:DevMode -and -not $script:Installed) { Log (T 'la_notinstalled'); return }
+    if (-not $script:DevMode -and [IO.File]::Exists($script:DllPath) -and -not [IO.File]::Exists((Join-Path $script:Modded 'winhttp.dll'))) { Show-Info (T 'la_missing_winhttp'); return }
+    if (-not $script:DevMode -and -not $script:Installed) { $msg = T 'la_notinstalled'; $old = Load-State; if (-not [IO.File]::Exists($script:DllPath) -and (($old -and $old.installedVersion) -or [IO.File]::Exists((Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll')))) { $msg += ' ' + (T 'la_missing_mod') }; Show-Info $msg; return }
     if (-not (Steam-Running)) { Show-Info (T 'la_steam'); return }
     if ($script:DevMode) {
         if ($script:NeedsUpdate) {
@@ -2831,6 +2923,8 @@ function Invoke-Launch {
     }
     # v0.5.5 required update: below the signed file's minimum version only 「アップデート」 (or plain Among Us) goes on
     if (-not (Test-RequiredUpdate)) { Refresh-Status; return }
+    $decision = Get-CopyBepDecision
+    if ($decision -ne 'skip') { if (-not [IO.File]::Exists((Join-Path $script:Modded 'winhttp.dll'))) { Show-Info (T 'la_missing_winhttp') } elseif ($decision -eq 'exe32') { Show-Info (T 'al_exe32') } elseif ((Get-PeArch (Join-Path $script:Modded 'winhttp.dll')) -eq '32' -and (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')) -eq '64') { Show-Info (T 'al_arch') } else { Show-Info (T 'la_bep_repair') }; return }
     if (-not (Test-Path (Join-Path $script:Modded 'BepInEx\interop\Assembly-CSharp.dll'))) { Log (T 'in_firstrun') }
     if (-not (Test-AegisPreLaunch)) {
         # v0.5.5 review: launcher.log (and the log box) get a count only; the names of what was found stay in the dialog
@@ -2852,6 +2946,7 @@ function Invoke-Launch {
         Start-Process -FilePath (Join-Path $script:Modded 'Among Us.exe') -WorkingDirectory $script:Modded | Out-Null
     }
     Log (T 'la_started')
+    Log (T 'in_howto' $script:Modded (T 'btn_vanilla_friend'))
 }
 
 function Open-File([string]$path, [string]$what) {
@@ -2912,6 +3007,53 @@ function Invoke-LauncherSelfTest {
         foreach ($d in @($evDir, $script:LogArchiveDir, $script:Desktop, $script:Cache)) { [void][IO.Directory]::CreateDirectory($d) }
         [IO.File]::WriteAllText($script:StateFile, '{ "lastBuiltAt": "2026-09-01T00:00:00Z" }')
         $utf8 = New-Object Text.UTF8Encoding($false)
+
+        # FIX1: only small test files beneath the self-test root; no install, network, UI or process launch.
+        $makePe = { param([string]$name, [int]$machine, [int]$offset = 64)
+            $bytes = New-Object byte[] 80; $bytes[0] = 0x4d; $bytes[1] = 0x5a
+            [Array]::Copy([BitConverter]::GetBytes([uint32]$offset), 0, $bytes, 60, 4)
+            if ($offset -eq 64) { $bytes[64] = 0x50; $bytes[65] = 0x45; [Array]::Copy([BitConverter]::GetBytes([uint16]$machine), 0, $bytes, 68, 2) }
+            $file = Join-Path $root $name; [IO.File]::WriteAllBytes($file, $bytes); return $file
+        }
+        $p64 = & $makePe 'pe64.bin' 0x8664
+        $p32 = & $makePe 'pe32.bin' 0x014c
+        $outside = & $makePe 'outside.bin' 0x8664 4096
+        $bad = Join-Path $root 'bad.bin'; [IO.File]::WriteAllBytes($bad, (New-Object byte[] 80))
+        $short = Join-Path $root 'short.bin'; [IO.File]::WriteAllBytes($short, [byte[]]@(0x4d,0x5a))
+        foreach ($case in @(@($p64,'64'), @($p32,'32'), @($bad,'unknown'), @($short,'unknown'), @($outside,'unknown'), @((Join-Path $root 'absent.bin'),'unknown'))) {
+            & $check ((Get-PeArch $case[0]) -eq $case[1]) ('FIX1: PE ' + (Split-Path -Leaf $case[0]))
+        }
+        foreach ($case in @(
+            @('6.0.0-be.735',$true,'64',$true,'64','skip'),
+            @('6.0.0-be.735',$true,'32',$true,'64','repair'),
+            @('6.0.0-be.735',$false,'unknown',$true,'64','repair'),
+            @('6.0.0-be.735',$true,'64',$false,'64','repair'),
+            @('6.0.0-be.735',$true,'32',$true,'32','exe32'),
+            @('6.0.0-be.735',$true,'unknown',$true,'64','skip')
+        )) { & $check ((Get-BepDecision $case[0] $case[1] $case[2] $case[3] $case[4]) -eq $case[5]) ('FIX1: Bep decision ' + ($case -join '/')) }
+        foreach ($lang in @('ja','zh-CN','en')) {
+            foreach ($key in @('al_arch','al_exe32','warn_latest','warn_dir','in_howto','la_missing_winhttp','la_missing_mod','folder_missing','la_bep_repair')) {
+                & $check ([bool]$script:Strings[$lang][$key]) ('FIX1: string ' + $lang + ' ' + $key)
+            }
+            $how = $script:Strings[$lang]['in_howto']
+            $panel = switch ($lang) { 'ja' { 'パネル' } 'zh-CN' { '面板' } default { 'panel' } }
+            & $check ($how.Contains('{0}') -and $how.Contains('{1}') -and $how.Contains('PocketRoles') -and $how.Contains($panel)) ('FIX1: howto ' + $lang)
+            $old = switch ($lang) { 'ja' { '左上に "PocketRoles v..." と表示されれば' } 'zh-CN' { '左上角显示 "PocketRoles v..." 即表示' } default { 'when "PocketRoles v..." appears at the top-left' } }
+            & $check (-not $script:Strings[$lang]['la_started'].Contains($old)) ('FIX1: started text ' + $lang)
+        }
+        & $check ($script:LauncherVersion -eq '0.4.1') 'FIX1: launcher version'
+        & $check ((Get-InstallWarning 'existing') -eq 'warn_latest') 'FIX1: existing warning'
+        & $check ((Get-InstallWarning 'directory') -eq 'warn_dir') 'FIX1: directory warning'
+        & $check ((Test-InstallSuccess 0) -and -not (Test-InstallSuccess 1)) 'FIX1: warnings do not count as failures'
+        [IO.File]::Copy($p64, (Join-Path $script:Modded 'winhttp.dll'))
+        [IO.File]::WriteAllText($script:LogPath, '[Info   :PocketRoles] PocketRoles v0.5.6 loaded (for Among Us 2026.9.29).')
+        $summary = @(Get-Fix1Summary $script:Modded)
+        & $check ($summary[0].Contains('present / 64') -and $summary[1].Contains('0.5.6')) 'FIX1: summary reads architecture and loaded version'
+        $summaryFile = Join-Path $root 'system.txt'
+        [IO.File]::WriteAllLines($summaryFile, [string[]]$summary, $utf8)
+        $summary = @([IO.File]::ReadAllLines($summaryFile, $utf8))
+        & $check ($summary.Count -eq 3) 'FIX1: summary has three lines'
+        & $check (-not (($summary -join "`n").Contains($root))) 'FIX1: summary does not expose path'
 
         # ---- strings: the new keys in all 3 languages, the 90 days in the report text
         foreach ($lang in @('ja', 'zh-CN', 'en')) {
@@ -3216,7 +3358,7 @@ if ($script:DevMode) {
     Add-Button 'btn_cfg' { Open-File $script:CfgPath (T 'f_cfg') } 150
     Add-Button 'btn_log' { Open-File $script:LogPath (T 'f_log') } 120
     Add-Button 'btn_readme' { Open-File (Get-ReadmePath) (T 'f_readme') } 140
-    Add-Button 'btn_folder' { Start-Process explorer.exe -ArgumentList ('"' + $script:Modded + '"') | Out-Null } 150
+    Add-Button 'btn_folder' { if (Test-Path -LiteralPath $script:Modded -PathType Container) { Start-Process explorer.exe -ArgumentList ('"' + $script:Modded + '"') | Out-Null } else { $script:AlertLabel.Text = (T 'folder_missing'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick } } 150
     Add-Button 'btn_report' { [void](Invoke-Report) } 150
     Add-Button 'btn_export' { $w = Show-ExportInput; if ($w) { [void](Invoke-ExportOne $w) } } 150
     Add-Button 'btn_logdir' { Open-LogArchiveDir } 150
