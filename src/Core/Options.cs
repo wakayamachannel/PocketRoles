@@ -399,7 +399,7 @@ namespace PocketRoles.Core
 
             _creditAuthor = cfg.Bind("Credits", "Author", "もみじちゃ", "Name shown in the lobby credits line (empty = none)");
             _creditRepoUrl = cfg.Bind("Credits", "RepoUrl", "https://github.com/wakayamachannel/PocketRoles", "Repository / homepage URL shown in the credits line (empty = none)");
-            _showCredits = cfg.Bind("Credits", "ShowInMenu", true, "Show the PocketRoles credits line in the menu");
+            _showCredits = cfg.Bind("Credits", "ShowInMenu", true, "Show the menu panel, author and URL; the bottom-right version and red notices remain when off");
             _vanillaRoles = cfg.Bind("Roles", "VanillaRoles", false, "Also hand out the vanilla special roles (Scientist, Engineer, Shapeshifter, Noisemaker, Phantom, Tracker, Detective, Viper, Judge) in role games, as set in the vanilla role settings. Off (default) = only Crewmates and Impostors, from which the PocketRoles roles are drawn (the vanilla role rates are zeroed for the assignment only)");
             if (_migrated)
             {
@@ -1383,7 +1383,7 @@ namespace PocketRoles.Core
             _descriptors.Add(Bool("general.ignoreversion", gJa, gEn, "バージョン不一致を無視", "Ignore version mismatch", _ignoreVersion)
                 .Tip("ゲームのバージョンが対応版と違ってもMODを動かします（自己責任）。", "Keeps the mod active on an unsupported game version (at your own risk).", "游戏版本不匹配时仍启用模组（风险自负）。"));
             _descriptors.Add(Bool("credits.show", gJa, gEn, "クレジット表示", "Show credits", _showCredits)
-                .Tip("メニューにPocketRolesのクレジット行を表示します。", "Shows the PocketRoles credit line in the menu.", "在菜单中显示 PocketRoles 的制作信息。"));
+                .Tip("メニューのパネル・作者・URLを表示します。オフでも右下の版と赤い知らせは残ります。", "Shows the menu panel, author and URL. The bottom-right version and red notices remain when off.", "显示菜单面板、作者和网址。关闭时右下角的版本和红色提示仍会显示。"));
 
             const string lJa = "ロビー", lEn = "Lobby";
             _descriptors.Add(Bool("lobby.autorehost", lJa, lEn, "自動再ホスト", "Auto re-host", _autoRehost)

@@ -686,7 +686,7 @@ namespace PocketRoles.UI
                 try
                 {
                     var creditRoot = Credits.Root;
-                    if (Visible && !Credits.HasWarning && creditRoot != null && creditRoot.gameObject.activeSelf) creditRoot.gameObject.SetActive(false);
+                    if (MenuStatusCore.HidesLine(Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing) && creditRoot != null && creditRoot.gameObject.activeSelf) creditRoot.gameObject.SetActive(false);
                 }
                 catch (Exception) { }
             }
@@ -733,7 +733,7 @@ namespace PocketRoles.UI
         /// </summary>
         internal static void AvoidCreditOverlap()
         {
-            if (Visible && !Credits.HasWarning) return;
+            if (MenuStatusCore.HidesLine(Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)) return;
             var root = Credits.Root; var label = Credits.Label;
             if (root == null || label == null || !root.gameObject.activeInHierarchy) return;
             Rect mine;

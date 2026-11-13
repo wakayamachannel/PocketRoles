@@ -16,7 +16,7 @@
 
 <p align="center"><img src="assets/PocketRoles-256.png" width="128" alt="PocketRoles"></p>
 
-**A role mod for Among Us (2026.9.29 / Steam) that only the person who creates the lobby installs.** Your friends keep their everyday Among Us on PC, phone or Switch and just type the room code. Twenty-six roles — Sheriff, Jackal, Jester and more — reach each player privately through their name tag and chat. Settings live in the lobby computer, every notice comes in Japanese / Chinese / English, and lobby time-outs or endless meetings are handled from the host's keyboard. Chat translation is there too, but it is **off by default** and only runs once the host turns it on. Free, non-commercial, source on GitHub (**v0.5.6**).
+**A role mod for Among Us (2026.9.29 / Steam) that only the person who creates the lobby installs.** Your friends keep their everyday Among Us on PC, phone or Switch and just type the room code. Twenty-six roles — Sheriff, Jackal, Jester and more — reach each player privately through their name tag and chat. Settings live in the lobby computer, every notice comes in Japanese / Chinese / English, and lobby time-outs or endless meetings are handled from the host's keyboard. Chat translation is there too, but it is **off by default** and only runs once the host turns it on. Free, non-commercial, source on GitHub (**v0.5.7**).
 
 - **Players install nothing** — the mod runs on the host's PC only. Everyone else joins vanilla and plays as usual
 - **26 roles, whispered in 3 languages** — Sheriff, Mayor, Snitch, Jackal, Jester, Lovers … Role descriptions reach each player privately in Japanese / Chinese / English. Auto-translation of foreign-language chat (combined mode) is **off by default**; `/opt translate.enabled on` turns it on
@@ -36,7 +36,7 @@ Other languages: **[日本語 (README.md)](README.md)** / **[简体中文 (READM
 
 ## Install in 3 minutes (Windows + Steam)
 
-1. Download the two zips from **[GitHub Releases](https://github.com/wakayamachannel/PocketRoles/releases)**: `PocketRoles-Setup-0.5.6.zip` (the launcher) and `PocketRoles-0.5.6.zip` (the mod).
+1. Download the two zips from **[GitHub Releases](https://github.com/wakayamachannel/PocketRoles/releases)**: `PocketRoles-Setup-<ver>.zip` (the launcher) and `PocketRoles-<ver>.zip` (the mod).
 2. **Extract the Setup zip** (e.g. into `Documents\PocketRoles`, somewhere you will keep) and **put the mod zip into the same folder as it is, without extracting it** (if you extract it first, the 64-bit BepInEx inside it is not used. With an internet connection the Setup zip alone works — the launcher fetches the mod).
 3. **Double-click "PocketRoles Launcher.cmd"**. If the blue "Windows protected your PC" screen appears, click "More info" → "Run anyway" (it appears because the file is not signed; first check that you downloaded it from the official GitHub page → [warning screens and how to spot the real file](#safety)).
 4. Press **"Install"**. The launcher copies your Steam Among Us to "Among Us PocketRoles" on the Desktop and installs BepInEx and PocketRoles automatically (a few minutes; your Steam copy is not modified). On a PC whose Desktop is backed up by OneDrive the copy goes to `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` instead (so 1 GB is not synced to the cloud; the launcher argument `-GameDir` lets you pick any folder).
@@ -67,7 +67,7 @@ Among Us is 64-bit since 2026.9.29. The old launcher (PocketRoles Launcher) keep
 5. On the first screen, read and answer the terms, the privacy notice and the play rules.
 6. If it says "Needs a repair", press **"Repair"** (this puts in the 64-bit BepInEx; your game copy, settings and room-restriction records stay).
 7. Press **"Settings" → "Add a desktop shortcut"** (the Client only makes the icon when you press this).
-8. Start Steam and press **"Play"**. "PocketRoles v0.5.6" at the top left means you are done. If it is not there, close the game, press "Check for updates", press "Update" if it appears, then "Play" again.
+8. Start Steam and press **"Play"**. "PocketRoles v0.5.7" at the top left means you are done. If it is not there, close the game, press "Check for updates", press "Update" if it appears, then "Play" again.
    - If you move the game copy with "Settings" → "PocketRoles" → "Among Us location" → "Change location", do not open the old launcher any more (it would make another copy on the desktop).
 9. **Keep the old launcher's folder** (as a backup). Once all of the above is done you may delete the old "PocketRoles Launcher" icon on the desktop, so you do not open it by mistake. **Do not open both at once.** You no longer need the old launcher's "Check for updates".
    - The first time you open the Client, it deletes nothing. **From the second time on**, it deletes game logs older than 30 days and the report zips and evidence zips on the desktop. Move anything you want to keep to another folder before you open it the second time.
@@ -397,6 +397,7 @@ The details are in "Server / anti-cheat" of [chapter 27](#27-known-limitations).
 
 | Question | Answer |
 |---|---|
+| “Installed” appeared, but the mod is missing | See [the instructions below](#mod-not-loaded) |
 | How do I install it? | "Install in 3 minutes" above — the launcher's "Install" button does everything ([chapter 5](#5-installation-steam)) |
 | "Windows protected your PC" appeared | If you downloaded it from the official GitHub page: "More info" → "Run anyway". If it still does not open: right-click the file → Properties → tick "Unblock" ([details](#safety)) |
 | My antivirus blocked it | Do not rush to allow or exclude it. Check that it is the real file, then tell the author ([how](#safety-av)) |
@@ -417,6 +418,23 @@ The details are in "Server / anti-cheat" of [chapter 27](#27-known-limitations).
 | "[Aegis] You can't join this room" or a similar line appeared and I was removed | A ban by PocketRoles' Aegis (it only keeps you out of rooms; it is not a ban of your Among Us account). If you think it is a mistake, see [Restricted?](#restricted) |
 | It is the mod's own anti-cheat: does it take my personal data? | No. The PC or phone of someone who joins is not looked at, and on the host's PC only the Among Us side is. Aegis's records hold no friend codes, PUIDs or IP addresses (only a player the host put on `/ban` without days or a permission list stays in that list with the PUID or friend code; the log does not keep it), and nothing is sent anywhere by itself. Records are deleted 30 days after they are no longer needed (evidence records after 90 days), and sending your `/cmd id` code to the author erases them on every host's PC, except what a ban still in force needs and the like ([Aegis and your privacy](#aegis-and-your-privacy-faq)) |
 | Can I host on Epic / console / mobile? | Hosting needs Windows + the Steam version. Players can be on any platform ([chapter 4](#4-requirements)) |
+
+<a id="mod-not-loaded"></a>
+### “Installed” appeared, but the mod is missing in the game
+
+Which launcher are you using?
+
+- **StarPocket Client**: First press “Check for updates”. If it says “Needs a repair”, press “Repair”; if an update is available, press “Update”. Open Steam and start with the Client's “Play” button.
+- **PocketRoles Launcher** (opened by double-clicking the .cmd): use “Launch”, not the adjacent “Plain Among Us (Steam)” button.
+
+Starting Among Us directly from the Steam library opens the plain game. The PocketRoles panel on the right of the title screen or PocketRoles v… at the bottom right means the mod loaded. PocketRoles v… also appears at the top left after you enter a room (the version number changes).
+
+If Launcher still has a problem, press “Check for updates” (there is no need to press it again if it says it is up to date). If it cannot get the update, download the mod zip only from the [official GitHub](https://github.com/wakayamachannel/PocketRoles/releases), not a file-sharing site; leave it zipped, put it in the launcher's folder and press “Install”.
+
+If antivirus software quarantined winhttp.dll or BepInEx\plugins\PocketRoles.dll, do not restore the quarantined files; press “Install” again and the launcher will reinstall them. Delete unofficial files and download them again from the official address; do not rush to trust the whole folder.
+
+If you cannot find the copy on the Desktop, enter %LOCALAPPDATA%\PocketRoles in the folder address bar and press Enter. When asking for help, hide player names, room codes and your computer username in paths before taking a picture; do not post it in public comments. See [chapter 28](#28-reporting-bugs) for how to report a problem.
+
 
 ---
 
@@ -484,7 +502,7 @@ Only the host's Among Us is modified. Vanilla clients simply display whatever th
 - The extended vanilla ranges (v0.4b) use the normal vanilla settings sync too: the value the host picks in the settings screen (say a 5-second kill cooldown) shows up unchanged in every player's lobby settings list.
 - Chat translation (v0.4b) sends chat text from the host's PC to Google / DeepL. It is **off by default** and only runs once the host turns it on with "Chat translation" on the Chat page of the settings tab or `/opt translate.enabled on` (then in **combined mode**: foreign-language chat translated into the host's language for everyone, the host's words translated privately for foreign players). `/opt translate off` stops it again ([chapter 13](#13-languages-japanese--chinese--english)).
 - Roles can only be handed out in a **lobby with mod-lobby registration on**. In an unregistered lobby (the "vanilla room") a single private message gets the host disconnected by the server, so roles and private notices are disabled there and only the host tools remain on top of a vanilla game ([chapter 25](#25-vanilla-room-registration-off-and-the-guide-room)).
-- The host's ping display (top left) shows `PocketRoles v0.5.6 (host)` and, in an online lobby, `Lobby mm:ss left`; the in-game mod stamp is shown as well. The title screen shows a **PocketRoles panel** in the big right-hand window (icon, `v0.5.6 / Among Us 2026.9.29`, author, a clickable GitHub line, "Roles for everyone; only the host installs it" / "Players can join with vanilla Among Us") ([chapter 9](#9-pocketroles-settings-panel-in-the-gear-menu)).
+- The host's ping display (top left) shows `PocketRoles v0.5.7 (host)` and, in an online lobby, `Lobby mm:ss left`; the in-game mod stamp is shown as well. The title screen shows a **PocketRoles panel** in the big right-hand window (icon, `PocketRoles v0.5.7 / Among Us 2026.9.29`, author, a clickable GitHub line, "Roles for everyone; only the host installs it" / "Players can join with vanilla Among Us") ([chapter 9](#9-pocketroles-settings-panel-in-the-gear-menu)).
 - Only **Classic** mode is supported (the mod does nothing in Hide n Seek / Seek Fools).
 
 [Chapter 26](#26-what-vanilla-players-see) lists exactly what vanilla players see.
@@ -666,7 +684,7 @@ Either way the layout is a **copy of the Steam game folder** with BepInEx and th
    3. Fetches `PocketRoles-<ver>.zip` from the latest GitHub release and puts everything in it in place (since v0.5.6 it also carries the complete 64-bit BepInEx; a `PocketRoles-<ver>.zip` left as a zip next to the launcher is used instead, so offline installs work).
    4. Creates the "PocketRoles Launcher" shortcut on the Desktop
 5. **Start Steam, then press "Launch"**. The first launch takes **1–2 minutes** to reach the title screen while BepInEx generates interop (if a black console window appears in between, do not close it).
-6. The PocketRoles panel on the right of the title screen and `PocketRoles v0.5.6` in the top-left corner mean you are done.
+6. The PocketRoles panel on the right of the title screen and `PocketRoles v0.5.7` in the top-left corner mean you are done.
 
 If a step fails, fix the cause (internet connection, Steam location …) and press "Install" again: finished steps are skipped and it resumes where it stopped. "Language" at the top right switches the launcher between Japanese / Chinese / English. The bundled `はじめに.txt` repeats these steps in the three languages.
 
@@ -676,7 +694,7 @@ If a step fails, fix the cause (internet connection, Steam location …) and pre
 2. Extract the BepInEx zip above into the copy (`winhttp.dll`, `doorstop_config.ini` and the `BepInEx\` folder end up next to `Among Us.exe`).
 3. **With Steam running**, start the copied `Among Us.exe` **once**. The first start generates `BepInEx\interop`, so the title screen takes **1–3 minutes** to appear. Close the game once you see it.
 4. Extract `PocketRoles-<ver>.zip` from GitHub Releases into the copy (it contains `BepInEx\plugins\PocketRoles.dll`, `BepInEx\PocketRoles\lang\*.json`, the READMEs, LICENSE and NOTICE. Since v0.5.6 it also carries the same 64-bit BepInEx as step 2, the `licenses` folder and `!README-64bit.txt`; overwriting is fine).
-5. Start `Among Us.exe` from the copy (not from the Steam library; keep Steam running). `PocketRoles v0.5.6` in the top-left corner and the PocketRoles panel in the right-hand window of the title screen mean the mod is loaded. `BepInEx\LogOutput.log` contains `PocketRoles v0.5.6 loaded`.
+5. Start `Among Us.exe` from the copy (not from the Steam library; keep Steam running). `PocketRoles v0.5.7` in the top-left corner and the PocketRoles panel in the right-hand window of the title screen mean the mod is loaded. `BepInEx\LogOutput.log` contains `PocketRoles v0.5.7 loaded`.
 
 The first start creates `BepInEx\config\jp.pocketroles.mod.cfg` (settings), `BepInEx\PocketRoles\lang\` (language files) and `BepInEx\PocketRoles\{hats,visors,nameplates,music,images}\` plus a `README.txt` (cosmetics). The permission files `Admin.txt` / `Moderator.txt` / `VIP.txt` / `Banlist.txt` are created in `BepInEx\PocketRoles\` when you first host a lobby. `deepl-key.txt` (only for DeepL) is a file you create yourself ([chapter 13](#13-languages-japanese--chinese--english)).
 
@@ -927,15 +945,15 @@ The big right-hand window of the main menu (where vanilla shows the Among Us log
 | Line | Content |
 |---|---|
 | Icon and "PocketRoles" | The embedded `PocketRoles-256.png` |
-| `v0.5.6 / Among Us 2026.9.29` | Mod version and supported game version |
+| `PocketRoles v0.5.7 / Among Us 2026.9.29` | Mod version and supported game version |
 | `by もみじちゃ` | `[Credits] Author` (omitted when empty) |
 | `GitHub: github.com/wakayamachannel/PocketRoles (click to open)` | `[Credits] RepoUrl`; clicking opens the browser (omitted when empty) |
 | "Roles for everyone; only the host installs it" / "Players can join with vanilla Among Us" | In the lobby language |
 | "New launcher: StarPocket Client (see the README)" (v0.5.6) | Only when StarPocket Client did not install the DLL (the old launcher, a zip by hand, your own build). It compares the fingerprint the Client wrote to `%LOCALAPPDATA%\StarPocket\Client\mod-origin.txt` with the SHA-256 of the loaded `PocketRoles.dll` and hides the line when they match. With no record, or one it cannot read, the line is shown (one extra line for a Client user does less harm than missing an old-launcher user). It reads only that one file, writes nothing and sends nothing |
 
 - Hidden while the Online / Account / Enter code / Game mode / Create game / Credits sub-menus are open; shown again on the main screen.
-- `[Credits] ShowInMenu = false` ("Show credits" in the settings tab, `/opt credits.show off`) removes the panel and the credit line.
-- If the panel cannot be built after a game UI change, the v0.2 credit line at the bottom right (`PocketRoles v0.5.6  © 2026 もみじちゃ` plus the URL) is shown instead, moved up so it never overlaps the vanilla version text.
+- `[Credits] ShowInMenu = false` ("Show credits" in the settings tab, `/opt credits.show off`) hides the panel, author and URL; the bottom-right version and red notices remain.
+- If the panel cannot be built after a game UI change, the v0.2 credit line at the bottom right (`PocketRoles v0.5.7  © 2026 もみじちゃ` plus the URL) is shown instead, moved up so it never overlaps the vanilla version text.
 - Nothing is transmitted (host screen only).
 
 ---
@@ -1947,7 +1965,7 @@ Trying the v0.4 tools:
 
 Trying the v0.4b features (PC + phone, about 10 minutes):
 
-1. **Title-screen panel**: the PC's main menu shows the PocketRoles panel on the right (icon, `v0.5.6 / Among Us 2026.9.29`, GitHub line); clicking the GitHub line opens the browser. It hides while the online menu is open and returns afterwards.
+1. **Title-screen panel**: the PC's main menu shows the PocketRoles panel on the right (icon, `PocketRoles v0.5.7 / Among Us 2026.9.29`, GitHub line); clicking the GitHub line opens the browser. It hides while the online menu is open and returns afterwards.
 2. **Settings tab**: in the lobby laptop "PocketRoles" is the top button and "Vanilla settings" expands the three vanilla buttons. Switch the Roles / Lobby / Chat / Looks / Host tools pages; hovering a "?" writes help into the left info box.
 3. **Welcome**: the phone's welcome arrives as 2 lines × 3 languages (the player's language first, then the two others) with the "Auto-translation is on …" line once at the end, and without the settings dump (`/cmd s` shows it).
 4. **Translation**: from the phone write something **in English** such as `Hello, can I be sheriff?` (with a Japanese or Chinese lobby language) → the PC shows `[訳] <name>: …` / `[译] …` with the translation. The phone receives "Display language switched to English. Type /cmd lang ja to switch back." and mod messages to the phone are in English from then on (auto-detect). Then write in the lobby language on the PC → the phone receives `[Tr] <host name>: …` in English (translate for players). `/cmd lang ja` switches back.
@@ -2350,7 +2368,7 @@ build.cmd
 - Another game folder: `build.cmd -p:GameDir="C:\path\to\Among Us"`
 - Target net6.0, C# latest, Nullable off, ImplicitUsings off; no NuGet game libraries, no Reactor.
 - `lang\*.json` and `assets\PocketRoles-256.png` (the title-screen icon) are embedded resources; the language files are written to `BepInEx\PocketRoles\lang\` on first start — edit the written files instead of rebuilding to change texts.
-- Verification: start `Among Us.exe` from the modded copy and check `PocketRoles v0.5.6 loaded` and the absence of Harmony patch errors in `BepInEx\LogOutput.log`.
+- Verification: start `Among Us.exe` from the modded copy and check `PocketRoles v0.5.7 loaded` and the absence of Harmony patch errors in `BepInEx\LogOutput.log`.
 
 Release zips: `powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <folder>` (`-SkipBuild` skips the build). It produces `dist\PocketRoles-<ver>.zip` (`BepInEx\plugins\PocketRoles.dll`, `BepInEx\PocketRoles\lang\*.json`, the three READMEs, LICENSE, NOTICE; since v0.5.6 also the contents of the BepInEx 6.0.0-be.735 win-x64 zip after checking its size and SHA-256 (all but `changelog.txt`), `licenses\` and `!README-64bit.txt`, with `BepInEx/plugins/PocketRoles.dll` always the last entry. Pass the BepInEx zip with `-BepZip`, or the script fetches it; `-GameDir` is the game folder the build reads), `dist\PocketRoles-Setup-<ver>.zip` (`PocketRolesLauncher.ps1`, `PocketRoles Launcher.cmd`, `assets\PocketRoles.ico`, `はじめに.txt`, the Aegis tray app `aegis\Aegis.ps1` / `Aegis.cmd` and the definitions `aegis\definitions.txt` / `definitions.txt.sig`; the developer's ban console is not included), the three source zips (`Source-BepInEx-6.0.0-be.735-5fef357.zip`, `Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`, `Source-UnityDoorstop-4.3.0.zip`; since v0.5.6: the sources of the LGPL parts BepInEx, Il2CppInterop and Unity Doorstop, copied from the folder given with `-SourceZipDir`; the script stops if a name, size or SHA-256 differs from the values written in it), `SHA256SUMS.txt` (the SHA-256 of the five zips above, 5 lines) and `SHA256SUMS.txt.sig`. The version comes from `<Version>` in `PocketRoles.csproj`. Since v0.5.5 the script ends by asking once for the signing key's password to sign `SHA256SUMS.txt` (`-NoSign` skips it, but that `dist` must not be published). A signed build (without `-NoSign`) always needs `-SourceZipDir <a folder holding only the three source zips>`; without it the script stops at the start before making anything (only a `-NoSign` test build may leave it out; its list then has just the 2 lines of the two zips, and that `dist` is never signed later either). **Attach all seven files to the GitHub release** (both zips, the three source zips, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig`); the launcher's "Check for updates" / "Install" find the latest version (they look for an asset named `PocketRoles-<ver>.zip`). The procedure is in `support/RELEASE-SIGNING.md`.
 

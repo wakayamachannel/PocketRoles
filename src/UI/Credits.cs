@@ -23,6 +23,7 @@ namespace PocketRoles.UI
         /// <summary>Frames left in which the text is re-asserted (a cloned translator/VersionShower could still reset it once).</summary>
         internal static int ReassertFrames;
         private static string _text;
+        internal static BoxCollider2D _urlBox;
 
         internal static string Url
         {
@@ -34,7 +35,7 @@ namespace PocketRoles.UI
             }
         }
 
-        internal static bool HasWarning => MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking);
+        internal static bool HasWarning => MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing);
 
         internal static string BuildText()
         {
@@ -49,13 +50,18 @@ namespace PocketRoles.UI
             if (Core.Game.VersionMismatch)
             {
                 string notice = Options.IgnoreVersionMismatch
-                    ? Lang.T("menu.status.mismatch.ignored", "非対応の Among Us（不一致を無視して動作中）", "Unsupported Among Us version (override is on)", "Among Us 版本不受支持（已忽略不匹配）")
-                    : Lang.T("menu.status.mismatch", "非対応の Among Us（MOD は停止中）", "Unsupported Among Us version (MOD stopped)", "Among Us 版本不受支持（MOD 已停止）");
+                    ? Lang.T("menu.status.mismatch.ignored", "PocketRoles: 非対応の Among Us（不一致を無視して動作中）", "PocketRoles: Unsupported Among Us version (override is on)", "PocketRoles：Among Us 版本不受支持（已忽略不匹配）")
+                    : Lang.T("menu.status.mismatch", "PocketRoles: 非対応の Among Us（MOD は停止中）", "PocketRoles: Unsupported Among Us version (mod disabled)", "PocketRoles：Among Us 版本不受支持（模组已禁用）");
                 line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
             }
             if (Net.UpdateFloor.Blocking)
             {
-                string notice = Lang.T("menu.status.update", "PocketRoles の更新が必要です（ランチャーの「更新を確認」）", "PocketRoles update required (check for updates in the launcher)", "需要更新 PocketRoles（在启动器中检查更新）");
+                string notice = Lang.T("menu.status.update", "PocketRoles のアップデートが必要です（ランチャーの「更新を確認」）", "PocketRoles update required (check for updates in the launcher)", "需要更新 PocketRoles（在启动器中检查更新）");
+                line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
+            }
+            if (Net.SelfScan.Refusing)
+            {
+                string notice = Lang.T("menu.status.refusing", "PocketRoles: この PC では部屋を作れません（理由は部屋を作る時の窓）", "PocketRoles: This PC cannot create a room (see the dialog when creating one)", "PocketRoles：此电脑无法创建房间（原因见创建房间时的窗口）");
                 line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
             }
             return line;
@@ -118,6 +124,8 @@ namespace PocketRoles.UI
             _text = BuildText();
             tmp.alignment = TextAlignmentOptions.BottomRight;
             tmp.enableWordWrapping = false;
+            tmp.enableAutoSizing = false;
+            tmp.overflowMode = TextOverflowModes.Overflow;
             tmp.richText = true;
             tmp.SetText(_text);
             try
@@ -162,12 +170,10 @@ namespace PocketRoles.UI
             try
             {
                 tmp.ForceMeshUpdate(false, false);
-                var b = tmp.bounds;
                 var box = go.AddComponent<BoxCollider2D>();
                 box.isTrigger = true;
-                Vector2 size = new Vector2(Mathf.Max(0.5f, b.size.x), Mathf.Max(0.2f, b.size.y));
-                box.size = size;
-                box.offset = new Vector2(b.center.x, b.center.y);
+                _urlBox = box;
+                UpdateUrlBounds(tmp);
                 var button = go.AddComponent<PassiveButton>();
                 button.Colliders = new Il2CppReferenceArray<Collider2D>(new Collider2D[] { box });
                 button.OnMouseOver = new UnityEvent();
@@ -179,6 +185,30 @@ namespace PocketRoles.UI
             {
                 PocketRolesPlugin.Logger.LogWarning($"Credits: click handler not attached ({e.Message})");
             }
+        }
+
+        // Bounds use only URL glyphs, never the warning lines. Recalculate after every text change.
+        internal static void UpdateUrlBounds(TextMeshPro tmp)
+        {
+            if (_urlBox == null) return;
+            _urlBox.enabled = false;
+            string url = Url;
+            int start = _text == null ? -1 : _text.IndexOf(url, StringComparison.Ordinal);
+            if (url.Length == 0 || start < 0 || MenuPanel.Visible || !Options.ShowCredits) return;
+            tmp.ForceMeshUpdate(false, false);
+            float left = float.MaxValue, right = float.MinValue, bottom = float.MaxValue, top = float.MinValue;
+            var info = tmp.textInfo;
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                var ch = info.characterInfo[i];
+                if (!ch.isVisible || ch.index < start || ch.index >= start + url.Length) continue;
+                left = Mathf.Min(left, ch.bottomLeft.x); right = Mathf.Max(right, ch.topRight.x);
+                bottom = Mathf.Min(bottom, ch.bottomLeft.y); top = Mathf.Max(top, ch.topRight.y);
+            }
+            if (left >= right || bottom >= top) return;
+            _urlBox.size = new Vector2(right - left, top - bottom);
+            _urlBox.offset = new Vector2((left + right) / 2f, (bottom + top) / 2f);
+            _urlBox.enabled = true;
         }
 
         internal static void OpenUrl()
@@ -202,7 +232,7 @@ namespace PocketRoles.UI
             // the main-menu info panel (MenuPanel) replaces this line while it is visible
             if (Root != null)
             {
-                bool show = MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking);
+                bool show = MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing);
                 if (Root.gameObject.activeSelf != show) Root.gameObject.SetActive(show);
                 if (!show) return;
             }
@@ -211,6 +241,7 @@ namespace PocketRoles.UI
             {
                 _text = text;
                 Label.SetText(text);
+                UpdateUrlBounds(Label);
             }
             if (ReassertFrames > 0) ReassertFrames--;
             Reposition();
@@ -226,6 +257,7 @@ namespace PocketRoles.UI
             {
                 Credits.Label = null;
                 Credits.Root = null;
+                Credits._urlBox = null;
                 // The version and local warnings remain visible even when optional credits are disabled.
                 Credits.Create(__instance);
             }

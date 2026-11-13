@@ -286,6 +286,8 @@ try {
     #   2026-10-03: -nodeReuse:false is an MSBuild switch `dotnet run` does not accept either; MSBUILDDISABLENODEREUSE=1 (set above) covers it.
     & $dotnet run --project $abiDir -c Release ('--property:GameDir=' + $GameDir) -- $GameDir $dll
     if ($LASTEXITCODE -ne 0) { throw '64bit のゲームで落ちるパッチがあります（上の NG の行）。そのパッチ先を付け替えてから、もう一度実行してください' }
+    & $dotnet run --project (Join-Path $root 'tools\ClientHintTests') -c Release -p:UseSharedCompilation=false
+    if ($LASTEXITCODE -ne 0) { throw 'ClientHintTests に失敗しました' }
 }
 finally {
     Stop-BuildServers   # the last use of dotnet in this script: MSBuild nodes and VBCSCompiler go now, whatever happened above

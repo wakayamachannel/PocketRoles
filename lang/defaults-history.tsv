@@ -4,7 +4,7 @@
 # replaced. Lang.Load gives a host's BepInEx/PocketRoles/lang/<file> the new default only where the text is still one
 # of these (replaced after the generation that file last got, BepInEx/PocketRoles/lang/defaults-applied.txt); a text
 # the host wrote is never touched.
-generation	10
+generation	11
 # file	key	generation	hash
 en.json	about.compat.1	1	3abb97425674abfb
 en.json	about.compat.1	1	9591740a618289ae
@@ -144,6 +144,8 @@ en.json	me.state	1	1538ad75f7acc599
 en.json	me.state.none	1	c83da9c3251d3dd1
 en.json	me.usage	1	16a06a58d774270c
 en.json	me.usage	1	bef1abfd4cdec975
+en.json	menu.status.mismatch	11	4bf0f7bf4f932e6c
+en.json	menu.status.mismatch.ignored	11	925fb350aa8cc8b5
 en.json	ng.usage	1	dc563a0508e93828
 en.json	ng.warn	1	eb1f2720f026a695
 en.json	ng.warn.left	1	a72774e720750498
@@ -167,6 +169,7 @@ en.json	opt.tip.anticheat.remoterules	1	f096bf40a0f30467
 en.json	opt.tip.anticheat.sharedbans	1	013e203c24836ec1
 en.json	opt.tip.chat.welcomeall	1	6f6cfd63ddffac61
 en.json	opt.tip.chat.welcomesettings	1	0596804d6412793d
+en.json	opt.tip.credits.show	11	7512b12c87b5b5cd
 en.json	opt.tip.guide.autoreg	1	9711f7f04e4a58ec
 en.json	opt.tip.guide.autoreg	1	bba68cc9aaba5819
 en.json	opt.tip.lang	1	c6fa48f7f198339c
@@ -336,6 +339,9 @@ ja.json	me.usage	1	41b93e0b0a073d94
 ja.json	me.usage	1	8fea8f6d3a0b58d3
 ja.json	menu.panel.desc1	1	70dc9c1f3f8e8842
 ja.json	menu.panel.desc2	1	52f0803f6d909463
+ja.json	menu.status.mismatch	11	656da7247d2f9efd
+ja.json	menu.status.mismatch.ignored	11	53270c0f8f10d79a
+ja.json	menu.status.update	11	e4ba9e958512f70e
 ja.json	ng.usage	8	618056920d78535b
 ja.json	ng.usage	1	f7ccd4a3bb7e274c
 ja.json	opt.compat	1	0dd0cac07f6673cc
@@ -355,6 +361,7 @@ ja.json	opt.tip.anticheat.remoterules	8	63ef4cbb03f6d10c
 ja.json	opt.tip.anticheat.sharedbans	1	baf214122ee93bb9
 ja.json	opt.tip.chat.welcomeall	1	09334c541883d887
 ja.json	opt.tip.chat.welcomesettings	1	c0587077a305b86f
+ja.json	opt.tip.credits.show	11	02a3007aeefa47df
 ja.json	opt.tip.guide.autoreg	1	1af2f35a2d7689ac
 ja.json	opt.tip.guide.autoreg	1	6b01fc3ca7f8fc39
 ja.json	opt.tip.lang	1	763cd02789d9a4a0
@@ -696,6 +703,8 @@ zh-CN.json	me.usage	1	c8fc4cc9c8ecc68d
 zh-CN.json	me.usage	1	f1308d31307589e0
 zh-CN.json	menu.panel.desc1	1	aebea3f5fbddd45a
 zh-CN.json	menu.panel.desc2	1	aa03a56b7b196220
+zh-CN.json	menu.status.mismatch	11	8289efed95e89e84
+zh-CN.json	menu.status.mismatch.ignored	11	d76a06058b7982da
 zh-CN.json	next.cap	1	30ed363c0ff7c435
 zh-CN.json	next.cycle.none	1	01f76777e230440f
 zh-CN.json	next.state	1	b0d5fd829c5673c7
@@ -786,6 +795,7 @@ zh-CN.json	opt.tip.arsonist.vent	5	3af08c613c17dcfd
 zh-CN.json	opt.tip.arsonist.vent	1	c2f56ba5260c221c
 zh-CN.json	opt.tip.chat.welcomeall	1	64948e86024bdffb
 zh-CN.json	opt.tip.chat.welcomesettings	1	bd26470ab75310e0
+zh-CN.json	opt.tip.credits.show	11	237f087ea6b0584f
 zh-CN.json	opt.tip.evilhawk.vision	1	b3b78ee8a89fd5f8
 zh-CN.json	opt.tip.evilnekomata.announce	1	0ef8a1a6b4ef8937
 zh-CN.json	opt.tip.evilnekomata.excludeimp	3	6f4e7871da0dbe7a

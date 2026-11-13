@@ -143,6 +143,13 @@ internal static class Program
             Check(scenario + ": 警告", MenuStatusCore.HasWarning(mismatch, update) == (mismatch || update));
             Check(scenario + ": 右下の表示", MenuStatusCore.ShowLine(panel, mismatch, update) == (!panel || mismatch || update));
             Check(scenario + ": 代わりの版", MenuStatusCore.ShowVersion(panel) == !panel);
+            foreach (bool refusing in new[] { false, true })
+            {
+                bool shown = MenuStatusCore.ShowLine(panel, mismatch, update, refusing);
+                bool hidden = MenuStatusCore.HidesLine(panel, mismatch, update, refusing);
+                Check(scenario + ", refusing=" + refusing + ": 表示と非表示が矛盾しない", shown == !hidden);
+                Check(scenario + ", refusing=" + refusing + ": 警告", MenuStatusCore.HasWarning(mismatch, update, refusing) == (mismatch || update || refusing));
+            }
         }
         if (repo != null)
         {
@@ -152,6 +159,13 @@ internal static class Program
             string project = File.ReadAllText(Path.Combine(repo, "PocketRoles.csproj"), Encoding.UTF8);
             Check("版の行が新しい名前付きの鍵と実際の版を使う", menu.Contains("menu.panel.version.named") && menu.Contains("PocketRolesPlugin.Version, PocketRolesPlugin.SupportedGameVersion"));
             Check("パネルの版行に失敗したら代わりの表示へ", menu.Contains("version line could not be created"));
+            Check("Refresh と重なり回避で共通の非表示判定を使う", Regex.Matches(menu, @"MenuStatusCore\.HidesLine\(Visible, Core\.Game\.VersionMismatch, Net\.UpdateFloor\.Blocking, Net\.SelfScan\.Refusing\)").Count == 2);
+            Check("LateTick が共通の表示判定を使う", credits.Contains("MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)"));
+            Check("警告に SelfScan を含める", credits.Contains("MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)") && credits.Contains("if (Net.SelfScan.Refusing)"));
+            int startPatch = credits.IndexOf("class UI_CreditsMainMenuStartPatch", StringComparison.Ordinal);
+            int latePatch = credits.IndexOf("class UI_CreditsMainMenuLateUpdatePatch", StringComparison.Ordinal);
+            string startBody = startPatch >= 0 && latePatch > startPatch ? credits.Substring(startPatch, latePatch - startPatch) : "";
+            Check("Start は ShowCredits で早期 return しない", startBody.Contains("Credits.Create(__instance)") && !startBody.Contains("return;") && !startBody.Contains("ShowCredits"));
             Check("不一致と更新の両方を別々に表示", credits.Contains("if (Core.Game.VersionMismatch)") && credits.Contains("if (Net.UpdateFloor.Blocking)"));
             Check("不一致の無視を区別し赤色で表示", credits.Contains("Options.IgnoreVersionMismatch") && credits.Contains("<color=#ff4040>"));
             Check("版番号は両方 0.5.7", plugin.Contains("public const string Version = \"0.5.7\";") && project.Contains("<Version>0.5.7</Version>"));
@@ -160,6 +174,12 @@ internal static class Program
                 var table = ReadTable(Path.Combine(repo, "lang", file));
                 foreach (string key in new[] { "menu.panel.version.named", "menu.status.mismatch", "menu.status.mismatch.ignored", "menu.status.update" })
                     Check(file + ": " + key, table.TryGetValue(key, out string value) && !string.IsNullOrWhiteSpace(value));
+                foreach (string key in new[] { "menu.status.mismatch", "menu.status.mismatch.ignored", "menu.status.update", "menu.status.refusing" })
+                {
+                    var match = Regex.Match(credits, "Lang\\.T\\(\"" + Regex.Escape(key) + "\",\\s*\"([^\"]*)\",\\s*\"([^\"]*)\",\\s*\"([^\"]*)\"\\)");
+                    int group = file == "ja.json" ? 1 : file == "en.json" ? 2 : 3;
+                    Check(file + ": " + key + " とソースが一致", match.Success && table.TryGetValue(key, out string text) && text == match.Groups[group].Value);
+                }
                 string version = table["menu.panel.version.named"];
                 Check(file + ": 版は名前と変数を含む", version.Contains("PocketRoles v{0}") && version.Contains("{1}"));
             }
