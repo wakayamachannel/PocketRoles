@@ -126,7 +126,7 @@ namespace PocketRoles.Net
         /// aegis/definitions.txt this mod is released with: build-release.ps1 refuses a release where they differ, and
         /// tools/sign-definitions.ps1 refuses to sign a version below it.
         /// </summary>
-        internal const int MinDefinitionsVersion = 5;
+        internal const int MinDefinitionsVersion = 6;
         private const int MaxChars = 64 * 1024;   // the tray app's cap too
         private const int MaxRuleLines = 200;
         private const int HttpTimeoutSeconds = 8;
