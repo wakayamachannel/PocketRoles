@@ -3560,20 +3560,18 @@ function Invoke-LauncherSelfTest {
                 $script:Fix3laMessages = @(); $script:Fix3laLater = 0
                 $install = -not (Invoke-Install) -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error')))
                 $script:Fix3laMessages = @(); $script:Fix3laLater = 0
-                $repair = -not (Invoke-RepairButton $false) -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error')))
-                $script:Fix3laMessages = @(); $script:Fix3laLater = 0
+
                 $bep = -not (Step-BepInEx) -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error')))
                 $script:Fix3laMessages = @(); $script:Fix3laLater = 0
                 $oldInstalled = $script:Installed; $oldDev = $script:DevMode; $oldNeedsUpdate = $script:NeedsUpdate
                 $script:Installed = $true; $script:DevMode = $false; $script:NeedsUpdate = $false
                 try { Invoke-Launch } finally { $script:Installed = $oldInstalled; $script:DevMode = $oldDev; $script:NeedsUpdate = $oldNeedsUpdate }
                 $launch = $script:Fix3laLater -eq 0 -and @($script:Fix3laMessages | Where-Object { $_ -eq (T 'in_ini_read_error') }).Count -eq 1
-                return @($install, $repair, $bep, $launch)
+                return @($install, $bep, $launch)
             }
             & $check $iniCases[0] ('FIX3la: headless install stops on unreadable ini ' + $language)
-            & $check $iniCases[1] ('FIX3la: repair button stops on unreadable ini ' + $language)
-            & $check $iniCases[2] ('FIX3la: BepInEx reinstall stops on unreadable ini ' + $language)
-            & $check $iniCases[3] ('FIX3la: launch stops on unreadable ini ' + $language)
+            & $check $iniCases[1] ('FIX3la: BepInEx reinstall stops on unreadable ini ' + $language)
+            & $check $iniCases[2] ('FIX3la: launch stops on unreadable ini ' + $language)
             $lateCases = & {
                 function Game-Running { return $false }
                 function Log([string]$message) { $script:Fix3laMessages += $message }
@@ -3672,6 +3670,41 @@ function Invoke-LauncherSelfTest {
             [IO.File]::Copy($validMod, (Join-Path $zipPlugins 'PocketRoles.dll'), $true)
             $oldZip = Join-Path $script:Cache 'old.zip'
             [IO.Compression.ZipFile]::CreateFromDirectory($zipSource, $oldZip)
+            # A pending repair uses a local ZIP and reaches its ini entry after extracting a harmless file.
+            $repairReadZip = Join-Path $script:Cache 'PocketRoles-0.5.7.zip'
+            $za = [IO.Compression.ZipFile]::Open($repairReadZip, [IO.Compression.ZipArchiveMode]::Create)
+            try {
+                $entry = $za.CreateEntry('repair-before-ini.txt'); $writer = New-Object IO.StreamWriter($entry.Open()); try { $writer.Write('extracted') } finally { $writer.Dispose() }
+                $entry = $za.CreateEntry('doorstop_config.ini'); $writer = New-Object IO.StreamWriter($entry.Open()); try { $writer.Write('replacement') } finally { $writer.Dispose() }
+                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $validMod, 'BepInEx/plugins/PocketRoles.dll')
+            } finally { $za.Dispose() }
+            $savedLang3ma = $script:Lang
+            foreach ($language in @('ja', 'en', 'zh-CN')) {
+                $script:Lang = $language
+                $repairReadCase = & {
+                    function Game-Running { return $false }
+                    function Find-LocalModZip { return $repairReadZip }
+                    function Read-DoorstopIni { $script:Fix3maReads++; throw 'simulated ini read failure' }
+                    function Log([string]$message) { $script:Fix3maMessages += $message }
+                    function Update-State { $script:Fix3maLater++ }
+                    function Finish-ModInstall { $script:Fix3maLater++; return $true }
+                    function Get-Text { $script:Fix3maLater++; throw 'network forbidden' }
+                    function Download-File { $script:Fix3maLater++; throw 'network forbidden' }
+                    function Start-Process { $script:Fix3maLater++; throw 'launch forbidden' }
+                    function Step-CopyGame { $script:Fix3maLater++; throw 'copy forbidden' }
+                    $script:Fix3maMessages = @(); $script:Fix3maReads = 0; $script:Fix3maLater = 0
+                    [void][IO.Directory]::CreateDirectory($script:Modded)
+                    $ini = Join-Path $script:Modded 'doorstop_config.ini'
+                    [IO.File]::WriteAllText($ini, 'original ini')
+                    [IO.File]::WriteAllText((Get-ModExtractionMarkerPath), 'MOD extraction in progress')
+                    $pendingBefore = Test-ModExtractionPending
+                    $result = Invoke-RepairButton $false
+                    return (-not $result -and $pendingBefore -and (Test-ModExtractionPending) -and $script:Fix3maReads -eq 1 -and $script:Fix3maLater -eq 0 -and [IO.File]::ReadAllText($ini) -eq 'original ini' -and [IO.File]::ReadAllText((Join-Path $script:Modded 'repair-before-ini.txt')) -eq 'extracted' -and @($script:Fix3maMessages | Where-Object { $_.Contains((T 'in_ini_read_error')) }).Count -eq 1)
+                }
+                & $check $repairReadCase ('FIX3ma: pending repair stops during local ZIP ini read ' + $language)
+            }
+            $script:Lang = $savedLang3ma
+            [IO.File]::Delete($repairReadZip)
             $unknownZip = Join-Path $script:Cache 'unknown.zip'
             $za = [IO.Compression.ZipFile]::Open($unknownZip, [IO.Compression.ZipArchiveMode]::Create)
             try { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $p64, 'BepInEx/plugins/PocketRoles.dll') } finally { $za.Dispose() }

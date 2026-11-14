@@ -1135,14 +1135,24 @@ namespace PocketRoles.Net
             }
 
             bool IsSeparator(char c) => c == '\\' || c == '/';
+            bool IsPathEnd(int end)
+            {
+                if (end == text.Length || IsSeparator(text[end])) return true;
+                for (int i = end; i < text.Length; i++)
+                {
+                    char c = text[i];
+                    if (char.IsWhiteSpace(c) || c == '>' || c == '|' || c == '"' || c == '\'') return true;
+                    if (!char.IsPunctuation(c) || c == '_' || c == '-') return false;
+                }
+                return true;
+            }
             bool Matches(string candidate, int position)
             {
                 if (string.IsNullOrEmpty(candidate) || candidate.Length > text.Length - position
                     || string.Compare(text, position, candidate, 0, candidate.Length, StringComparison.OrdinalIgnoreCase) != 0) return false;
                 int end = position + candidate.Length;
                 return candidate.Length >= 3 || (position > 0 && IsSeparator(text[position - 1])
-                    && (end == text.Length || IsSeparator(text[end]) || char.IsWhiteSpace(text[end])
-                        || char.IsPunctuation(text[end]) && text[end] != '_' && text[end] != '-'));
+                    && IsPathEnd(end));
             }
 
             var result = new StringBuilder();

@@ -137,6 +137,15 @@ public static class TestScan {
 
         check("短い両名を道の末尾で伏せ、通常の文や名前の一部は残す", RedactNames("D:\\ab /xy \"C:\\AB\" (/XY) /ab. /xy, /ab_suffix /xy-more ab xy", @"C:\Users\ab", "xy") == "D:\\<USER> /<USER> \"C:\\<USER>\" (/<USER>) /<USER>. /<USER>, /ab_suffix /xy-more ab xy", null);
         check("短い両名を文字列末尾でも伏せる", RedactNames(@"D:\ab", @"C:\Users\ab", "xy") == @"D:\<USER>" && RedactNames("/xy", @"C:\Users\ab", "xy") == "/<USER>", null);
+        foreach (var names in new[] { (Folder: "ab", Account: "xy"), (Folder: "a", Account: "z") })
+        foreach (string name in new[] { names.Folder, names.Account })
+        {
+            foreach (string ending in new[] { ">", "|", ")", "]", "}", ").", ")]", "\"", "'", " ", "\n", ".", ",", "!", "。", "" })
+                check("短い両名の道の末尾と囲み " + name + " " + ending, RedactNames("<D:\\" + name + ending, @"C:\Users\" + names.Folder, names.Account) == "<D:\\<USER>" + ending, null);
+            foreach (string suffix in new[] { ".txt", ".tar.gz", ",file", ")file", ").txt", "]file", "}file", "_suffix", "-more", "7" })
+                check("短い両名をファイル名の一部では伏せない " + name + suffix, RedactNames("D:\\" + name + suffix, @"C:\Users\" + names.Folder, names.Account) == "D:\\" + name + suffix, null);
+            check("短い両名を道の区切りの間で伏せる " + name, RedactNames("D:\\" + name + "\\file", @"C:\Users\" + names.Folder, names.Account) == @"D:\<USER>\file", null);
+        }
         const string user = "FixturePerson837";
         const string profile = @"C:\Users\FixturePerson837";
         const string path = @"C:\Users\FixturePerson837\AppData\Roaming\x\EvilMenu.dll";
