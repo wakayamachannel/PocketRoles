@@ -64,8 +64,9 @@ $script:MailHost    = 'pocketroles.report+host@gmail.com'   # v0.5.5: hosts and 
 $script:Here     = Split-Path -Parent $MyInvocation.MyCommand.Path
 $script:Desktop  = if ($DesktopDir) { $DesktopDir } else { [Environment]::GetFolderPath('Desktop') }
 $script:Src      = if ($SourceDir) { $SourceDir } else { $script:Here }
-$script:DevMode  = (-not $Friend) -and (Test-Path (Join-Path $script:Src 'PocketRoles.csproj'))
-if ($GameDir) { $script:Modded = $GameDir }
+$script:DevMode  = ($Action -ne 'SelfTest') -and (-not $Friend) -and (Test-Path (Join-Path $script:Src 'PocketRoles.csproj'))
+if ($Action -eq 'SelfTest') { $script:Modded = Join-Path $env:TEMP 'PocketRolesLauncherSelfTest-placeholder' }
+elseif ($GameDir) { $script:Modded = $GameDir }
 elseif ($env:POCKETROLES_GAMEDIR) { $script:Modded = $env:POCKETROLES_GAMEDIR }
 elseif ($script:DevMode) {
     $script:Modded = Join-Path (Split-Path -Parent $script:Src) 'Among Us PocketRoles'
@@ -174,6 +175,9 @@ $script:Strings = @{
     in_mod_skip = 'PocketRoles {0} は導入済み — スキップ'
     in_ini_kept = '既存の doorstop_config.ini を保持しました。'
     in_ini_backup = '読み込めない doorstop_config.ini を {0} に退避しました。'
+    in_ini_read_error = 'doorstop_config.ini を読めません。ゲームなどを閉じてからもう一度お試しください。'
+    in_repair_old = '手元の zip v{0} は入っていた版または保存済みの版 v{1} より古いです。この版をインストールしますか？'
+    in_local_mismatch = 'zip の名前と DLL の版が一致しないため、使いません: {0}'
     in_local_old = '手元の zip は v{0} で、最新版 v{1} より古いです。この版をインストールしますか？'
     in_local_unknown = '手元の zip の版を確認できないため、インストールしません: {0}'
     in_mod_local = 'ランチャーと同じフォルダの zip を使います: {0}'
@@ -183,7 +187,7 @@ $script:Strings = @{
     la_mod_repair_friend = 'MOD の展開が途中で止まりました。手元の PocketRoles-<版>.zip をランチャーと同じフォルダに置き、「インストール」を押して入れ直してください。オフラインでもできます。'
     la_mod_repair_dev = 'MOD の展開が途中で止まりました。手元の PocketRoles-<版>.zip をランチャーと同じフォルダに置き、「GitHub の更新を確認」を押して入れ直してください。オフラインでもできます。'
     v_mod_repair = 'MOD の入れ直しが必要'
-    in_mod_invalid = 'PocketRoles.dll が壊れているか版が違います。「インストール」で入れ直してください。'
+    in_mod_invalid = 'PocketRoles.dll が壊れているか版が違います。「{0}」で入れ直してください。'
     in_mod_done = 'PocketRoles {0} を配置しました'
     in_cfg_lang = 'PocketRoles の言語をランチャーと同じ {0} にしました（ゲーム内の /lang で変更できます）'
     in_step4 = '[4/5] ショートカットと起動用ファイルを作成...'
@@ -360,6 +364,9 @@ $script:Strings = @{
     in_mod_skip = 'PocketRoles {0} 已安装 — 跳过'
     in_ini_kept = '已保留现有的 doorstop_config.ini。'
     in_ini_backup = '无法加载的 doorstop_config.ini 已备份为 {0}。'
+    in_ini_read_error = '无法读取 doorstop_config.ini。请关闭游戏等程序后重试。'
+    in_repair_old = '本地 zip v{0} 比已安装或保存的版本 v{1} 旧。要安装此版本吗？'
+    in_local_mismatch = 'zip 文件名与 DLL 的版本不一致，不会使用: {0}'
     in_local_old = '本地 zip 为 v{0}，比最新版 v{1} 旧。要安装此版本吗？'
     in_local_unknown = '无法确认本地 zip 的版本，因此不会安装: {0}'
     in_mod_local = '使用启动器同目录下的 zip: {0}'
@@ -369,7 +376,7 @@ $script:Strings = @{
     la_mod_repair_friend = 'MOD 解压未完成。请将本地 PocketRoles-<版本>.zip 放在启动器同一文件夹，点击“安装”重新安装；离线也可以。'
     la_mod_repair_dev = 'MOD 解压未完成。请将本地 PocketRoles-<版本>.zip 放在启动器同一文件夹，点击“检查 GitHub 更新”重新安装；离线也可以。'
     v_mod_repair = '需要重新安装 MOD'
-    in_mod_invalid = 'PocketRoles.dll 已损坏或版本不符。请点击“安装”重新安装。'
+    in_mod_invalid = 'PocketRoles.dll 已损坏或版本不符。请点击“{0}”重新安装。'
     in_mod_done = '已安装 PocketRoles {0}'
     in_cfg_lang = '已将 PocketRoles 的语言设为与启动器相同的 {0}（可在游戏中用 /lang 更改）'
     in_step4 = '[4/5] 创建快捷方式和启动文件...'
@@ -546,6 +553,9 @@ $script:Strings = @{
     in_mod_skip = 'PocketRoles {0} already installed — skipped'
     in_ini_kept = 'Kept the existing doorstop_config.ini.'
     in_ini_backup = 'Backed up the unusable doorstop_config.ini as {0}.'
+    in_ini_read_error = 'Could not read doorstop_config.ini. Close the game and other programs, then try again.'
+    in_repair_old = 'The local zip v{0} is older than the installed or saved version v{1}. Install this version?'
+    in_local_mismatch = 'The zip filename and DLL versions do not match, so it will not be used: {0}'
     in_local_old = 'The local zip is v{0}, older than the latest v{1}. Install this version?'
     in_local_unknown = 'The local zip version could not be verified, so it will not be installed: {0}'
     in_mod_local = 'Using the zip next to the launcher: {0}'
@@ -555,7 +565,7 @@ $script:Strings = @{
     la_mod_repair_friend = 'MOD extraction was interrupted. Put a local PocketRoles-<version>.zip next to the launcher and press “Install” to reinstall, even offline.'
     la_mod_repair_dev = 'MOD extraction was interrupted. Put a local PocketRoles-<version>.zip next to the launcher and press “Check GitHub release” to reinstall, even offline.'
     v_mod_repair = 'MOD needs reinstalling'
-    in_mod_invalid = 'PocketRoles.dll is damaged or has the wrong version. Press Install to reinstall it.'
+    in_mod_invalid = 'PocketRoles.dll is damaged or has the wrong version. Press “{0}” to reinstall it.'
     in_mod_done = 'PocketRoles {0} installed'
     in_cfg_lang = 'PocketRoles will use the launcher''s language, {0} (change it in the game with /lang)'
     in_step4 = '[4/5] Creating the shortcut and launch files...'
@@ -767,6 +777,7 @@ function Load-State {
 }
 function Get-ModExtractionMarkerPath { return (Join-Path $script:Modded 'pocketroles-mod-extracting.txt') }
 function Test-ModExtractionPending { return (Test-Path -LiteralPath (Get-ModExtractionMarkerPath)) }
+function Get-ModInvalidMessage { return (T 'in_mod_invalid' $(if ($script:DevMode) { T 'btn_ghcheck' } else { T 'btn_install' })) }
 function Get-ModRepairMessage { if ($script:DevMode) { return (T 'la_mod_repair_dev') } else { return (T 'la_mod_repair_friend') } }
 function Test-InstalledModDll {
     if (Test-ModExtractionPending) { return $false }
@@ -931,11 +942,23 @@ function Test-ZipHas([string]$zip, [string]$entry) {
 # Check only the values required by UnityDoorstop; other user settings are preserved.
 function Read-DoorstopIni([string]$path) {
     $utf8 = New-Object Text.UTF8Encoding($false, $true)
-    return [IO.File]::ReadAllText($path, $utf8)
+    try { return [IO.File]::ReadAllText($path, $utf8) } catch {
+        $cause = $_.Exception
+        while ($cause.InnerException) { $cause = $cause.InnerException }
+        if ($cause -is [Text.DecoderFallbackException]) { return $null }
+        throw
+    }
 }
 function Test-DoorstopIni([string]$path, [string]$zip = '') {
+    try { $text = Read-DoorstopIni $path } catch {
+        $cause = $_.Exception
+        while ($cause.InnerException) { $cause = $cause.InnerException }
+        if ($cause -is [IO.FileNotFoundException] -or $cause -is [IO.DirectoryNotFoundException]) { return $null }
+        $script:IniReadFailed = $true
+        throw (T 'in_ini_read_error')
+    }
+    if ($null -eq $text) { return $false }
     try {
-        $text = Read-DoorstopIni $path
         $section = ''; $enabled = $null; $target = $null
         foreach ($line in ($text -split "`r?`n")) {
             $line = $line.Trim()
@@ -1002,10 +1025,13 @@ function Expand-ZipOver([string]$zip, [string]$dest, [string[]]$skip, [string]$o
             $full = [IO.Path]::GetFullPath((Join-Path $destFull $rel))
             if (-not $full.StartsWith($destFull, [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid zip entry path' }
             if ($protectedPath -and $full -ieq $protectedPath) { throw 'ZIP contains the MOD extraction marker' }
-            if ($full -ieq (Join-Path $destFull 'doorstop_config.ini') -and [IO.File]::Exists($full)) {
-                if (Test-DoorstopIni $full $zip) { Log (T 'in_ini_kept'); continue }
-                $backup = Backup-DoorstopIni $full
-                Log (T 'in_ini_backup' (Split-Path -Leaf $backup))
+            if ($full -ieq (Join-Path $destFull 'doorstop_config.ini')) {
+                $iniState = Test-DoorstopIni $full $zip
+                if ($iniState -eq $true) { Log (T 'in_ini_kept'); continue }
+                if ($null -ne $iniState) {
+                    $backup = Backup-DoorstopIni $full
+                    Log (T 'in_ini_backup' (Split-Path -Leaf $backup))
+                }
             }
             Ensure-Dir (Split-Path -Parent $full)
             [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $full, $true)
@@ -1061,14 +1087,23 @@ function Find-LocalModZip {
 # Only this launcher's version-reading folders are removed; never expose a user's path in the log.
 function Remove-ZipVersionDirectory([string]$path) { [IO.Directory]::Delete($path, $true) }
 function Clear-ZipVersionDirectory([string]$path) {
-    try { if ([IO.Directory]::Exists($path)) { Remove-ZipVersionDirectory $path } }
+    try {
+        if (-not [IO.Directory]::Exists($path)) { return }
+        $dir = Get-Item -LiteralPath $path -Force -ErrorAction Stop
+        if (($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { return }
+        $marker = Join-Path $path '.pocketroles-zip-version-owner'
+        if (-not [IO.File]::Exists($marker)) { return }
+        $file = Get-Item -LiteralPath $marker -Force -ErrorAction Stop
+        if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0 -or [IO.File]::ReadAllText($marker) -cne 'PocketRolesLauncher zip version temporary directory v1') { return }
+        Remove-ZipVersionDirectory $path
+    }
     catch { Log-Quiet 'local zip version: could not remove temporary folder in cache' }
 }
 
 # Serialize version reads so a later read can safely retry even a recently abandoned folder.
 function Get-LocalModZipVersion([string]$zip) {
     $tempDir = Join-Path $script:Cache ('PocketRolesZipVersion-' + [Guid]::NewGuid().ToString('N'))
-    $mutex = $null; $locked = $false
+    $mutex = $null; $locked = $false; $owned = $false
     try {
         $mutex = New-Object Threading.Mutex($false, 'Local\PocketRolesLauncher.zipversion')
         try { $locked = $mutex.WaitOne([TimeSpan]::FromSeconds(10)) } catch [Threading.AbandonedMutexException] { $locked = $true }
@@ -1077,7 +1112,10 @@ function Get-LocalModZipVersion([string]$zip) {
         foreach ($old in [IO.Directory]::GetDirectories($script:Cache, 'PocketRolesZipVersion-*')) {
             if ([IO.Path]::GetFileName($old) -match '^PocketRolesZipVersion-[0-9a-f]{32}$') { Clear-ZipVersionDirectory $old }
         }
+        if ([IO.Directory]::Exists($tempDir)) { return $null }
         [void][IO.Directory]::CreateDirectory($tempDir)
+        $owner = [IO.File]::Open((Join-Path $tempDir '.pocketroles-zip-version-owner'), [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+        try { $bytes = [Text.Encoding]::ASCII.GetBytes('PocketRolesLauncher zip version temporary directory v1'); $owner.Write($bytes, 0, $bytes.Length); $owned = $true } finally { $owner.Dispose() }
         $za = [IO.Compression.ZipFile]::OpenRead($zip)
         try {
             $entries = @($za.Entries | Where-Object { ($_.FullName -replace '\\', '/') -ieq 'BepInEx/plugins/PocketRoles.dll' })
@@ -1088,7 +1126,7 @@ function Get-LocalModZipVersion([string]$zip) {
         if (-not (Test-ModDll $dll)) { return $null }
         return (Normalize-Version (Get-DllVersionString $dll))
     } catch { return $null } finally {
-        if ($locked) { Clear-ZipVersionDirectory $tempDir; $mutex.ReleaseMutex() }
+        if ($locked) { if ($owned) { Clear-ZipVersionDirectory $tempDir }; $mutex.ReleaseMutex() }
         if ($mutex) { $mutex.Dispose() }
     }
 }
@@ -1111,7 +1149,7 @@ function Install-ModZip([string]$zip, [string]$expected = '') {
         if ($hasBep) { Clear-BepMarker }
         $n = Expand-ZipOver $zip $script:Modded @('BepInEx\config\', 'BepInEx\pocketroles-bep-complete.txt') '' $marker
         if ($hasBep -and -not (Complete-BepExtraction 0)) { Log (T 'la_bep_repair'); return $false }
-        if (-not (Test-ModZipContents $zip $script:DllPath)) { Log (T 'in_mod_invalid'); return $false }
+        if (-not (Test-ModZipContents $zip $script:DllPath)) { Log (Get-ModInvalidMessage); return $false }
         if (-not (Finish-ModInstall $expected)) { return $false }
         [IO.File]::Delete($marker)
         if (Test-ModExtractionPending) { throw 'MOD extraction marker could not be cleared' }
@@ -1154,7 +1192,7 @@ function Save-AegisFingerprint {
 }
 
 function Finish-ModInstall([string]$expected = '') {
-    if (-not (Test-ModDll $script:DllPath $expected)) { Log (T 'in_mod_invalid'); return $false }
+    if (-not (Test-ModDll $script:DllPath $expected)) { Log (Get-ModInvalidMessage); return $false }
     $old = Join-Path $script:Modded 'BepInEx\plugins\HostRoles.dll'
     if (Test-Path $old) { Remove-FileQuiet $old; Log 'HostRoles.dll (old plugin) removed' }
     $v = Get-DllVersionString $script:DllPath
@@ -1290,7 +1328,7 @@ function Clear-BepMarker {
 function Get-BepFilesDecision {
     $dll = Join-Path $script:Modded 'winhttp.dll'
     $core = Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll'
-    return (Get-BepDecision (Get-ProductVer $core) ([IO.File]::Exists($dll)) (Get-PeArch $dll) (Test-DoorstopIni (Join-Path $script:Modded 'doorstop_config.ini')) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')))
+    return (Get-BepDecision (Get-ProductVer $core) ([IO.File]::Exists($dll)) (Get-PeArch $dll) ([bool](Test-DoorstopIni (Join-Path $script:Modded 'doorstop_config.ini'))) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')))
 }
 function Complete-BepExtraction([int]$failures) {
     if ((Get-PeArch (Join-Path $script:Modded 'winhttp.dll')) -ne '64') { return $false }
@@ -1468,10 +1506,23 @@ function Repair-PendingMod {
     if (-not $local) { Log (Get-ModRepairMessage); return $false }
     $version = Get-LocalModZipVersion $local
     if (-not $version) { Log (T 'in_local_unknown' $local); return $false }
+    $nameVersion = Normalize-Version ([IO.Path]::GetFileName($local))
+    if (-not $nameVersion -or $nameVersion -ne $version) { Log (T 'in_local_mismatch' (Split-Path -Leaf $local)); return $false }
+    $installed = if (Test-ModDll $script:DllPath) { Normalize-Version (Get-DllVersionString $script:DllPath) } else { $null }
+    $state = Load-State
+    $saved = if ($state -and $state.modVersion) { Normalize-Version ([string]$state.modVersion) } else { $null }
+    $newest = if ($installed -and $saved) { if ($installed -gt $saved) { $installed } else { $saved } } elseif ($installed) { $installed } else { $saved }
+    if ($newest -and $version -lt $newest -and -not (Ask-YesNo (T 'in_repair_old' $version $newest))) { return $false }
     Log (T 'in_mod_local' $local)
     $ok = Install-ModZip $local ([string]$version)
     if ($ok) { Update-State @{ modSource = (Get-FileSourceKey 'zip' $local) } }
     return $ok
+}
+
+function Invoke-RepairButton([bool]$dev) {
+    if (Test-ModExtractionPending) { return (Repair-PendingMod) }
+    if ($dev) { return (Invoke-CheckUpdate) }
+    return (Invoke-Install)
 }
 
 function Invoke-Install {
@@ -1479,6 +1530,7 @@ function Invoke-Install {
     Log (T 'in_start')
     $failed = 0
     $script:BepExtractionFailed = $false
+    $script:IniReadFailed = $false
     $steps = @(
         @{ msg = (T 'in_step1'); fn = { Step-CopyGame } },
         @{ msg = (T 'in_step2' $script:BepVer); fn = { Step-BepInEx } },
@@ -1490,9 +1542,10 @@ function Invoke-Install {
         $ok = $false
         try { $ok = [bool](& $st.fn) } catch { Log (T 'err' $_.Exception.Message) }
         if (-not $ok) { $failed++; Log (T 'hint_continue') }
-        if ($script:BepExtractionFailed) { break }
+        if ($script:BepExtractionFailed -or $script:IniReadFailed) { break }
         if ((Get-CopyBepDecision) -eq 'exe32') { $failed++; break }
     }
+    if ($script:IniReadFailed) { Log (T 'in_partial' $failed); return $false }
     Log (T 'in_step5')
     $info = Get-InstallInfo
     Update-State @{ installedVersion = $info.dllVer; gameVersion = $info.gameVer; bepinex = $info.bepVer; lastCheck = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); launcher = $script:LauncherVersion; lang = $script:Lang }
@@ -1503,7 +1556,7 @@ function Invoke-Install {
         elseif ((Get-PeArch (Join-Path $script:Modded 'winhttp.dll')) -eq '32') { Log (T 'al_arch') }
         else { Log (T 'la_bep_repair') }
     }
-    if (-not (Test-InstalledModDll)) { $failed++; Log (T 'in_mod_invalid') }
+    if (-not (Test-InstalledModDll)) { $failed++; Log (Get-ModInvalidMessage) }
     if (Test-InstallSuccess $failed) { Log (T 'in_done'); Log (T 'in_firstrun'); Log (T 'in_howto' $script:Modded (T 'btn_vanilla_friend')) } else { Log (T 'in_partial' $failed) }
     Refresh-Status
     return (Test-InstallSuccess $failed)
@@ -3189,7 +3242,7 @@ function Invoke-Launch {
     [void](Get-StatusLines)
     if (-not $script:DevMode -and [IO.File]::Exists($script:DllPath) -and -not [IO.File]::Exists((Join-Path $script:Modded 'winhttp.dll'))) { Show-Info (T 'la_missing_winhttp'); return }
     if (-not $script:DevMode -and -not $script:Installed) { $msg = T 'la_notinstalled'; $old = Load-State; if (-not [IO.File]::Exists($script:DllPath) -and (($old -and $old.installedVersion) -or [IO.File]::Exists((Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll')))) { $msg += ' ' + (T 'la_missing_mod') }; Show-Info $msg; return }
-    if (-not $script:DevMode -and -not (Test-InstalledModDll)) { Show-Info (T 'in_mod_invalid'); return }
+    if (-not $script:DevMode -and -not (Test-InstalledModDll)) { Show-Info (Get-ModInvalidMessage); return }
     if (-not (Steam-Running)) { Show-Info (T 'la_steam'); return }
     if ($script:DevMode) {
         if ($script:NeedsUpdate) {
@@ -3206,7 +3259,7 @@ function Invoke-Launch {
     }
     # v0.5.5 required update: below the signed file's minimum version only 「アップデート」 (or plain Among Us) goes on
     if (-not (Test-RequiredUpdate)) { Refresh-Status; return }
-    if (-not (Test-InstalledModDll)) { Show-Info (T 'in_mod_invalid'); return }
+    if (-not (Test-InstalledModDll)) { Show-Info (Get-ModInvalidMessage); return }
     if (-not $script:DevMode) {
         if (-not (Test-BepMarker)) { Show-Info (T 'la_bep_repair'); return }
         $winhttp = Join-Path $script:Modded 'winhttp.dll'
@@ -3257,6 +3310,7 @@ $script:LangCodes = @('ja', 'zh-CN', 'en')
 $script:LangNames = @('日本語', '中文 (简体)', 'English')
 function Detect-Lang {
     if ($Language -and ($script:LangCodes -contains $Language)) { return $Language }
+    if ($Action -eq 'SelfTest') { return 'ja' }
     $st = Load-State
     if ($st -and $st.lang -and ($script:LangCodes -contains [string]$st.lang)) { return [string]$st.lang }
     $c = (Get-UICulture).Name
@@ -3312,6 +3366,9 @@ function Invoke-LauncherSelfTest {
             $afterLog = [IO.File]::ReadAllBytes($fakeRealLog)
             & $check ($afterLog.Length -eq $largeLog.Length -and $afterLog[0] -eq 42 -and $afterLog[$afterLog.Length - 1] -eq 43) 'FIX3jc: self-test startup leaves large normal log intact'
         } finally { $script:LauncherLog = $testLog }
+        [IO.File]::WriteAllText($script:StateFile, '{ "lang": "zh-CN" }')
+        $expectedSelfTestLang = if ($Language -and ($script:LangCodes -contains $Language)) { $Language } else { 'ja' }
+        & $check ((Detect-Lang) -eq $expectedSelfTestLang -and $script:Lang -eq $expectedSelfTestLang) 'FIX3ka: self-test language ignores state file'
         [IO.File]::WriteAllText($script:StateFile, '{ "lastBuiltAt": "2026-09-01T00:00:00Z" }')
         $utf8 = New-Object Text.UTF8Encoding($false)
 
@@ -3427,25 +3484,45 @@ function Invoke-LauncherSelfTest {
             Clear-BepMarker
             [IO.File]::WriteAllText($ini, 'unreadable simulation')
             $originalReadIni = ${function:Read-DoorstopIni}
+            $beforeFailure = $script:Fix3ibLines.Count
             $readFailure = & {
                 function Read-DoorstopIni([string]$path) {
                     if ([IO.File]::ReadAllText($path) -eq 'unreadable simulation') { throw 'simulated read failure' }
                     return (& $originalReadIni $path)
                 }
-                return (Step-BepInEx)
+                try { return (Step-BepInEx) } catch { Log (T 'err' $_.Exception.Message); return $false }
             }
+            $failureLines = @($script:Fix3ibLines | Select-Object -Skip $beforeFailure)
+            $readFailureSafe = -not $readFailure -and [IO.File]::ReadAllText($ini) -eq 'unreadable simulation' -and @($failureLines | Where-Object { $_.Contains((T 'in_ini_read_error')) }).Count -eq 1
+            $expandReadFailure = & {
+                function Read-DoorstopIni { throw 'simulated read failure during extraction' }
+                try { [void](Expand-ZipOver $bepTestZip $script:Modded @() 'doorstop_config.ini'); return $false } catch { return ($_.Exception.Message -eq (T 'in_ini_read_error')) }
+            }
+            $readFailureSafe = $readFailureSafe -and $expandReadFailure -and [IO.File]::ReadAllText($ini) -eq 'unreadable simulation'
             $backups = @([IO.Directory]::GetFiles($script:Modded, 'doorstop_config.ini.20261114-120000*.bak'))
             $backupValues = @($backups | ForEach-Object { [Convert]::ToBase64String([IO.File]::ReadAllBytes($_)) })
             $allBackedUp = $true
             foreach ($bad in $badCases) { if ($backupValues -notcontains [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bad))) { $allBackedUp = $false } }
-            $allBackedUp = $allBackedUp -and ($backupValues -contains [Convert]::ToBase64String($badBytes)) -and ($backupValues -contains [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('unreadable simulation')))
-            return @($kept, $created, $repairResults[0], $repairResults[1], $repairResults[2], $repairResults[3], $invalidEncoding, ($readFailure -and (Test-DoorstopIni $ini)), ($backups.Count -eq 6 -and $allBackedUp))
+            $allBackedUp = $allBackedUp -and ($backupValues -contains [Convert]::ToBase64String($badBytes))
+            return @($kept, $created, $repairResults[0], $repairResults[1], $repairResults[2], $repairResults[3], $invalidEncoding, $readFailureSafe, ($backups.Count -eq 5 -and $allBackedUp))
         }
         & $check $bepCases[0] 'FIX3ib: BepInEx reinstall preserves existing ini and logs once'
         & $check $bepCases[1] 'FIX3ib: BepInEx reinstall creates missing ini'
         $iniChecks = @('missing key', 'disabled', 'empty target', 'missing target file', 'invalid encoding', 'read failure', 'distinct backups preserve original bytes')
         for ($i = 0; $i -lt $iniChecks.Count; $i++) { & $check $bepCases[$i + 2] ('FIX3jd: ' + $iniChecks[$i]) }
         foreach ($language in @('ja', 'en', 'zh-CN')) { & $check ($script:Strings[$language]['in_ini_backup'].Contains('{0}')) ('FIX3jd: backup message ' + $language) }
+        $stoppedInstall = & {
+            function Game-Running { return $false }
+            function Log { }
+            function Step-CopyGame { return $true }
+            function Get-CopyBepDecision { return 'skip' }
+            function Step-BepInEx { $script:IniReadFailed = $true; return $false }
+            function Step-Mod { throw 'install continued after read failure' }
+            function Step-Finish { throw 'install continued after read failure' }
+            function Update-State { throw 'install saved state after read failure' }
+            return (-not (Invoke-Install))
+        }
+        & $check $stoppedInstall 'FIX3kb: unreadable ini stops remaining install steps'
         $script:Modded = $savedModded
         & $check (-not (Test-BepExtractionComplete $false 0 'skip')) 'FIX3c: old DLL and interrupted extraction'
         & $check (-not (Test-BepExtractionComplete $true 1 'skip')) 'FIX3c: one extraction failure'
@@ -3492,6 +3569,9 @@ function Invoke-LauncherSelfTest {
             $unknownZip = Join-Path $script:Cache 'unknown.zip'
             $za = [IO.Compression.ZipFile]::Open($unknownZip, [IO.Compression.ZipArchiveMode]::Create)
             try { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $p64, 'BepInEx/plugins/PocketRoles.dll') } finally { $za.Dispose() }
+            $unmarked = Join-Path $script:Cache ('PocketRolesZipVersion-' + ('a' * 32))
+            [void][IO.Directory]::CreateDirectory($unmarked)
+            [IO.File]::WriteAllText((Join-Path $unmarked 'user-file.txt'), 'keep')
             $cleanupCase = & {
                 function Remove-ZipVersionDirectory([string]$path) {
                     if ($script:Fix3jcFailDelete) { throw 'simulated removal failure' }
@@ -3504,7 +3584,7 @@ function Invoke-LauncherSelfTest {
                 $logged = $script:Fix3jcCleanupLogs.Count -eq 1 -and $script:Fix3jcCleanupLogs[0] -eq 'local zip version: could not remove temporary folder in cache'
                 $script:Fix3jcFailDelete = $false
                 $retryVersion = Get-LocalModZipVersion $oldZip
-                return @(($version -eq [Version]'0.5.7'), ($left.Count -eq 1 -and $logged), ($retryVersion -eq [Version]'0.5.7' -and @([IO.Directory]::GetDirectories($script:Cache, 'PocketRolesZipVersion-*')).Count -eq 0))
+                return @(($version -eq [Version]'0.5.7'), ($left.Count -eq 2 -and $logged), ($retryVersion -eq [Version]'0.5.7' -and @([IO.Directory]::GetDirectories($script:Cache, 'PocketRolesZipVersion-*')).Count -eq 1 -and [IO.File]::Exists((Join-Path $unmarked 'user-file.txt'))))
             }
             & $check $cleanupCase[0] 'FIX3jc: cleanup failure preserves local zip version'
             & $check $cleanupCase[1] 'FIX3jc: cleanup failure leaves folder and logs without path'
@@ -3532,6 +3612,38 @@ function Invoke-LauncherSelfTest {
             foreach ($language in @('ja', 'zh-CN', 'en')) {
                 $text = $script:Strings[$language]['in_local_old']
                 & $check ($text.Contains('{0}') -and $text.Contains('{1}') -and [bool]$script:Strings[$language]['in_local_unknown'] -and [bool]$script:Strings[$language]['in_ini_kept']) ('FIX3ib: translated messages ' + $language)
+            }
+            $repairCases = & {
+                function Game-Running { return $false }
+                function Find-LocalModZip { return $script:Fix3kbZip }
+                function Log([string]$message) { $script:Fix3kbLines += $message }
+                function Ask-YesNo([string]$message) { $script:Fix3kbQuestions++; $script:Fix3kbQuestion = $message; return $script:Fix3kbAnswer }
+                function Install-ModZip([string]$zip, [string]$expected) { $script:Fix3kbInstalls++; return $true }
+                function Update-State { }
+                $script:Fix3kbLines = @(); $script:Fix3kbQuestions = 0; $script:Fix3kbInstalls = 0; $script:Fix3kbAnswer = $false
+                $script:Fix3kbZip = Join-Path $script:Cache 'PocketRoles-0.5.8.zip'
+                [IO.File]::Copy($oldZip, $script:Fix3kbZip)
+                $mismatch = -not (Repair-PendingMod) -and $script:Fix3kbInstalls -eq 0 -and $script:Fix3kbLines.Count -eq 1 -and $script:Fix3kbLines[0].Contains((Split-Path -Leaf $script:Fix3kbZip))
+                $script:Fix3kbZip = Join-Path $script:Cache 'PocketRoles-0.5.7.zip'
+                [IO.File]::Copy($oldZip, $script:Fix3kbZip)
+                [IO.File]::WriteAllText($script:StateFile, '{ "modVersion": "0.5.8" }')
+                $declined = -not (Repair-PendingMod) -and $script:Fix3kbQuestions -eq 1 -and $script:Fix3kbInstalls -eq 0 -and $script:Fix3kbQuestion.Contains('0.5.7') -and $script:Fix3kbQuestion.Contains('0.5.8')
+                $script:Fix3kbAnswer = $true
+                $accepted = (Repair-PendingMod) -and $script:Fix3kbQuestions -eq 2 -and $script:Fix3kbInstalls -eq 1
+                [IO.Directory]::CreateDirectory((Split-Path -Parent $script:DllPath)) | Out-Null
+                [IO.File]::Copy($newMod, $script:DllPath, $true)
+                [IO.File]::WriteAllText($script:StateFile, '{ "modVersion": "0.5.6" }')
+                $script:Fix3kbAnswer = $false; $script:Fix3kbQuestions = 0; $script:Fix3kbInstalls = 0
+                $installedDeclined = -not (Repair-PendingMod) -and $script:Fix3kbQuestions -eq 1 -and $script:Fix3kbInstalls -eq 0 -and $script:Fix3kbQuestion.Contains('0.5.8')
+                return @($mismatch, $declined, $accepted, $installedDeclined)
+            }
+            & $check $repairCases[0] 'FIX3kb: mismatched archive name rejected'
+            & $check $repairCases[1] 'FIX3kb: older repair declined'
+            & $check $repairCases[2] 'FIX3kb: older repair accepted'
+            & $check $repairCases[3] 'FIX3kb: older than installed DLL prompts'
+            foreach ($language in @('ja', 'en', 'zh-CN')) {
+                $strings = $script:Strings[$language]
+                & $check ($strings['in_repair_old'].Contains('{0}') -and $strings['in_repair_old'].Contains('{1}') -and [bool]$strings['in_ini_read_error'] -and [bool]$strings['in_local_mismatch']) ('FIX3kb: translated repair messages ' + $language)
             }
             $release = @{ version = [Version]'0.5.8'; assetName = 'new.zip' }
             & $check (Install-ModRelease $release) 'FIX3d: release 0.5.8 installs DLL 0.5.8'
@@ -3641,6 +3753,8 @@ function Invoke-LauncherSelfTest {
                                 $script:AlertLabel = [pscustomobject]@{ Text = ''; ForeColor = [Drawing.Color]::Empty }
                                 Refresh-Status
                                 $button = if ($dev) { T 'btn_ghcheck' } else { T 'btn_install' }
+                                $invalidMessage = Get-ModInvalidMessage
+                                & $check ($invalidMessage.Contains($button)) ('FIX3kb: invalid DLL names actual button ' + $language + '/' + $dev)
                                 $message = Get-ModRepairMessage
                                 & $check ($message.Contains($button) -and $message.Contains('PocketRoles-') -and $message.Contains('.zip')) ('FIX3jb: local repair instructions and actual button ' + $language + '/' + $dev)
                                 $dllLine = @($script:StatusLabel.Text -split [Environment]::NewLine | Where-Object { $_.StartsWith((T 'st_dll')) })
@@ -3666,10 +3780,16 @@ function Invoke-LauncherSelfTest {
                     }
                     $script:DevMode = $false
                     [IO.File]::WriteAllText((Get-ModExtractionMarkerPath), 'MOD extraction in progress')
-                    $friendRepaired = (Repair-PendingMod) -and -not (Test-ModExtractionPending) -and (Test-InstalledModDll)
+                    $friendRepaired = (Invoke-RepairButton $false) -and -not (Test-ModExtractionPending) -and (Test-InstalledModDll)
                     [IO.File]::WriteAllText((Get-ModExtractionMarkerPath), 'MOD extraction in progress')
                     $script:DevMode = $true
-                    $devRepaired = (Repair-PendingMod) -and -not (Test-ModExtractionPending) -and (Test-InstalledModDll)
+                    $devRepaired = (Invoke-RepairButton $true) -and -not (Test-ModExtractionPending) -and (Test-InstalledModDll)
+                    $normalButtons = & {
+                        function Invoke-Install { return 'friend-normal' }
+                        function Invoke-CheckUpdate { return 'dev-normal' }
+                        return ((Invoke-RepairButton $false) -eq 'friend-normal' -and (Invoke-RepairButton $true) -eq 'dev-normal')
+                    }
+                    & $check $normalButtons ('FIX3kb: both buttons use normal actions without marker ' + $kind)
                     $script:DevMode = $false
                     $matchingHash = Test-ModZipContents $goodResumeZip $script:DllPath
                     $originalExpand = ${function:Expand-ZipOver}
@@ -3687,6 +3807,18 @@ function Invoke-LauncherSelfTest {
                     & $check $matchingHash ('FIX3jd: matching DLL hash ' + $kind)
                     & $check $mismatchBlocked ('FIX3jd: changed extracted DLL leaves marker ' + $kind)
                     & $check $hashRecovery ('FIX3jd: matching reinstall clears marker ' + $kind)
+                    foreach ($language in @('ja', 'en', 'zh-CN')) {
+                        $script:Lang = $language
+                        foreach ($dev in @($false, $true)) {
+                            $script:DevMode = $dev; $script:Fix3icLines = @()
+                            $failedHash = & { function Test-ModZipContents { return $false }; return (-not (Install-ModZip $goodResumeZip '0.5.7')) }
+                            $button = if ($dev) { T 'btn_ghcheck' } else { T 'btn_install' }
+                            $invalidLines = @($script:Fix3icLines | Where-Object { $_ -eq (Get-ModInvalidMessage) })
+                            & $check ($failedHash -and (Test-ModExtractionPending) -and $invalidLines.Count -eq 1 -and $invalidLines[0].Contains($button)) ('FIX3kb: hash failure reports actual button ' + $language + '/' + $dev + '/' + $kind)
+                        }
+                    }
+                    $script:Lang = $savedLang; $script:DevMode = $false
+                    [void](Install-ModZip $goodResumeZip '0.5.7')
                     return @($failed, $partial, ($bepAfterFailure -eq (-not $bundled)), $noDone, $blocked, $needsRepair, $resumed, $repaired, $done, ($clearFailed -and $noPrematureDone), (-not $script:Fix3jbPremature), $loggedOnce, $friendRepaired, $devRepaired)
                 }
                 $script:Here = $savedHere
@@ -4037,7 +4169,7 @@ if ($script:DevMode) {
     Add-Button 'btn_launch_dev' { Invoke-Launch } 150
     Add-Button 'btn_update_dev' { Refresh-Status; if ($script:NeedsUpdate) { [void](Invoke-Update) } else { Log 'ゲームは最新です (Steam 版と同じバージョン)。'; if ($script:NeedsRebuild) { [void](Invoke-Build) } } } 150
     Add-Button 'btn_rebuild' { [void](Invoke-Build) } 120
-    Add-Button 'btn_ghcheck' { if (Test-ModExtractionPending) { [void](Repair-PendingMod) } else { [void](Invoke-CheckUpdate) } } 150
+    Add-Button 'btn_ghcheck' { [void](Invoke-RepairButton $true) } 150
     Add-Button 'btn_vanilla' { Start-Process 'steam://rungameid/945360' | Out-Null; Log (T 'la_vanilla') } 170
     Add-Button 'btn_cfg' { Open-File $script:CfgPath (T 'f_cfg') } 150
     Add-Button 'btn_log' { Open-File $script:LogPath (T 'f_log') } 120
@@ -4047,7 +4179,7 @@ if ($script:DevMode) {
     Add-Button 'btn_export' { $w = Show-ExportInput; if ($w) { [void](Invoke-ExportOne $w) } } 150
     Add-Button 'btn_logdir' { Open-LogArchiveDir } 150
 } else {
-    Add-Button 'btn_install' { if (Test-ModExtractionPending) { [void](Repair-PendingMod) } else { [void](Invoke-Install) } } 150
+    Add-Button 'btn_install' { [void](Invoke-RepairButton $false) } 150
     Add-Button 'btn_check' { $r = Invoke-CheckUpdate; Refresh-Status; if ($script:Installed -and $script:NeedsUpdate) { if (Ask-YesNo (T 'sync_q' $script:ModVer $script:SteamVer)) { [void](Sync-GameCopy) } } } 150
     Add-Button 'btn_launch' { Invoke-Launch } 150
     # v0.5.5 (「バニラを遊びたくなったらどうするの？」): plain Among Us from Steam, always one click away

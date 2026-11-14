@@ -1111,48 +1111,55 @@ namespace PocketRoles.Net
 
         internal static string RedactProfile(string text)
         {
-            if (string.IsNullOrEmpty(text)) return text;
             string profile = _userProfile;
             if (string.IsNullOrEmpty(profile))
             {
                 try { profile = Dir(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)); }
                 catch (Exception) { }
             }
-            if (string.IsNullOrEmpty(profile)) return text;
-            string trimmed = profile.TrimEnd('\\', '/');
-            int separator = trimmed.LastIndexOfAny(new[] { '\\', '/' });
-            string user = trimmed.Substring(separator + 1);
-            if (user.Length == 0) return text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+            string account = null;
+            try { account = Environment.UserName; }
+            catch (Exception) { }
+            return RedactProfile(text, profile, account);
+        }
 
-            string RedactUser(string part, int offset)
+        internal static string RedactProfile(string text, string profile, string account)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            string folder = null;
+            if (!string.IsNullOrEmpty(profile))
             {
-                if (user.Length >= 3) return part.Replace(user, "<USER>", StringComparison.OrdinalIgnoreCase);
+                string trimmed = profile.TrimEnd('\\', '/');
+                int separator = trimmed.LastIndexOfAny(new[] { '\\', '/' });
+                folder = trimmed.Substring(separator + 1);
+            }
 
-                bool IsSeparator(char c) => c == '\\' || c == '/';
-                var redacted = new StringBuilder();
-                int startAt = 0, found;
-                while ((found = part.IndexOf(user, startAt, StringComparison.OrdinalIgnoreCase)) >= 0)
-                {
-                    int absolute = offset + found, end = absolute + user.Length;
-                    bool isPathSegment = absolute > 0 && end < text.Length
-                        && IsSeparator(text[absolute - 1]) && IsSeparator(text[end]);
-                    int consumed = isPathSegment ? user.Length : 1;
-                    redacted.Append(part.Substring(startAt, found - startAt));
-                    redacted.Append(isPathSegment ? "<USER>" : part.Substring(found, consumed));
-                    startAt = found + consumed;
-                }
-                return redacted.Append(part.Substring(startAt)).ToString();
+            bool IsSeparator(char c) => c == '\\' || c == '/';
+            bool Matches(string candidate, int position)
+            {
+                if (string.IsNullOrEmpty(candidate) || candidate.Length > text.Length - position
+                    || string.Compare(text, position, candidate, 0, candidate.Length, StringComparison.OrdinalIgnoreCase) != 0) return false;
+                int end = position + candidate.Length;
+                return candidate.Length >= 3 || (position > 0 && end < text.Length
+                    && IsSeparator(text[position - 1]) && IsSeparator(text[end]));
             }
 
             var result = new StringBuilder();
-            int start = 0, match;
-            while ((match = text.IndexOf(profile, start, StringComparison.OrdinalIgnoreCase)) >= 0)
+            for (int i = 0; i < text.Length;)
             {
-                result.Append(RedactUser(text.Substring(start, match - start), start));
-                result.Append("%USERPROFILE%");
-                start = match + profile.Length;
+                if (!string.IsNullOrEmpty(profile) && profile.Length <= text.Length - i
+                    && string.Compare(text, i, profile, 0, profile.Length, StringComparison.OrdinalIgnoreCase) == 0)
+                {
+                    result.Append("%USERPROFILE%");
+                    i += profile.Length;
+                    continue;
+                }
+                string user = null;
+                if (Matches(folder, i)) user = folder;
+                if (Matches(account, i) && (user == null || account.Length > user.Length)) user = account;
+                if (user != null) { result.Append("<USER>"); i += user.Length; }
+                else { result.Append(text[i]); i++; }
             }
-            result.Append(RedactUser(text.Substring(start), start));
             return result.ToString();
         }
         private static void Log(bool warn, string text)

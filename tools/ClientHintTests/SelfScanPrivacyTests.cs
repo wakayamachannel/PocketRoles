@@ -72,6 +72,7 @@ public static class TestScan {
     FoundKeys.Clear(); Found.Clear(); while (PendingLogs.TryDequeue(out _)) {} Add(_findings[0]);
   }
   public static string Redact(string text) => RedactProfile(text);
+  public static string RedactNames(string text, string profile, string account) => RedactProfile(text, profile, account);
   public static string Popup() => RefusalText();
   public static string Notice() { AnnounceNotices(); return string.Join(""\n"", Chat.Chat.Lines); }
   public static string Room() { Chat.Chat.Lines.Clear(); TellHostInRoom(new AmongUsClient()); return string.Join(""\n"", Chat.Chat.Lines); }
@@ -119,6 +120,17 @@ public static class TestScan {
         check("英字や数字の前後と両側に隣接しても伏せる", Redact("administrator xadmin admin7 1admin adminZ xAdMiNy 9ADMIN8 EvilMenu_AdMiN.dll (admin) admin-admin") == "<USER>istrator x<USER> <USER>7 1<USER> <USER>Z x<USER>y 9<USER>8 EvilMenu_<USER>.dll (<USER>) <USER>-<USER>", null);
         check("プロフィール直前の名前も伏せる", Redact(@"adminC:\Users\admin\x") == @"<USER>%USERPROFILE%\x", null);
         check("例外とスタックの文字列の途中も伏せる", Redact(@"Exception: xADMINy at adminMethod() in D:\code\admin2.cs:line 7") == @"Exception: x<USER>y at <USER>Method() in D:\code\<USER>2.cs:line 7", null);
+
+        string RedactNames(string text, string profileName, string accountName) => (string)Call("RedactNames", text, profileName, accountName);
+        check("数字だけの3文字以上の名前も文章中で伏せる", RedactNames(@"C:\Users\1234\file 01234.dll", @"C:\Users\1234", "1234") == @"%USERPROFILE%\file 0<USER>.dll", null);
+        check("数字だけの短い名前は道の中だけ伏せる", RedactNames(@"D:\12\file 12 x12 /12/end", @"C:\Users\12", "12") == @"D:\<USER>\file 12 x12 /<USER>/end", null);
+        check("フォルダーとアカウントの異なる名前を両方伏せる", RedactNames(@"C:\Users\FolderName\file AccountName_foldername.dll", @"C:\Users\FolderName", "AccountName") == @"%USERPROFILE%\file <USER>_<USER>.dll", null);
+        check("数字だけのアカウント名と異なるフォルダー名を両方伏せる", RedactNames(@"C:\Users\FolderName\file x1234 FolderName", @"C:\Users\FolderName", "1234") == @"%USERPROFILE%\file x<USER> <USER>", null);
+        check("プロフィールが取れなくても数字だけのアカウント名を伏せる", RedactNames("x1234.dll", null, "1234") == "x<USER>.dll", null);
+        check("プロフィールを取れなくてもアカウント名を伏せる", RedactNames("AccountName.dll", null, "AccountName") == "<USER>.dll", null);
+        check("アカウントを取れなくてもフォルダー名を伏せる", RedactNames("FolderName.dll", @"C:\Users\FolderName", null) == "<USER>.dll", null);
+        check("名前の片方がもう片方の先頭でも長い方を伏せる", RedactNames("accountname account", @"C:\Users\account", "accountname") == "<USER> <USER>", null);
+        check("短いアカウント名と長いフォルダー名をそれぞれの規則で伏せる", RedactNames(@"C:\Users\folder\file /xy/end xy folderxy", @"C:\Users\folder", "xy") == @"%USERPROFILE%\file /<USER>/end xy <USER>xy", null);
 
         const string user = "FixturePerson837";
         const string profile = @"C:\Users\FixturePerson837";
