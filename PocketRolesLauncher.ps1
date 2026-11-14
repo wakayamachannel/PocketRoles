@@ -3679,8 +3679,10 @@ function Invoke-LauncherSelfTest {
                 [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $validMod, 'BepInEx/plugins/PocketRoles.dll')
             } finally { $za.Dispose() }
             $savedLang3ma = $script:Lang
+            $savedModded3na = $script:Modded
             foreach ($language in @('ja', 'en', 'zh-CN')) {
                 $script:Lang = $language
+                $script:Modded = Join-Path $caseRoot ('repair-' + $language)
                 $repairReadCase = & {
                     function Game-Running { return $false }
                     function Find-LocalModZip { return $repairReadZip }
@@ -3698,12 +3700,14 @@ function Invoke-LauncherSelfTest {
                     [IO.File]::WriteAllText($ini, 'original ini')
                     [IO.File]::WriteAllText((Get-ModExtractionMarkerPath), 'MOD extraction in progress')
                     $pendingBefore = Test-ModExtractionPending
+                    $beforeFileAbsent = -not [IO.File]::Exists((Join-Path $script:Modded 'repair-before-ini.txt'))
                     $result = Invoke-RepairButton $false
-                    return (-not $result -and $pendingBefore -and (Test-ModExtractionPending) -and $script:Fix3maReads -eq 1 -and $script:Fix3maLater -eq 0 -and [IO.File]::ReadAllText($ini) -eq 'original ini' -and [IO.File]::ReadAllText((Join-Path $script:Modded 'repair-before-ini.txt')) -eq 'extracted' -and @($script:Fix3maMessages | Where-Object { $_.Contains((T 'in_ini_read_error')) }).Count -eq 1)
+                    return (-not $result -and $pendingBefore -and $beforeFileAbsent -and (Test-ModExtractionPending) -and $script:Fix3maReads -eq 1 -and $script:Fix3maLater -eq 0 -and [IO.File]::ReadAllText($ini) -eq 'original ini' -and [IO.File]::ReadAllText((Join-Path $script:Modded 'repair-before-ini.txt')) -eq 'extracted' -and @($script:Fix3maMessages | Where-Object { $_.Contains((T 'in_ini_read_error')) }).Count -eq 1)
                 }
                 & $check $repairReadCase ('FIX3ma: pending repair stops during local ZIP ini read ' + $language)
             }
             $script:Lang = $savedLang3ma
+            $script:Modded = $savedModded3na
             [IO.File]::Delete($repairReadZip)
             $unknownZip = Join-Path $script:Cache 'unknown.zip'
             $za = [IO.Compression.ZipFile]::Open($unknownZip, [IO.Compression.ZipArchiveMode]::Create)

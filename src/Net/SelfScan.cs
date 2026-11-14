@@ -1135,12 +1135,18 @@ namespace PocketRoles.Net
             }
 
             bool IsSeparator(char c) => c == '\\' || c == '/';
-            bool IsPathEnd(int end)
+            bool IsPathEnd(int end, int position)
             {
                 if (end == text.Length || IsSeparator(text[end])) return true;
+                int quote = text.LastIndexOfAny(new[] { '"', '\'' }, position - 1);
+                bool quotedPath = quote >= 0 && quote + 1 < position
+                    && (IsSeparator(text[quote + 1]) || (quote + 3 < position
+                        && char.IsLetter(text[quote + 1]) && text[quote + 2] == ':' && IsSeparator(text[quote + 3])))
+                    && text.IndexOf(text[quote], end) >= 0;
                 for (int i = end; i < text.Length; i++)
                 {
                     char c = text[i];
+                    if (char.IsWhiteSpace(c) && quotedPath) continue;
                     if (char.IsWhiteSpace(c) || c == '>' || c == '|' || c == '"' || c == '\'') return true;
                     if (!char.IsPunctuation(c) || c == '_' || c == '-') return false;
                 }
@@ -1152,7 +1158,7 @@ namespace PocketRoles.Net
                     || string.Compare(text, position, candidate, 0, candidate.Length, StringComparison.OrdinalIgnoreCase) != 0) return false;
                 int end = position + candidate.Length;
                 return candidate.Length >= 3 || (position > 0 && IsSeparator(text[position - 1])
-                    && IsPathEnd(end));
+                    && IsPathEnd(end, position));
             }
 
             var result = new StringBuilder();

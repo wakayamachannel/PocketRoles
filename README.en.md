@@ -317,6 +317,8 @@ These are **deleted automatically 30 days after they are no longer needed; evide
 
 There is one exception. When the host adds someone with `/ban` without days, or with `/vip`, `/mod` or `/admin` add, the PUID (or, without one, the friend code) is written as it is into `BepInEx\PocketRoles\Banlist.txt`, `VIP.txt`, `Moderator.txt` or `Admin.txt` on that host's PC, so the player is recognised next time. From v0.5.5 the mod's log holds neither the PUID nor the friend code: it names the player and `puid-hash 1a2b3c4d` only (the first 8 hex digits of the PUID's hash, which cannot be turned back into the PUID; the friend code's hash is never used). For the logs of earlier versions, PUIDs and friend codes in the logs are still masked when a report zip is made. Only when the investigation aid `[Diagnostics] WireLog` (off by default) is on, the packets go into the log as hex, which can hold identities that cannot be masked (keep it off normally).
 
+In the mod self-check log, Windows usernames of two characters or fewer are masked only where they look like part of a path.
+
 **Q. What is a hash? Can it be turned back?**
 
 A value of 64 hex digits made by a fixed calculation: the same friend code always gives the same value (so a banned player is recognised after a name change). A PUID is 32 random hex digits, so its hash cannot be turned back. A friend code is short (a word and 4 digits), so its hash could be turned back by trying every possibility. That is why **the public shared ban list and its update history on GitHub only hold the hash of the PUID**, and the friend-code hash is only used in the host's own records (in the evidence records put into a report zip it is replaced by the PUID's hash).

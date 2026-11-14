@@ -146,6 +146,19 @@ public static class TestScan {
                 check("短い両名をファイル名の一部では伏せない " + name + suffix, RedactNames("D:\\" + name + suffix, @"C:\Users\" + names.Folder, names.Account) == "D:\\" + name + suffix, null);
             check("短い両名を道の区切りの間で伏せる " + name, RedactNames("D:\\" + name + "\\file", @"C:\Users\" + names.Folder, names.Account) == @"D:\<USER>\file", null);
         }
+        foreach (var names in new[] { (Folder: "ab", Account: "xy"), (Folder: "a", Account: "z") })
+        foreach (string name in new[] { names.Folder, names.Account })
+        foreach (string quote in new[] { "\"", "'" })
+        {
+            string shortPath = "D:\\" + name;
+            check("引用された道の空白を含むファイル名は伏せない " + name + quote,
+                RedactNames(quote + shortPath + " notes.txt" + quote, @"C:\Users\" + names.Folder, names.Account) == quote + shortPath + " notes.txt" + quote, null);
+            check("引用された道の終わりの名前は伏せる " + name + quote,
+                RedactNames(quote + shortPath + quote, @"C:\Users\" + names.Folder, names.Account) == quote + @"D:\<USER>" + quote, null);
+            check("引用された道の途中の名前は伏せる " + name + quote,
+                RedactNames(quote + shortPath + @"\file name.txt" + quote, @"C:\Users\" + names.Folder, names.Account) == quote + @"D:\<USER>\file name.txt" + quote, null);
+        }
+        check("引用された道でも3文字の名前は伏せる", RedactNames("\"D:\\abc notes.txt\"", @"C:\Users\abc", "abc") == "\"D:\\<USER> notes.txt\"", null);
         const string user = "FixturePerson837";
         const string profile = @"C:\Users\FixturePerson837";
         const string path = @"C:\Users\FixturePerson837\AppData\Roaming\x\EvilMenu.dll";
