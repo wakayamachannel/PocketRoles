@@ -1140,8 +1140,9 @@ namespace PocketRoles.Net
                 if (string.IsNullOrEmpty(candidate) || candidate.Length > text.Length - position
                     || string.Compare(text, position, candidate, 0, candidate.Length, StringComparison.OrdinalIgnoreCase) != 0) return false;
                 int end = position + candidate.Length;
-                return candidate.Length >= 3 || (position > 0 && end < text.Length
-                    && IsSeparator(text[position - 1]) && IsSeparator(text[end]));
+                return candidate.Length >= 3 || (position > 0 && IsSeparator(text[position - 1])
+                    && (end == text.Length || IsSeparator(text[end]) || char.IsWhiteSpace(text[end])
+                        || char.IsPunctuation(text[end]) && text[end] != '_' && text[end] != '-'));
             }
 
             var result = new StringBuilder();

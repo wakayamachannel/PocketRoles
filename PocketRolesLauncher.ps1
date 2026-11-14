@@ -1369,7 +1369,7 @@ function Step-CopyGame {
 
 function Step-BepInEx {
     $core = Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll'
-    $decision = Get-CopyBepDecision
+    try { $decision = Get-CopyBepDecision } catch { Log (T 'err' $_.Exception.Message); return $false }
     if ($decision -eq 'exe32') { Log (T 'al_exe32'); return $false }
     if ($decision -eq 'skip') { Log (T 'in_bep_skip' $script:BepVer); return $true }
     if (Test-Path $core) { Log (T 'in_bep_other' (Get-ProductVer $core) $script:BepVer) }
@@ -1405,7 +1405,9 @@ function Step-BepInEx {
         $n = Expand-ZipOver $zip $script:Modded @('winhttp.dll', 'BepInEx\pocketroles-bep-complete.txt')
         $n += Expand-ZipOver $zip $script:Modded @() 'winhttp.dll'
     } catch { $failures++; Log (T 'err' $_.Exception.Message) }
-    if (-not (Complete-BepExtraction $failures)) { Log (T 'la_bep_repair'); return $false }
+    if ($script:IniReadFailed) { return $false }
+    try { $complete = Complete-BepExtraction $failures } catch { Log (T 'err' $_.Exception.Message); return $false }
+    if (-not $complete) { Log (T 'la_bep_repair'); return $false }
     $script:BepExtractionFailed = $false
     Log (T 'in_extract_done' $n)
     Update-State @{ bepinex = (Get-ProductVer $core) }
@@ -1506,7 +1508,10 @@ function Repair-PendingMod {
     if (-not $local) { Log (Get-ModRepairMessage); return $false }
     $version = Get-LocalModZipVersion $local
     if (-not $version) { Log (T 'in_local_unknown' $local); return $false }
-    $nameVersion = Normalize-Version ([IO.Path]::GetFileName($local))
+    $name = [IO.Path]::GetFileName($local)
+    $nameMatch = [regex]::Match($name, '\d+(\.\d+){1,3}')
+    $nameParts = if ($nameMatch.Success) { @($nameMatch.Value -split '\.') } else { @() }
+    $nameVersion = if ($nameParts.Count -eq 4 -and $nameParts[3] -notmatch '^0+$') { $null } else { Normalize-Version $name }
     if (-not $nameVersion -or $nameVersion -ne $version) { Log (T 'in_local_mismatch' (Split-Path -Leaf $local)); return $false }
     $installed = if (Test-ModDll $script:DllPath) { Normalize-Version (Get-DllVersionString $script:DllPath) } else { $null }
     $state = Load-State
@@ -1543,13 +1548,14 @@ function Invoke-Install {
         try { $ok = [bool](& $st.fn) } catch { Log (T 'err' $_.Exception.Message) }
         if (-not $ok) { $failed++; Log (T 'hint_continue') }
         if ($script:BepExtractionFailed -or $script:IniReadFailed) { break }
-        if ((Get-CopyBepDecision) -eq 'exe32') { $failed++; break }
+        try { $decision = Get-CopyBepDecision } catch { Log (T 'err' $_.Exception.Message); $failed++; break }
+        if ($decision -eq 'exe32') { $failed++; break }
     }
     if ($script:IniReadFailed) { Log (T 'in_partial' $failed); return $false }
     Log (T 'in_step5')
     $info = Get-InstallInfo
     Update-State @{ installedVersion = $info.dllVer; gameVersion = $info.gameVer; bepinex = $info.bepVer; lastCheck = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); launcher = $script:LauncherVersion; lang = $script:Lang }
-    $decision = Get-CopyBepDecision
+    try { $decision = Get-CopyBepDecision } catch { Log (T 'err' $_.Exception.Message); return $false }
     if ($decision -ne 'skip' -and $decision -ne 'exe32') {
         $failed++
         if (-not [IO.File]::Exists((Join-Path $script:Modded 'winhttp.dll'))) { Log (T 'la_missing_winhttp') }
@@ -3265,7 +3271,8 @@ function Invoke-Launch {
         $winhttp = Join-Path $script:Modded 'winhttp.dll'
         $decision = Get-LaunchBepDecision ([IO.File]::Exists($winhttp)) (Get-PeArch $winhttp) ([IO.File]::Exists((Join-Path $script:Modded 'doorstop_config.ini'))) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe'))
         if ($decision -ne 'skip') { if (-not [IO.File]::Exists($winhttp)) { Show-Info (T 'la_missing_winhttp') } elseif ($decision -eq 'exe32') { Show-Info (T 'al_exe32') } elseif ((Get-PeArch $winhttp) -eq '32') { Show-Info (T 'al_arch') } else { Show-Info (T 'la_bep_repair') }; return }
-        if (((Get-CopyBepDecision) -ne 'skip' -or -not (Test-FileFingerprint $winhttp $script:DoorstopBytes $script:DoorstopSha256)) -and -not (Ask-YesNo (T 'la_bep_continue'))) { return }
+        try { $copyDecision = Get-CopyBepDecision } catch { Show-Info (T 'in_ini_read_error'); return }
+        if (($copyDecision -ne 'skip' -or -not (Test-FileFingerprint $winhttp $script:DoorstopBytes $script:DoorstopSha256)) -and -not (Ask-YesNo (T 'la_bep_continue'))) { return }
     }
     if (-not (Test-Path (Join-Path $script:Modded 'BepInEx\interop\Assembly-CSharp.dll'))) { Log (T 'in_firstrun') }
     if (-not (Test-AegisPreLaunch)) {
@@ -3517,12 +3524,111 @@ function Invoke-LauncherSelfTest {
             function Step-CopyGame { return $true }
             function Get-CopyBepDecision { return 'skip' }
             function Step-BepInEx { $script:IniReadFailed = $true; return $false }
-            function Step-Mod { throw 'install continued after read failure' }
-            function Step-Finish { throw 'install continued after read failure' }
-            function Update-State { throw 'install saved state after read failure' }
-            return (-not (Invoke-Install))
+            function Step-Mod { $script:Fix3laLater++; return $true }
+            function Step-Finish { $script:Fix3laLater++; return $true }
+            function Update-State { $script:Fix3laLater++ }
+            $script:Fix3laLater = 0
+            $result = Invoke-Install
+            return (-not $result -and $script:Fix3laLater -eq 0)
         }
         & $check $stoppedInstall 'FIX3kb: unreadable ini stops remaining install steps'
+        # Every real entry point below is fenced by substitutes for game, network, UI and installation work.
+        $savedLang3la = $script:Lang
+        foreach ($language in @('ja', 'en', 'zh-CN')) {
+            $script:Lang = $language
+            $iniCases = & {
+                function Read-DoorstopIni { throw 'simulated unreadable ini' }
+                function Game-Running { return $false }
+                function Log([string]$message) { $script:Fix3laMessages += $message }
+                function Show-Info([string]$message) { $script:Fix3laMessages += $message }
+                function Step-CopyGame { return $true }
+                function Step-Mod { $script:Fix3laLater++; return $true }
+                function Step-Finish { $script:Fix3laLater++; return $true }
+                function Update-State { $script:Fix3laLater++ }
+                function Get-Text { $script:Fix3laLater++; throw 'network forbidden' }
+                function Download-File { $script:Fix3laLater++; throw 'network forbidden' }
+                function Start-Process { $script:Fix3laLater++; throw 'launch forbidden' }
+                function Test-ModExtractionPending { return $false }
+                function Get-StatusLines { }
+                function Test-InstalledModDll { return $true }
+                function Steam-Running { return $true }
+                function Test-RequiredUpdate { return $true }
+                function Test-BepMarker { return $true }
+                function Get-LaunchBepDecision { return 'skip' }
+                function Ask-YesNo { $script:Fix3laLater++; return $true }
+                function Test-AegisPreLaunch { $script:Fix3laLater++; return $true }
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0
+                $install = -not (Invoke-Install) -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error')))
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0
+                $repair = -not (Invoke-RepairButton $false) -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error')))
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0
+                $bep = -not (Step-BepInEx) -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error')))
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0
+                $oldInstalled = $script:Installed; $oldDev = $script:DevMode; $oldNeedsUpdate = $script:NeedsUpdate
+                $script:Installed = $true; $script:DevMode = $false; $script:NeedsUpdate = $false
+                try { Invoke-Launch } finally { $script:Installed = $oldInstalled; $script:DevMode = $oldDev; $script:NeedsUpdate = $oldNeedsUpdate }
+                $launch = $script:Fix3laLater -eq 0 -and @($script:Fix3laMessages | Where-Object { $_ -eq (T 'in_ini_read_error') }).Count -eq 1
+                return @($install, $repair, $bep, $launch)
+            }
+            & $check $iniCases[0] ('FIX3la: headless install stops on unreadable ini ' + $language)
+            & $check $iniCases[1] ('FIX3la: repair button stops on unreadable ini ' + $language)
+            & $check $iniCases[2] ('FIX3la: BepInEx reinstall stops on unreadable ini ' + $language)
+            & $check $iniCases[3] ('FIX3la: launch stops on unreadable ini ' + $language)
+            $lateCases = & {
+                function Game-Running { return $false }
+                function Log([string]$message) { $script:Fix3laMessages += $message }
+                function Step-CopyGame { return $true }
+                function Step-BepInEx { return $true }
+                function Step-Mod { return $true }
+                function Step-Finish { return $true }
+                function Get-InstallInfo { return @{ dllVer = ''; gameVer = ''; bepVer = '' } }
+                function Update-State { }
+                function Test-InstalledModDll { $script:Fix3laLater++; return $true }
+                function Refresh-Status { $script:Fix3laLater++ }
+                function Get-CopyBepDecision {
+                    $script:Fix3laDecisions++
+                    if ($script:Fix3laDecisions -eq 5) { $script:IniReadFailed = $true; throw (T 'in_ini_read_error') }
+                    return 'skip'
+                }
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0; $script:Fix3laDecisions = 0
+                $result = Invoke-Install
+                return (-not $result -and $script:Fix3laDecisions -eq 5 -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error'))))
+            }
+            & $check $lateCases ('FIX3la: final install check stops on unreadable ini ' + $language)
+            $extractCase = & {
+                function Get-CopyBepDecision { return 'repair' }
+                function Test-FileFingerprint { return $true }
+                function Test-ZipHas { return $true }
+                function Clear-BepMarker { }
+                function Log([string]$message) { $script:Fix3laMessages += $message }
+                function Expand-ZipOver { $script:IniReadFailed = $true; throw (T 'in_ini_read_error') }
+                function Complete-BepExtraction { $script:Fix3laLater++; return $true }
+                function Update-State { $script:Fix3laLater++ }
+                function Get-Text { $script:Fix3laLater++; throw 'network forbidden' }
+                function Download-File { $script:Fix3laLater++; throw 'network forbidden' }
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0; $script:IniReadFailed = $false
+                $result = Step-BepInEx
+                return (-not $result -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error'))))
+            }
+            & $check $extractCase ('FIX3la: BepInEx extraction stops on unreadable ini ' + $language)
+            $completeCase = & {
+                function Get-CopyBepDecision { return 'repair' }
+                function Test-FileFingerprint { return $true }
+                function Test-ZipHas { return $true }
+                function Clear-BepMarker { }
+                function Log([string]$message) { $script:Fix3laMessages += $message }
+                function Expand-ZipOver { return 1 }
+                function Complete-BepExtraction { $script:IniReadFailed = $true; throw (T 'in_ini_read_error') }
+                function Update-State { $script:Fix3laLater++ }
+                function Get-Text { $script:Fix3laLater++; throw 'network forbidden' }
+                function Download-File { $script:Fix3laLater++; throw 'network forbidden' }
+                $script:Fix3laMessages = @(); $script:Fix3laLater = 0; $script:IniReadFailed = $false
+                $result = Step-BepInEx
+                return (-not $result -and $script:Fix3laLater -eq 0 -and (($script:Fix3laMessages -join ' ').Contains((T 'in_ini_read_error'))))
+            }
+            & $check $completeCase ('FIX3la: BepInEx final validation stops on unreadable ini ' + $language)
+        }
+        $script:Lang = $savedLang3la
         $script:Modded = $savedModded
         & $check (-not (Test-BepExtractionComplete $false 0 'skip')) 'FIX3c: old DLL and interrupted extraction'
         & $check (-not (Test-BepExtractionComplete $true 1 'skip')) 'FIX3c: one extraction failure'
@@ -3624,6 +3730,13 @@ function Invoke-LauncherSelfTest {
                 $script:Fix3kbZip = Join-Path $script:Cache 'PocketRoles-0.5.8.zip'
                 [IO.File]::Copy($oldZip, $script:Fix3kbZip)
                 $mismatch = -not (Repair-PendingMod) -and $script:Fix3kbInstalls -eq 0 -and $script:Fix3kbLines.Count -eq 1 -and $script:Fix3kbLines[0].Contains((Split-Path -Leaf $script:Fix3kbZip))
+                $script:Fix3kbZip = Join-Path $script:Cache 'PocketRoles-0.5.7.1.zip'
+                [IO.File]::Copy($oldZip, $script:Fix3kbZip)
+                $fourthBad = -not (Repair-PendingMod) -and $script:Fix3kbInstalls -eq 0
+                $script:Fix3kbZip = Join-Path $script:Cache 'PocketRoles-0.5.7.0.zip'
+                [IO.File]::Copy($oldZip, $script:Fix3kbZip)
+                $fourthZero = (Repair-PendingMod) -and $script:Fix3kbInstalls -eq 1
+                $script:Fix3kbInstalls = 0; $script:Fix3kbQuestions = 0
                 $script:Fix3kbZip = Join-Path $script:Cache 'PocketRoles-0.5.7.zip'
                 [IO.File]::Copy($oldZip, $script:Fix3kbZip)
                 [IO.File]::WriteAllText($script:StateFile, '{ "modVersion": "0.5.8" }')
@@ -3635,12 +3748,14 @@ function Invoke-LauncherSelfTest {
                 [IO.File]::WriteAllText($script:StateFile, '{ "modVersion": "0.5.6" }')
                 $script:Fix3kbAnswer = $false; $script:Fix3kbQuestions = 0; $script:Fix3kbInstalls = 0
                 $installedDeclined = -not (Repair-PendingMod) -and $script:Fix3kbQuestions -eq 1 -and $script:Fix3kbInstalls -eq 0 -and $script:Fix3kbQuestion.Contains('0.5.8')
-                return @($mismatch, $declined, $accepted, $installedDeclined)
+                return @($mismatch, $declined, $accepted, $installedDeclined, $fourthBad, $fourthZero)
             }
             & $check $repairCases[0] 'FIX3kb: mismatched archive name rejected'
             & $check $repairCases[1] 'FIX3kb: older repair declined'
             & $check $repairCases[2] 'FIX3kb: older repair accepted'
             & $check $repairCases[3] 'FIX3kb: older than installed DLL prompts'
+            & $check $repairCases[4] 'FIX3la: nonzero fourth archive version rejected'
+            & $check $repairCases[5] 'FIX3la: zero fourth archive version accepted'
             foreach ($language in @('ja', 'en', 'zh-CN')) {
                 $strings = $script:Strings[$language]
                 & $check ($strings['in_repair_old'].Contains('{0}') -and $strings['in_repair_old'].Contains('{1}') -and [bool]$strings['in_ini_read_error'] -and [bool]$strings['in_local_mismatch']) ('FIX3kb: translated repair messages ' + $language)

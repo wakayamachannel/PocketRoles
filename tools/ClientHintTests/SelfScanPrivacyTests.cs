@@ -29,6 +29,9 @@ internal static class SelfScanPrivacyTests
             + Slice("internal static string RedactProfile(", "        /// <summary>\r\n        /// Scanner thread: one step")
             + Slice("private static void TellHostInRoom(", "        /// <summary>\r\n        /// Every BLOCK finding")
             + Slice("private static bool OnlyCode(", "        /// <summary>An empty coroutine");
+        // Keep both names independent of the machine running the tests.
+        check("アカウント名の取得を試験用に固定できる", actual.Contains("account = Environment.UserName;", StringComparison.Ordinal), null);
+        actual = actual.Replace("account = Environment.UserName;", "account = \"FixtureAccount246\";");
         string harness = @"
 using System; using System.Collections.Generic; using System.Collections.Concurrent; using System.Text; using System.Threading;
 public static class Lang {
@@ -132,6 +135,8 @@ public static class TestScan {
         check("名前の片方がもう片方の先頭でも長い方を伏せる", RedactNames("accountname account", @"C:\Users\account", "accountname") == "<USER> <USER>", null);
         check("短いアカウント名と長いフォルダー名をそれぞれの規則で伏せる", RedactNames(@"C:\Users\folder\file /xy/end xy folderxy", @"C:\Users\folder", "xy") == @"%USERPROFILE%\file /<USER>/end xy <USER>xy", null);
 
+        check("短い両名を道の末尾で伏せ、通常の文や名前の一部は残す", RedactNames("D:\\ab /xy \"C:\\AB\" (/XY) /ab. /xy, /ab_suffix /xy-more ab xy", @"C:\Users\ab", "xy") == "D:\\<USER> /<USER> \"C:\\<USER>\" (/<USER>) /<USER>. /<USER>, /ab_suffix /xy-more ab xy", null);
+        check("短い両名を文字列末尾でも伏せる", RedactNames(@"D:\ab", @"C:\Users\ab", "xy") == @"D:\<USER>" && RedactNames("/xy", @"C:\Users\ab", "xy") == "/<USER>", null);
         const string user = "FixturePerson837";
         const string profile = @"C:\Users\FixturePerson837";
         const string path = @"C:\Users\FixturePerson837\AppData\Roaming\x\EvilMenu.dll";
