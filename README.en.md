@@ -419,6 +419,8 @@ The details are in "Server / anti-cheat" of [chapter 27](#27-known-limitations).
 | It is the mod's own anti-cheat: does it take my personal data? | No. The PC or phone of someone who joins is not looked at, and on the host's PC only the Among Us side is. Aegis's records hold no friend codes, PUIDs or IP addresses (only a player the host put on `/ban` without days or a permission list stays in that list with the PUID or friend code; the log does not keep it), and nothing is sent anywhere by itself. Records are deleted 30 days after they are no longer needed (evidence records after 90 days), and sending your `/cmd id` code to the author erases them on every host's PC, except what a ban still in force needs and the like ([Aegis and your privacy](#aegis-and-your-privacy-faq)) |
 | Can I host on Epic / console / mobile? | Hosting needs Windows + the Steam version. Players can be on any platform ([chapter 4](#4-requirements)) |
 
+When updating from a previous version, the first update takes a little longer than usual because BepInEx is reinstalled once.
+
 <a id="mod-not-loaded"></a>
 ### “Installed” appeared, but the mod is missing in the game
 

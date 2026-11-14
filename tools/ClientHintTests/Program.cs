@@ -151,6 +151,18 @@ internal static class Program
                 Check(scenario + ", refusing=" + refusing + ": 警告", MenuStatusCore.HasWarning(mismatch, update, refusing) == (mismatch || update || refusing));
             }
         }
+        foreach (bool panel in new[] { false, true })
+        foreach (bool showCredits in new[] { false, true })
+        foreach (bool mismatch in new[] { false, true })
+        foreach (bool update in new[] { false, true })
+        foreach (bool refusing in new[] { false, true })
+        {
+            string expected = panel ? "" : "PocketRoles v0.5.7" + (showCredits ? "  © 2026 Author\nhttps://example.org" : "");
+            foreach (var item in new[] { (mismatch, "mismatch"), (update, "update"), (refusing, "refusing") })
+                if (item.Item1) expected += (expected.Length == 0 ? "" : "\n") + "<color=#ff4040>" + item.Item2 + "</color>";
+            string actual = MenuStatusCore.BuildText(panel, showCredits, "0.5.7", 2026, " Author ", "https://example.org", mismatch, "mismatch", update, "update", refusing, "refusing");
+            Check($"表示本文 panel={panel}, credits={showCredits}, mismatch={mismatch}, update={update}, refusing={refusing}", actual == expected);
+        }
         if (repo != null)
         {
             string credits = File.ReadAllText(Path.Combine(repo, "src", "UI", "Credits.cs"), Encoding.UTF8);
@@ -161,13 +173,13 @@ internal static class Program
             Check("パネルの版行に失敗したら代わりの表示へ", menu.Contains("version line could not be created"));
             Check("Refresh と重なり回避で共通の非表示判定を使う", Regex.Matches(menu, @"MenuStatusCore\.HidesLine\(Visible, Core\.Game\.VersionMismatch, Net\.UpdateFloor\.Blocking, Net\.SelfScan\.Refusing\)").Count == 2);
             Check("LateTick が共通の表示判定を使う", credits.Contains("MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)"));
-            Check("警告に SelfScan を含める", credits.Contains("MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)") && credits.Contains("if (Net.SelfScan.Refusing)"));
+            Check("警告に SelfScan を含める", credits.Contains("MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)") && credits.Contains("Net.SelfScan.Refusing, refusing"));
             int startPatch = credits.IndexOf("class UI_CreditsMainMenuStartPatch", StringComparison.Ordinal);
             int latePatch = credits.IndexOf("class UI_CreditsMainMenuLateUpdatePatch", StringComparison.Ordinal);
             string startBody = startPatch >= 0 && latePatch > startPatch ? credits.Substring(startPatch, latePatch - startPatch) : "";
             Check("Start は ShowCredits で早期 return しない", startBody.Contains("Credits.Create(__instance)") && !startBody.Contains("return;") && !startBody.Contains("ShowCredits"));
-            Check("不一致と更新の両方を別々に表示", credits.Contains("if (Core.Game.VersionMismatch)") && credits.Contains("if (Net.UpdateFloor.Blocking)"));
-            Check("不一致の無視を区別し赤色で表示", credits.Contains("Options.IgnoreVersionMismatch") && credits.Contains("<color=#ff4040>"));
+            Check("不一致と更新の両方を別々に表示", credits.Contains("Core.Game.VersionMismatch, mismatch, Net.UpdateFloor.Blocking, update"));
+            Check("不一致の無視を区別し赤色で表示", credits.Contains("Options.IgnoreVersionMismatch") && credits.Contains("MenuStatusCore.BuildText("));
             Check("版番号は両方 0.5.7", plugin.Contains("public const string Version = \"0.5.7\";") && project.Contains("<Version>0.5.7</Version>"));
             foreach (string file in new[] { "ja.json", "en.json", "zh-CN.json" })
             {
@@ -183,6 +195,12 @@ internal static class Program
                 string version = table["menu.panel.version.named"];
                 Check(file + ": 版は名前と変数を含む", version.Contains("PocketRoles v{0}") && version.Contains("{1}"));
             }
+        }
+
+        if (repo != null)
+        {
+            try { SelfScanPrivacyTests.Run(repo, Check); }
+            catch (Exception e) { Check("SelfScan の試験を実行", false, e.Message); }
         }
 
         Console.WriteLine();

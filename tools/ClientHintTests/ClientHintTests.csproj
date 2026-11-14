@@ -20,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="SelfScanPrivacyTests.cs" />
     <Compile Include="..\..\src\Core\MenuStatusCore.cs" Link="MenuStatusCore.cs" />
     <Compile Include="..\..\src\Core\ClientHintCore.cs" Link="ClientHintCore.cs" />
   </ItemGroup>

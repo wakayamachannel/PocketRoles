@@ -231,7 +231,6 @@ namespace PocketRoles.Net
         private static volatile bool _blocked;
         private static int _blockVersion, _noticeVersion, _scans, _modulesSeen, _sigChecked;
         private static long _lastScanTicks, _lastScanMs;
-        private static volatile string _lastError;
 
         /// <summary>Something for the main thread (log lines, new findings, a due popup). Read every frame; set from any thread.</summary>
         internal static volatile bool MainPending;
@@ -369,7 +368,7 @@ namespace PocketRoles.Net
             }
             catch (Exception e)
             {
-                PocketRolesPlugin.Logger?.LogWarning($"SelfScan: [AntiCheat] SelfScan could not be bound, using true: {e.Message}");
+                PocketRolesPlugin.Logger?.LogWarning(RedactProfile($"SelfScan: [AntiCheat] SelfScan could not be bound, using true: {e.Message}"));
             }
             WarmUpInteropHooks();
             try
@@ -380,8 +379,7 @@ namespace PocketRoles.Net
             }
             catch (Exception e)
             {
-                _lastError = e.Message;
-                PocketRolesPlugin.Logger?.LogError($"SelfScan: could not start: {e}");
+                PocketRolesPlugin.Logger?.LogError(RedactProfile($"SelfScan: could not start: {e}"));
             }
         }
 
@@ -1111,9 +1109,35 @@ namespace PocketRoles.Net
             MainPending = true;
         }
 
+        internal static string RedactProfile(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text;
+            string profile = _userProfile;
+            if (string.IsNullOrEmpty(profile))
+            {
+                try { profile = Dir(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)); }
+                catch (Exception) { }
+            }
+            if (string.IsNullOrEmpty(profile)) return text;
+            string trimmed = profile.TrimEnd('\\', '/');
+            int separator = trimmed.LastIndexOfAny(new[] { '\\', '/' });
+            string user = trimmed.Substring(separator + 1);
+            if (user.Length < 3) return text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+
+            var result = new StringBuilder();
+            int start = 0, match;
+            while ((match = text.IndexOf(profile, start, StringComparison.OrdinalIgnoreCase)) >= 0)
+            {
+                result.Append(text.Substring(start, match - start).Replace(user, "<USER>", StringComparison.OrdinalIgnoreCase));
+                result.Append("%USERPROFILE%");
+                start = match + profile.Length;
+            }
+            result.Append(text.Substring(start).Replace(user, "<USER>", StringComparison.OrdinalIgnoreCase));
+            return result.ToString();
+        }
         private static void Log(bool warn, string text)
         {
-            PendingLogs.Enqueue(new KeyValuePair<bool, string>(warn, text));
+            PendingLogs.Enqueue(new KeyValuePair<bool, string>(warn, RedactProfile(text)));
             MainPending = true;
         }
 
@@ -1124,7 +1148,6 @@ namespace PocketRoles.Net
         private static void StepFailed(string step, Exception e)
         {
             string msg = e.GetType().Name + ": " + e.Message;
-            _lastError = step + ": " + msg;
             if (LoggedErrors.Count < 64 && LoggedErrors.Add(step + "|" + msg))
                 Log(true, $"SelfScan: {step} could not be checked this time ({msg}); tried again at the next scan");
         }
@@ -1259,7 +1282,7 @@ namespace PocketRoles.Net
                 var img = CodeImage.Open(b, path, out string err);
                 if (img == null)
                 {
-                    _codeState = "off (" + err + ")";
+                    _codeState = "off (check failed)";
                     Log(true, $"SelfScan: game code check off: {path}: {err}{last}");
                     return;
                 }
@@ -1450,7 +1473,7 @@ namespace PocketRoles.Net
         /// <summary>
         /// "&lt;game folder name&gt;\BepInEx\plugins" for a folder inside the game, else the directory with the Windows account
         /// name hidden ("%USERPROFILE%\AppData\Local\Temp"; another account's profile as "C:\Users\&lt;user&gt;\..."), so a
-        /// screen, a stream or a shared /diag does not show it. The log keeps the full path.
+        /// screen or a stream does not show it. Log messages also redact the user profile.
         /// </summary>
         private static string Display(string dir)
         {
@@ -1485,7 +1508,7 @@ namespace PocketRoles.Net
                 {
                     _codeSitesWanted = false;
                     try { CollectHookSites(); }
-                    catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"SelfScan: hook sites could not be read: {e.Message}"); }
+                    catch (Exception e) { PocketRolesPlugin.Logger.LogWarning(RedactProfile($"SelfScan: hook sites could not be read: {e.Message}")); }
                 }
                 while (PendingLogs.TryDequeue(out var l))
                 {
@@ -1508,7 +1531,7 @@ namespace PocketRoles.Net
             }
             catch (Exception e)
             {
-                PocketRolesPlugin.Logger.LogError($"SelfScan.MainThreadTick: {e}");
+                PocketRolesPlugin.Logger.LogError(RedactProfile($"SelfScan.MainThreadTick: {e}"));
             }
         }
 
@@ -1548,7 +1571,7 @@ namespace PocketRoles.Net
                 // (d) BepInEx, Harmony and Il2CppInterop have finished hooking the game's code: the hook sites, then the
                 // scanner takes the code baseline in the scan below
                 try { CollectHookSites(); }
-                catch (Exception e) { _codeSitesComplete = false; PocketRolesPlugin.Logger.LogWarning($"SelfScan: hook sites could not be read: {e.Message}"); }
+                catch (Exception e) { _codeSitesComplete = false; PocketRolesPlugin.Logger.LogWarning(RedactProfile($"SelfScan: hook sites could not be read: {e.Message}")); }
                 _codeWanted = true;
             }
             // Scan again now: the BepInEx chainloader has finished loading every plugin by the time the menu is up (the
@@ -1620,7 +1643,7 @@ namespace PocketRoles.Net
                     return true;
                 }
             }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"SelfScan: popup failed: {e.Message}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning(RedactProfile($"SelfScan: popup failed: {e.Message}")); }
             try
             {
                 if (HudManager.InstanceExists && HudManager.Instance != null)
@@ -1629,7 +1652,7 @@ namespace PocketRoles.Net
                     return true;
                 }
             }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"SelfScan: HUD popup failed: {e.Message}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning(RedactProfile($"SelfScan: HUD popup failed: {e.Message}")); }
             return false;
         }
 
@@ -1663,125 +1686,32 @@ namespace PocketRoles.Net
                                 "PocketRoles：检测到其他插件或作弊 DLL。无法创建下一个房间（详见聊天）"));
                 }
             }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"SelfScan: toast failed: {e.Message}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning(RedactProfile($"SelfScan: toast failed: {e.Message}")); }
             Chat.Chat.LocalWhenReady(InRoomText);
         }
 
         private static void AnnounceNotices()
         {
             _noticeWanted = false;
-            var names = new List<string>();
-            var drivers = new List<string>();
+            bool driver = false, other = false;
             foreach (var f in _findings)
             {
                 if (f.Block || !AnnouncedNotices.Add((f.Kind == Kind.Driver ? "driver|" : "") + (f.FullPath.Length > 0 ? f.FullPath : f.Name))) continue;
-                if (f.Kind == Kind.Driver) drivers.Add(f.Name);
-                else names.Add(f.Name + Paren(KindText(f.Kind)));
+                if (f.Kind == Kind.Driver) driver = true;
+                else other = true;
             }
-            if (names.Count > 0)
-            {
-                string list = names.Count <= 5 ? string.Join(", ", names) : string.Join(", ", names.GetRange(0, 5)) + " …";
-                string text = F("selfscan.notice",
-                    "確認が必要な DLL があります（止めてはいません）: {0}。心当たりがなければ確認してください。",
-                    "DLLs worth a look (not blocked): {0}. Check them if you do not know what they are.",
-                    "有需要确认的 DLL（未阻止）：{0}。如果不认识，请检查。", list);
-                Chat.Chat.LocalWhenReady(() => text);
-            }
-            if (drivers.Count > 0)
-            {
-                string list = drivers.Count <= 5 ? string.Join(", ", drivers) : string.Join(", ", drivers.GetRange(0, 5)) + " …";
-                string text = F("selfscan.notice.driver",
-                    "チートに悪用されることのあるドライバーが読み込まれています（止めてはいません）: {0}。MSI Afterburner（RTCore64.sys）など普通のツールも使うので、心当たりがあれば問題ありません。",
-                    "A driver that cheats are known to abuse is loaded (not blocked): {0}. Ordinary tools use some of them too (MSI Afterburner's RTCore64.sys ...), so if you know it, it is fine.",
-                    "已加载可能被作弊滥用的驱动（未阻止）：{0}。MSI Afterburner（RTCore64.sys）等普通工具也会使用，如果认识就没有问题。", list);
-                Chat.Chat.LocalWhenReady(() => text);
-            }
+            if (driver)
+                Chat.Chat.LocalWhenReady(() => Lang.T("selfscan.notice.driver.anonymous",
+                    "チートに悪用されることのあるドライバーが読み込まれています（止めてはいません）。MSI Afterburner など普通のツールも使うので、心当たりがあれば問題ありません。",
+                    "A driver that cheats may abuse is loaded (not blocked). Ordinary tools such as MSI Afterburner also use such drivers, so there is no problem if you recognize it.",
+                    "已加载可能被作弊程序滥用的驱动（未阻止）。MSI Afterburner 等普通工具也会使用此类驱动，如果你知道其来源就没有问题。"));
+            if (other)
+                Chat.Chat.LocalWhenReady(() => Lang.T("selfscan.notice.dll.anonymous",
+                    "確認が必要な DLL があります（止めてはいません）。詳しくは BepInEx\\LogOutput.log の SelfScan の行をご覧ください。",
+                    "A DLL needs attention (not blocked). See the SelfScan lines in BepInEx\\LogOutput.log for details.",
+                    "有需要确认的 DLL（未阻止）。详情请查看 BepInEx\\LogOutput.log 中的 SelfScan 行。"));
         }
-
         // ---------------------------------------------------------------------------------------------- texts (main thread)
-
-        private static string F(string key, string ja, string en, string zh, params object[] args)
-        {
-            string t = Lang.T(key, ja, en, zh);
-            try { return string.Format(t, args); }
-            catch (FormatException)
-            {
-                string inline = Lang.IsEn ? en : Lang.IsZh ? zh : ja;
-                try { return string.Format(inline, args); } catch (FormatException) { return t; }
-            }
-        }
-
-        private static string Paren(string s) => Lang.IsEn ? " (" + s + ")" : "（" + s + "）";
-
-        private static string KindText(Kind k)
-        {
-            switch (k)
-            {
-                case Kind.Plugin: return Lang.T("selfscan.kind.plugin", "ほかの BepInEx プラグイン", "another BepInEx plugin", "其他 BepInEx 插件");
-                case Kind.Patcher: return Lang.T("selfscan.kind.patcher", "BepInEx のパッチャー", "a BepInEx patcher", "BepInEx 补丁程序");
-                case Kind.CheatDll: return Lang.T("selfscan.kind.cheat", "チートツールの DLL", "a cheat tool DLL", "作弊工具的 DLL");
-                case Kind.ProxyDll: return Lang.T("selfscan.kind.proxy", "Among Us.exe の横から読み込まれた差し替え DLL（チートの読み込みにも使われる形。ReShade / DXVK などでも出ます）", "a proxy DLL loaded from next to Among Us.exe (a way cheats get loaded; ReShade / DXVK also do this)", "从 Among Us.exe 旁边加载的代理 DLL（作弊也用这种方式加载；ReShade / DXVK 等也会出现）");
-                case Kind.NameWord: return Lang.T("selfscan.kind.word", "名前に menu / cheat / inject を含む DLL", "a DLL whose name contains menu / cheat / inject", "名称包含 menu / cheat / inject 的 DLL");
-                case Kind.Unsigned: return Lang.T("selfscan.kind.unsigned", "署名なし", "unsigned", "无签名");
-                case Kind.BadSignature: return Lang.T("selfscan.kind.badsig", "署名が改ざん・失効している", "signature tampered or revoked", "签名被篡改或已吊销");
-                case Kind.Doorstop: return Lang.T("selfscan.kind.doorstop", "BepInEx be.735 のものではない winhttp.dll（BepInEx の起動口）", "a winhttp.dll that is not BepInEx be.735's (BepInEx's entry point)", "不是 BepInEx be.735 自带的 winhttp.dll（BepInEx 的启动入口）");
-                case Kind.Duplicate: return Lang.T("selfscan.kind.dup", "使われていない PocketRoles の重複コピー。消してください", "an unused duplicate copy of PocketRoles; please delete it", "未被使用的 PocketRoles 重复副本，请删除");
-                case Kind.CodePatch: return Lang.T("selfscan.kind.code", "ゲーム本体のコードがメモリの上で書き換えられている", "the game's code was modified in memory", "游戏本体的代码在内存中被改写");
-                case Kind.HiddenTool: return Lang.T("selfscan.kind.hidden", "Aegis のチート判定の一覧に載っているファイル", "a file on Aegis's cheat-detection list", "在 Aegis 作弊检测名单上的文件");
-                case Kind.HiddenCheat: return Lang.T("selfscan.kind.hiddencheat", "Aegis のチートツールの一覧に載っているファイル（名前を変えても中身や署名で分かります）", "a known cheat tool on Aegis's list (caught by content or signer even if renamed)", "在 Aegis 作弊工具名单上的文件（改名也能通过内容或签名识别）");
-            }
-            return k.ToString();
-        }
-
-        private static string FixText(Finding f)
-        {
-            if (f.Kind == Kind.CodePatch)
-                return Lang.T("selfscan.fix.code",
-                    "→ チートやトレーナーなど、ゲームに入り込むツールを閉じて、Among Us を再起動してください",
-                    "→ close any tool that gets into the game (cheats, trainers ...) and restart Among Us",
-                    "→ 请关闭作弊器、修改器等进入游戏的工具，然后重启 Among Us");
-            if (f.Kind == Kind.Doorstop)
-                // v0.5.6: win-x64 (Among Us is 64-bit since 2026.9.29; putting the win-x86 file back would stop the mod loading at all)
-                return Lang.T("selfscan.fix.doorstop",
-                    "→ winhttp.dll を BepInEx 6.0.0-be.735（win-x64）の zip に入っている元のファイルに戻して、Among Us を再起動してください",
-                    "→ put back the winhttp.dll from the BepInEx 6.0.0-be.735 (win-x64) zip and restart Among Us",
-                    "→ 请换回 BepInEx 6.0.0-be.735（win-x64）压缩包中的原版 winhttp.dll，然后重启 Among Us");
-            return f.InGameFolder
-                ? F("selfscan.fix.remove",
-                    "→ {0} から外して（削除するか別の場所へ移動）、Among Us を再起動してください",
-                    "→ remove it from {0} (delete it or move it elsewhere) and restart Among Us",
-                    "→ 请将其从 {0} 中移除（删除或移到别处），然后重启 Among Us", f.Folder)
-                : F("selfscan.fix.close",
-                    "→ これを読み込んだツールを閉じて、Among Us を再起動してください（場所: {0}）",
-                    "→ close the tool that loaded it and restart Among Us (location: {0})",
-                    "→ 请关闭加载它的工具，然后重启 Among Us（位置：{0}）", f.Folder);
-        }
-
-        /// <summary>
-        /// The BLOCK findings that refuse hosting now (<paramref name="refusing"/>) or that only warn (SelfScan = false, soft
-        /// kinds), at most <paramref name="max"/>, each with its fix, plus "N more".
-        /// </summary>
-        private static string BlockList(int max, bool refusing)
-        {
-            var sb = new StringBuilder();
-            int shown = 0, total = 0;
-            bool strict = Strict;
-            foreach (var f in _findings)
-            {
-                if (!f.Block || Refuses(f, strict) != refusing) continue;
-                total++;
-                if (shown >= max) continue;
-                shown++;
-                sb.Append("\n・").Append(f.Name).Append(Paren(KindText(f.Kind)))
-                  .Append("\n  ").Append(FixText(f));
-            }
-            if (total > shown)
-                sb.Append('\n').Append(F("selfscan.more",
-                    "ほか {0} 件（すべて BepInEx\\LogOutput.log の SelfScan の行にあります）",
-                    "{0} more (all are in the SelfScan lines of BepInEx\\LogOutput.log)",
-                    "另有 {0} 项（全部见 BepInEx\\LogOutput.log 中的 SelfScan 行）", total - shown));
-            return sb.ToString();
-        }
 
         /// <summary>
         /// Every BLOCK finding that refuses hosting now (<paramref name="refusing"/>) or only warns is a game code change: the
@@ -1802,54 +1732,58 @@ namespace PocketRoles.Net
         /// <summary>Main menu / refused hosting (plain text: the vanilla popup).</summary>
         internal static string RefusalText()
         {
-            string head = OnlyCode(true)
-                ? Lang.T("selfscan.refuse.code",
-                    "ロビーを作れません（PocketRoles のセルフチェック）。\nゲーム本体のコードが、メモリの上で書き換えられています。チートが入り込んでいる可能性があります。",
-                    "Cannot create a lobby (PocketRoles self-check).\nThe game's code was modified in memory. A cheat may have got into the game.",
-                    "无法创建房间（PocketRoles 自检）。\n游戏本体的代码在内存中被改写，可能有作弊程序进入了游戏。")
-                : Lang.T("selfscan.refuse",
-                    "ロビーを作れません（PocketRoles のセルフチェック）。\nPocketRoles と一緒に、ほかのプラグインかチートの DLL が読み込まれています。",
-                    "Cannot create a lobby (PocketRoles self-check).\nAnother plugin or a cheat DLL is loaded together with PocketRoles.",
-                    "无法创建房间（PocketRoles 自检）。\n有其他插件或作弊 DLL 与 PocketRoles 一起被加载。");
-            return head + BlockList(3, true) + SoftHint();
-        }
-
-        /// <summary>
-        /// One line when a soft finding (proxy DLL / name word / doorstop) refuses hosting: how a host who knowingly uses
-        /// ReShade / DXVK turns those rules into warnings. Empty otherwise.
-        /// </summary>
-        private static string SoftHint()
-        {
-            if (!Strict) return "";
-            bool soft = false, softCode = false;
+            var groups = new bool[6];
+            bool strict = Strict;
             foreach (var f in _findings)
             {
-                if (!f.Block || IsHardKind(f.Kind)) continue;
-                if (f.Kind == Kind.CodePatch) softCode = true;
-                else soft = true;
+                if (!Refuses(f, strict)) continue;
+                int group;
+                switch (f.Kind)
+                {
+                    case Kind.Doorstop: group = 0; break;
+                    case Kind.Duplicate: group = 1; break;
+                    case Kind.Plugin:
+                    case Kind.Patcher: group = 2; break;
+                    case Kind.ProxyDll: group = 3; break;
+                    case Kind.CodePatch: group = 4; break;
+                    default: group = 5; break;
+                }
+                groups[group] = true;
             }
-            if (!soft && !softCode) return "";
-            string cfg = "BepInEx\\config\\" + PocketRolesPlugin.Id + ".cfg";
-            try
-            {
-                string p = PocketRolesPlugin.Instance != null && PocketRolesPlugin.Instance.Config != null ? PocketRolesPlugin.Instance.Config.ConfigFilePath : null;
-                if (!string.IsNullOrEmpty(p)) cfg = Display(Full(p));
-            }
-            catch (Exception) { }
-            string s = "";
-            if (soft)
-                s += "\n" + F("selfscan.softhint",
-                    "※ ReShade / DXVK など、自分で入れた差し替え DLL だけが理由なら、{0} の [AntiCheat] SelfScan を false にすると警告だけになります（ほかのプラグインとチートの DLL は止めたままです）。",
-                    "Note: if the only reason is a proxy DLL you installed yourself (ReShade / DXVK ...), set [AntiCheat] SelfScan = false in {0} to only get a warning (other plugins and cheat DLLs stay blocked).",
-                    "注：如果原因只是你自己安装的代理 DLL（ReShade / DXVK 等），在 {0} 中将 [AntiCheat] SelfScan 设为 false 即可只显示警告（其他插件和作弊 DLL 仍会被阻止）。", cfg);
-            if (softCode)
-                s += "\n" + F("selfscan.softhint.code",
-                    "※ ゲームに入り込むツールを何も使っていないのに出る場合（誤検知）は、{0} の [AntiCheat] SelfScan を false にすると警告だけになります（ほかのプラグインとチートの DLL は止めたままです）。",
-                    "Note: if this shows although nothing gets into your game (a false alarm), set [AntiCheat] SelfScan = false in {0} to only get a warning (other plugins and cheat DLLs stay blocked).",
-                    "注：如果没有使用任何进入游戏的工具却出现此提示（误报），在 {0} 中将 [AntiCheat] SelfScan 设为 false 即可只显示警告（其他插件和作弊 DLL 仍会被阻止）。", cfg);
-            return s;
+            var sb = new StringBuilder(Lang.T("selfscan.refuse.heading",
+                "部屋を作れません（PocketRoles のセルフチェック）。",
+                "Cannot create a lobby (PocketRoles self-check).",
+                "无法创建房间（PocketRoles 自检）。"));
+            if (groups[0]) sb.Append('\n').Append(Lang.T("selfscan.fix.doorstop",
+                "→ winhttp.dll を BepInEx 6.0.0-be.735（win-x64）の zip に入っている元のファイルに戻して、Among Us を再起動してください",
+                "→ put back the winhttp.dll from the BepInEx 6.0.0-be.735 (win-x64) zip and restart Among Us",
+                "→ 请换回 BepInEx 6.0.0-be.735（win-x64）压缩包中的原版 winhttp.dll，然后重启 Among Us"));
+            if (groups[1]) sb.Append('\n').Append(Lang.T("selfscan.fix.duplicate.anonymous",
+                "→ 使っていない PocketRoles の重複コピーがあります。消してから起動し直してください。",
+                "→ There is an unused duplicate copy of PocketRoles. Delete it and restart the game.",
+                "→ 存在未使用的 PocketRoles 重复副本。请删除后重新启动游戏。"));
+            if (groups[2]) sb.Append('\n').Append(Lang.T("selfscan.fix.plugins.anonymous",
+                "→ ほかの BepInEx のプラグイン・パッチャーを外して（BepInEx の plugins・patchers フォルダー）、起動し直してください。",
+                "→ Remove other BepInEx plugins and patchers from the BepInEx plugins and patchers folders, then restart the game.",
+                "→ 请从 BepInEx 的 plugins 和 patchers 文件夹中移除其他插件和补丁程序，然后重新启动游戏。"));
+            if (groups[3]) sb.Append('\n').Append(Lang.T("selfscan.fix.proxy.anonymous",
+                "→ Among Us.exe と同じフォルダーにある差し替え DLL（ReShade・DXVK など）を外して、起動し直してください。",
+                "→ Remove proxy DLLs (such as ReShade or DXVK) from the same folder as Among Us.exe, then restart the game.",
+                "→ 请移除与 Among Us.exe 同一文件夹中的代理 DLL（如 ReShade、DXVK），然后重新启动游戏。"));
+            if (groups[4]) sb.Append('\n').Append(Lang.T("selfscan.fix.code",
+                "→ チートやトレーナーなど、ゲームに入り込むツールを閉じて、Among Us を再起動してください",
+                "→ close any tool that gets into the game (cheats, trainers ...) and restart Among Us",
+                "→ 请关闭作弊器、修改器等进入游戏的工具，然后重启 Among Us"));
+            if (groups[5]) sb.Append('\n').Append(Lang.T("selfscan.refuse.generic",
+                "この PC で動いている、ゲームを補助・改変する道具が原因で、部屋を作れません。その道具を終了してから、ゲームを起動し直してください。",
+                "A tool running on this PC that assists or modifies the game is preventing you from creating a lobby. Close the tool and restart the game.",
+                "此电脑上运行的辅助或修改游戏的工具导致无法创建房间。请关闭该工具，然后重新启动游戏。"));
+            sb.Append('\n').Append(Lang.T("selfscan.refuse.log.anonymous",
+                "詳しくは、この PC の BepInEx\\LogOutput.log の SelfScan の行をご覧ください。",
+                "See the SelfScan lines in BepInEx\\LogOutput.log on this PC for details.",
+                "详情请查看此电脑上 BepInEx\\LogOutput.log 中的 SelfScan 行。"));
+            return sb.ToString();
         }
-
         /// <summary>Host-local chat block while in a lobby / game.</summary>
         private static string InRoomText()
         {
@@ -1862,8 +1796,7 @@ namespace PocketRoles.Net
                     : Lang.T("selfscan.ingame",
                         "ほかのプラグインかチートの DLL が読み込まれています。いまのロビーと試合はこのまま続けられますが、次のロビーは作れません。",
                         "Another plugin or a cheat DLL is loaded. This lobby and game can go on, but you will not be able to create the next lobby.",
-                        "检测到其他插件或作弊 DLL。当前房间和对局可以继续，但将无法创建下一个房间。"))
-                + BlockList(5, true);
+                        "检测到其他插件或作弊 DLL。当前房间和对局可以继续，但将无法创建下一个房间。"));
         }
 
         /// <summary>Host-local chat block with SelfScan = false when only soft findings exist (hosting is not refused).</summary>
@@ -1878,8 +1811,7 @@ namespace PocketRoles.Net
                     : Lang.T("selfscan.ingame.soft",
                         "差し替え DLL などが読み込まれています。[AntiCheat] SelfScan = false なので、ロビー作成は止めていません。心当たりがなければ外してください。",
                         "A proxy DLL or similar is loaded. [AntiCheat] SelfScan = false, so lobby creation is not refused. Remove it if you do not know what it is.",
-                        "检测到代理 DLL 等。由于 [AntiCheat] SelfScan = false，未阻止创建房间。如果不认识，请移除。"))
-                + BlockList(5, false);
+                        "检测到代理 DLL 等。由于 [AntiCheat] SelfScan = false，未阻止创建房间。如果不认识，请移除。"));
         }
 
         private static string KindTag(Kind k)
@@ -1904,9 +1836,7 @@ namespace PocketRoles.Net
         }
 
         /// <summary>
-        /// /diag text (English, like the rest of /diag; not wired yet — Diagnostics.Describe can append it): state, counters,
-        /// doorstop, then one line per finding (file name and the folder; folders outside the game with the Windows account
-        /// name hidden, see <see cref="Display"/>).
+        /// /diag text (English, like the rest of /diag): state and counters without finding names or paths.
         /// </summary>
         public static string DiagText()
         {
@@ -1927,20 +1857,13 @@ namespace PocketRoles.Net
                   .Append(" modules=").Append(Volatile.Read(ref _modulesSeen))
                   .Append(" sigChecked=").Append(Volatile.Read(ref _sigChecked))
                   .Append(" doorstop=").Append(_doorstop ? DoorstopName + "(" + _doorstopWhy + ")" : "none");
-                string err = _lastError;
-                if (!string.IsNullOrEmpty(err) && !string.IsNullOrEmpty(_userProfile))
-                    err = err.Replace(_userProfile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
-                if (!string.IsNullOrEmpty(err)) sb.Append(" lastError=").Append(err);
                 sb.Append("\n  code: ").Append(_codeState).Append("\n  drivers: ").Append(_driverState);
                 var rr = AegisRules.Current;
                 if (rr.HiddenStrong != null && rr.HiddenStrong.Any)
                     sb.Append("\n  strong: sha=").Append(rr.HiddenStrong.ShaCount).Append(" vi=").Append(rr.HiddenStrong.ViCount).Append(" signer=").Append(rr.HiddenStrong.SignerCount)
                       .Append(" cached=").Append(StrongCache.Count).Append(" lastScanRead=").Append(_strongFilesThisScan).Append(" file(s), ").Append(Interlocked.Read(ref _strongMs)).Append(" ms");
-                foreach (var f in snap)
-                    sb.Append("\n  ").Append(f.Block ? "BLOCK " : "notice ").Append(KindTag(f.Kind)).Append(": ").Append(f.Name)
-                      .Append(" @ ").Append(f.Folder).Append(' ').Append(f.FoundAt.ToString("HH:mm:ss"));
             }
-            catch (Exception e) { sb.Append("\nselfscan error: ").Append(e.Message); }
+            catch (Exception) { sb.Append("\nselfscan error"); }
             return sb.ToString();
         }
 
@@ -2163,7 +2086,7 @@ namespace PocketRoles.Net
         private static void Postfix()
         {
             try { SelfScan.OnMainMenu(); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_MainMenuStartPatch: {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_MainMenuStartPatch: {e}")); }
         }
     }
 
@@ -2183,7 +2106,7 @@ namespace PocketRoles.Net
         {
             if (!SelfScan.Refusing) return true;
             try { SelfScan.OnHostRefused("Create button"); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_CreateConfirmPatch: {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_CreateConfirmPatch: {e}")); }
             return false;
         }
     }
@@ -2201,15 +2124,15 @@ namespace PocketRoles.Net
         {
             bool refuse = false;
             try { refuse = SelfScan.Refusing; }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_CoCreateOnlineGamePatch (state): {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_CoCreateOnlineGamePatch (state): {e}")); }
             SelfScan.RefusingCreate = refuse;
             if (!refuse) return true;
             try { SelfScan.AbortPendingRehost(); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_CoCreateOnlineGamePatch (re-host): {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_CoCreateOnlineGamePatch (re-host): {e}")); }
             try { SelfScan.OnHostRefused("CoCreateOnlineGame"); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_CoCreateOnlineGamePatch: {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_CoCreateOnlineGamePatch: {e}")); }
             try { __result = SelfScan.EmptyRoutine(); }
-            catch (Exception e) { __result = null; PocketRolesPlugin.Logger.LogError($"SelfScan_CoCreateOnlineGamePatch (routine): {e}"); }
+            catch (Exception e) { __result = null; PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_CoCreateOnlineGamePatch (routine): {e}")); }
             return false;   // refused either way
         }
 
@@ -2269,11 +2192,11 @@ namespace PocketRoles.Net
         {
             bool refuse = false;
             try { refuse = SelfScan.Refusing; }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_RecreateNowPatch (state): {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_RecreateNowPatch (state): {e}")); }
             if (!refuse) return true;
             __result = false;
             try { SelfScan.OnHostRefused("lobby re-creation, the current lobby is kept"); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_RecreateNowPatch: {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_RecreateNowPatch: {e}")); }
             return false;
         }
     }
@@ -2297,7 +2220,7 @@ namespace PocketRoles.Net
         {
             bool refuse = false;
             try { refuse = SelfScan.Refusing; }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_RehostPromptAskPatch (state): {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_RehostPromptAskPatch (state): {e}")); }
             if (!refuse) return true;
             __result = false;
             PocketRolesPlugin.Logger.LogInfo("SelfScan: high-ping re-creation not offered (hosting is refused; the lobby is kept)");
@@ -2312,7 +2235,7 @@ namespace PocketRoles.Net
         private static void Postfix()
         {
             try { SelfScan.OnLobbyStart(); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogError($"SelfScan_LobbyStartPatch: {e}"); }
+            catch (Exception e) { PocketRolesPlugin.Logger.LogError(SelfScan.RedactProfile($"SelfScan_LobbyStartPatch: {e}")); }
         }
     }
 

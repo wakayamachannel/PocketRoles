@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using PocketRoles.Core;
+
+// Compile the actual SelfScan text and logging methods with inert substitutes for game APIs.
+// No scan, game, window, or real log is started. Missing source boundaries fail the test.
+internal static class SelfScanPrivacyTests
+{
+    internal static void Run(string repo, Action<string, bool, string> check)
+    {
+        string source = File.ReadAllText(Path.Combine(repo, "src", "Net", "SelfScan.cs"), Encoding.UTF8);
+        string Slice(string start, string end)
+        {
+            int a = source.IndexOf(start, StringComparison.Ordinal);
+            int b = a < 0 ? -1 : source.IndexOf(end, a + start.Length, StringComparison.Ordinal);
+            if (a < 0 || b < 0) throw new InvalidOperationException("SelfScan の試験対象が見つかりません: " + start);
+            return source.Substring(a, b - a);
+        }
+        string actual = Slice("public enum Kind", "        /// <summary>Seconds between two scans")
+            + Slice("internal static bool IsHardKind(", "        // ---------------------------------------------------------------------------------------------- shared state")
+            + Slice("internal static bool Refuses(", "        /// <summary>Hosting is refused now")
+            + Slice("private static bool Add(Finding f)", "        private static void Publish(")
+            + Slice("internal static string RedactProfile(", "        /// <summary>\r\n        /// Scanner thread: one step")
+            + Slice("private static void TellHostInRoom(", "        /// <summary>\r\n        /// Every BLOCK finding")
+            + Slice("private static bool OnlyCode(", "        /// <summary>An empty coroutine");
+        string harness = @"
+using System; using System.Collections.Generic; using System.Collections.Concurrent; using System.Text; using System.Threading;
+public static class Lang { public static int Language; public static string T(string key,string ja,string en,string zh) => Language == 0 ? ja : Language == 1 ? en : zh; }
+namespace Chat { public static class Chat { public static readonly List<string> Lines = new List<string>(); public static void LocalWhenReady(Func<string> text) => Lines.Add(text()); } }
+public class AmongUsClient { public int GameId; }
+public class Notifier { public void AddDisconnectMessage(string text) { Chat.Chat.Lines.Add(text); } }
+public class HudManager { public static bool InstanceExists = true; public static HudManager Instance = new HudManager(); public Notifier Notifier = new Notifier(); }
+public static class PocketRolesPlugin { public static Logger Logger = new Logger(); }
+public class Logger { public void LogWarning(string s) {} }
+public class Strong { public bool Any; public int ShaCount, ViCount, SignerCount; }
+public class Rules { public Strong HiddenStrong = new Strong(); }
+public static class AegisRules { public static Rules Current = new Rules(); }
+public static class TestScan {
+  private static Finding[] _findings = Array.Empty<Finding>();
+  private static bool Strict = true, Refusing, _noticeWanted, _softTold, MainPending, _doorstop;
+  private static int _toldGameId, _started = 1, _scans, _modulesSeen, _sigChecked, _strongFilesThisScan;
+  private static long _lastScanTicks, _lastScanMs, _strongMs;
+  private static string _userProfile, _doorstopWhy = """", _codeState = ""-"", _driverState = ""-"";
+  private const string DoorstopName = ""winhttp.dll"";
+  private static readonly HashSet<string> FoundKeys = new HashSet<string>(), AnnouncedNotices = new HashSet<string>();
+  private static readonly List<Finding> Found = new List<Finding>();
+  private static readonly ConcurrentQueue<KeyValuePair<bool,string>> PendingLogs = new ConcurrentQueue<KeyValuePair<bool,string>>();
+  private static readonly Dictionary<string,string> StrongCache = new Dictionary<string,string>();
+  private static string Dir(string s) => s;
+" + actual + @"
+  public static void Setup(int kind, bool block, bool strict, string name, string path, string folder, string profile, int language) {
+    Lang.Language = language; Strict = strict; _userProfile = profile;
+    _findings = new[] { new Finding((Kind)kind, block, name, path, false, folder) };
+    Refusing = Refuses(_findings[0], strict); AnnouncedNotices.Clear(); Chat.Chat.Lines.Clear();
+    FoundKeys.Clear(); Found.Clear(); while (PendingLogs.TryDequeue(out _)) {} Add(_findings[0]);
+  }
+  public static string Redact(string text) => RedactProfile(text);
+  public static string Popup() => RefusalText();
+  public static string Notice() { AnnounceNotices(); return string.Join(""\n"", Chat.Chat.Lines); }
+  public static string Room() { Chat.Chat.Lines.Clear(); TellHostInRoom(new AmongUsClient()); return string.Join(""\n"", Chat.Chat.Lines); }
+  public static string Diagnostic() => DiagText();
+  public static string LogLine() { PendingLogs.TryDequeue(out var item); return item.Value; }
+}";
+        string compiler = FindCompiler();
+        check("実行中の dotnet の SDK コンパイラーが見つかる", compiler != null, compiler == null ? "見られない: SDK コンパイラーがありません" : null);
+        if (compiler == null) return;
+        string temp = Path.Combine(Path.GetTempPath(), "selfscan-privacy-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        Type harnessType;
+        try
+        {
+            string cs = Path.Combine(temp, "Harness.cs"), dll = Path.Combine(temp, "Harness.dll");
+            File.WriteAllText(cs, harness, new UTF8Encoding(false));
+            var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (string arg in new[] { "exec", compiler, "/nologo", "/noconfig", "/nostdlib+", "/target:library", "/out:" + dll, cs }) start.ArgumentList.Add(arg);
+            foreach (string reference in ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)) start.ArgumentList.Add("/reference:" + reference);
+            using var process = Process.Start(start);
+            string output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+            process.WaitForExit();
+            check("SelfScan の実際の文の組み立てを試験用に組み立てる", process.ExitCode == 0, output);
+            if (process.ExitCode != 0) return;
+            harnessType = Assembly.Load(File.ReadAllBytes(dll)).GetType("TestScan", true);
+        }
+        finally { Directory.Delete(temp, true); }
+        object Call(string method, params object[] args) => harnessType.GetMethod(method).Invoke(null, args);
+
+        string Redact(string text) => (string)Call("Redact", text);
+        Call("Setup", 0, true, true, "", "", "", @"C:\Users\user", 0);
+        check("道と大小文字の異なる利用者名を伏せて他の字を残す", Redact(@"C:\Users\USER\Evil_user_USER.dll") == @"%USERPROFILE%\Evil_<USER>_<USER>.dll", null);
+        check("道以外の利用者名を繰り返し伏せる", Redact("user-USER-other") == "<USER>-<USER>-other", null);
+        Call("Setup", 0, true, true, "", "", "", @"C:\Users\ab", 0);
+        check("短い利用者名は道だけ伏せる", Redact(@"C:\Users\ab\abc_AB.dll") == @"%USERPROFILE%\abc_AB.dll", null);
+        Call("Setup", 0, true, true, "", "", "", @"C:\Users\xyz", 0);
+        check("3 文字の利用者名は伏せる", Redact("preXyZpost") == "pre<USER>post", null);
+        Call("Setup", 0, true, true, "", "", "", @"C:\Users\alpha\", 0);
+        check("末尾に区切りのある道から利用者名を取る", Redact("alpha-ALPHA") == "<USER>-<USER>", null);
+
+        const string user = "FixturePerson837";
+        const string profile = @"C:\Users\FixturePerson837";
+        const string path = @"C:\Users\FixturePerson837\AppData\Roaming\x\EvilMenu.dll";
+        const string folder = @"C:\Users\FixturePerson837\AppData\Roaming\x";
+        string[] forbidden = { user, profile, path, folder, "EvilMenu", "RTCore64.sys", "%USERPROFILE%" };
+        var kinds = Enum.GetNames(harnessType.GetNestedType("Kind"));
+        var fixes = new Dictionary<string, string> {
+            ["Doorstop"] = "selfscan.fix.doorstop", ["Duplicate"] = "selfscan.fix.duplicate.anonymous",
+            ["Plugin"] = "selfscan.fix.plugins.anonymous", ["Patcher"] = "selfscan.fix.plugins.anonymous",
+            ["ProxyDll"] = "selfscan.fix.proxy.anonymous", ["CodePatch"] = "selfscan.fix.code"
+        };
+        string[] languages = { "ja.json", "en.json", "zh-CN.json" };
+        for (int language = 0; language < languages.Length; language++)
+        {
+            using var translations = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "lang", languages[language]), Encoding.UTF8));
+            for (int kind = 0; kind < kinds.Length; kind++)
+            foreach (bool block in new[] { true, false })
+            foreach (bool strict in new[] { true, false })
+            {
+                string label = languages[language] + " " + kinds[kind] + " block=" + block + " strict=" + strict;
+                string name = kinds[kind] == "Driver" ? "RTCore64.sys" : "EvilMenu_" + user + ".dll";
+                Call("Setup", kind, block, strict, name, path, folder, profile, language);
+                string popup = (string)Call("Popup"), notice = (string)Call("Notice"), room = (string)Call("Room"), diag = (string)Call("Diagnostic");
+                foreach (var output in new[] { ("窓", popup), ("知らせ", notice), ("部屋内", room), ("diag", diag) })
+                {
+                    string withoutFixedLog = output.Item2.Replace(@"BepInEx\LogOutput.log", "", StringComparison.Ordinal);
+                    check(label + " " + output.Item1 + " に検出物の名と道がない", !forbidden.Any(x => output.Item2.Contains(x, StringComparison.OrdinalIgnoreCase)) && !withoutFixedLog.Contains('\\'), output.Item2);
+                }
+                if (block && strict)
+                {
+                    string key = fixes.TryGetValue(kinds[kind], out var fix) ? fix : "selfscan.refuse.generic";
+                    string expected = translations.RootElement.GetProperty(key).GetString();
+                    check(label + " 種類の直し方", popup.Contains(expected, StringComparison.Ordinal), popup);
+                }
+                if (!block)
+                {
+                    string noticeKey = kinds[kind] == "Driver" ? "selfscan.notice.driver.anonymous" : "selfscan.notice.dll.anonymous";
+                    check(label + " 種類に対応する止めない知らせ", notice == translations.RootElement.GetProperty(noticeKey).GetString(), notice);
+                }
+                check(label + " 部屋内の通知が出る", room.Length > 0, room);
+                check(label + " diag が状態を表示", diag.StartsWith("selfscan: ", StringComparison.Ordinal), diag);
+                string log = (string)Call("LogLine");
+                check(label + " 記録に利用者名がない", !log.Contains(user, StringComparison.OrdinalIgnoreCase), log.Contains(user, StringComparison.OrdinalIgnoreCase) ? "試験用の利用者名が残った" : null);
+                check(label + " 記録の道を置換", log.Contains("%USERPROFILE%", StringComparison.Ordinal) && !log.Contains(profile, StringComparison.OrdinalIgnoreCase), null);
+                Call("Setup", kind, block, strict, "EvilMenu.dll", path.ToUpperInvariant(), folder, profile, language);
+                log = (string)Call("LogLine");
+                check(label + " 記録の大文字の道を置換", log.Contains("%USERPROFILE%", StringComparison.Ordinal) && !log.Contains(user, StringComparison.OrdinalIgnoreCase), null);
+                Call("Setup", kind, block, strict, "EvilMenu.dll", "", folder, profile, language);
+                log = (string)Call("LogLine");
+                check(label + " 記録のフォルダーを置換", log.Contains("%USERPROFILE%", StringComparison.Ordinal) && !log.Contains(user, StringComparison.OrdinalIgnoreCase), null);
+            }
+            string red = translations.RootElement.GetProperty("menu.status.refusing").GetString();
+            string display = MenuStatusCore.BuildText(true, false, "0.5.7", 2026, "", "", false, "", false, "", true, red);
+            check(languages[language] + " 右下の赤字に検出物の名と道がない", display.Contains("<color=#ff4040>") && !forbidden.Any(x => display.Contains(x, StringComparison.OrdinalIgnoreCase)), display);
+        }
+    }
+    private static string FindCompiler()
+    {
+        try
+        {
+            var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            start.ArgumentList.Add("--list-sdks");
+            using var process = Process.Start(start);
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+            if (process.ExitCode != 0) return null;
+            foreach (string line in Enumerable.Reverse(output.Split('\n')))
+            {
+                int space = line.IndexOf(' '), open = line.LastIndexOf('['), close = line.LastIndexOf(']');
+                if (space <= 0 || open < space || close <= open) continue;
+                string candidate = Path.Combine(line.Substring(open + 1, close - open - 1), line.Substring(0, space), "Roslyn", "bincore", "csc.dll");
+                if (File.Exists(candidate)) return candidate;
+            }
+        }
+        catch (Exception) { }
+        return null;
+    }
+}

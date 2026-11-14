@@ -176,6 +176,7 @@ $script:Strings = @{
     in_mod_localdir = 'ランチャーと同じフォルダに展開済みの PocketRoles を使います: {0}'
     in_mod_norelease = 'GitHub にまだリリースが公開されていません。公開されたら「更新を確認」を押してください。'
     in_mod_fail = 'PocketRoles を取得できませんでした。後で「更新を確認」を押すと続きから入れられます。'
+    in_mod_invalid = 'PocketRoles.dll が壊れているか版が違います。「インストール」で入れ直してください。'
     in_mod_done = 'PocketRoles {0} を配置しました'
     in_cfg_lang = 'PocketRoles の言語をランチャーと同じ {0} にしました（ゲーム内の /lang で変更できます）'
     in_step4 = '[4/5] ショートカットと起動用ファイルを作成...'
@@ -354,6 +355,7 @@ $script:Strings = @{
     in_mod_localdir = '使用启动器同目录下已解压的 PocketRoles: {0}'
     in_mod_norelease = 'GitHub 上尚未发布版本。发布后请点击“检查更新”。'
     in_mod_fail = '无法获取 PocketRoles。稍后点击“检查更新”即可继续安装。'
+    in_mod_invalid = 'PocketRoles.dll 已损坏或版本不符。请点击“安装”重新安装。'
     in_mod_done = '已安装 PocketRoles {0}'
     in_cfg_lang = '已将 PocketRoles 的语言设为与启动器相同的 {0}（可在游戏中用 /lang 更改）'
     in_step4 = '[4/5] 创建快捷方式和启动文件...'
@@ -532,6 +534,7 @@ $script:Strings = @{
     in_mod_localdir = 'Using the PocketRoles files extracted next to the launcher: {0}'
     in_mod_norelease = 'No release published on GitHub yet. Press "Check for updates" once it is out.'
     in_mod_fail = 'Could not fetch PocketRoles. Press "Check for updates" later to finish the install.'
+    in_mod_invalid = 'PocketRoles.dll is damaged or has the wrong version. Press Install to reinstall it.'
     in_mod_done = 'PocketRoles {0} installed'
     in_cfg_lang = 'PocketRoles will use the launcher''s language, {0} (change it in the game with /lang)'
     in_step4 = '[4/5] Creating the shortcut and launch files...'
@@ -706,6 +709,25 @@ function Get-DllVersionString([string]$path) {
     if ($pv -and $pv -match '^\d+\.\d+') { return ($pv -split '\+')[0] }
     return (Get-FileVer $path)
 }
+function Test-ModDll([string]$path, [string]$expected = '') {
+    try {
+        if (-not [IO.File]::Exists($path) -or (Get-Item -LiteralPath $path -ErrorAction Stop).Length -eq 0) { return $false }
+        if ((Get-PeArch $path) -notin @('32', '64')) { return $false }
+        $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+        try {
+            $reader = New-Object IO.BinaryReader($fs)
+            $fs.Position = 60; $offset = $reader.ReadUInt32()
+            $fs.Position = $offset + 22; $flags = $reader.ReadUInt16()
+            if (($flags -band 0x2000) -eq 0) { return $false }
+        } finally { $fs.Dispose() }
+        [void][Reflection.AssemblyName]::GetAssemblyName($path)
+        $actual = Get-DllVersionString $path
+        if ($actual -notmatch '^\d+\.\d+\.\d+(\.0)?$') { return $false }
+        if (-not $expected) { return $true }
+        $wanted = Normalize-Version $expected
+        return [bool]($wanted -and (Normalize-Version $actual) -eq $wanted)
+    } catch { return $false }
+}
 # "v0.4.0", "0.4.0.0", "0.4.0-beta" → [Version] 0.4.0 (3 桁に正規化)
 function Normalize-Version([string]$s) {
     if (-not $s) { return $null }
@@ -721,6 +743,11 @@ function Load-State {
         try { return (Get-Content $script:StateFile -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { }
     }
     return $null
+}
+function Test-InstalledModDll {
+    $state = Load-State
+    $expected = if ($state -and $state.modVersion) { [string]$state.modVersion } else { '' }
+    return (Test-ModDll $script:DllPath $expected)
 }
 function Update-State([hashtable]$changes) {
     $cur = @{}
@@ -892,7 +919,7 @@ function Expand-ZipOver([string]$zip, [string]$dest, [string[]]$skip, [string]$o
             foreach ($s in $skip) { if ($s -and $rel.StartsWith($s, [StringComparison]::OrdinalIgnoreCase)) { $isSkip = $true; break } }
             if ($isSkip) { continue }
             $full = [IO.Path]::GetFullPath((Join-Path $destFull $rel))
-            if (-not $full.StartsWith($destFull, [StringComparison]::OrdinalIgnoreCase)) { continue }
+            if (-not $full.StartsWith($destFull, [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid zip entry path' }
             Ensure-Dir (Split-Path -Parent $full)
             [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $full, $true)
             $count++
@@ -952,12 +979,15 @@ function Find-LocalModDll {
     return $dll
 }
 
-function Install-ModZip([string]$zip) {
+function Install-ModZip([string]$zip, [string]$expected = '') {
     if (-not (Test-ZipHas $zip 'BepInEx/plugins/PocketRoles.dll')) { Log (T 'in_zip_bad' $zip 'PocketRoles.dll'); return $false }
     Log (T 'in_extract' (Split-Path -Leaf $zip))
-    $n = Expand-ZipOver $zip $script:Modded @('BepInEx\config\')
+    $hasBep = Test-ZipHas $zip 'winhttp.dll'
+    if ($hasBep) { Clear-BepMarker }
+    try { $n = Expand-ZipOver $zip $script:Modded @('BepInEx\config\', 'BepInEx\pocketroles-bep-complete.txt') } catch { Log (T 'err' $_.Exception.Message); return $false }
+    if ($hasBep -and -not (Complete-BepExtraction 0)) { Log (T 'la_bep_repair'); return $false }
     Log (T 'in_extract_done' $n)
-    return (Finish-ModInstall)
+    return (Finish-ModInstall $expected)
 }
 
 # extracted mod folder next to the launcher → modded copy (same layout as the zip: plugins\PocketRoles.dll + PocketRoles\lang\*.json)
@@ -989,11 +1019,12 @@ function Save-AegisFingerprint {
     } catch { }
 }
 
-function Finish-ModInstall {
+function Finish-ModInstall([string]$expected = '') {
+    if (-not (Test-ModDll $script:DllPath $expected)) { Log (T 'in_mod_invalid'); return $false }
     $old = Join-Path $script:Modded 'BepInEx\plugins\HostRoles.dll'
     if (Test-Path $old) { Remove-FileQuiet $old; Log 'HostRoles.dll (old plugin) removed' }
     $v = Get-DllVersionString $script:DllPath
-    Update-State @{ installedVersion = $v; installedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); gameVersion = (Get-GameVersion $script:Modded) }
+    Update-State @{ installedVersion = $v; modVersion = $v; installedAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); gameVersion = (Get-GameVersion $script:Modded) }
     Log (T 'in_mod_done' $v)
     Write-InitialModConfig
     Save-AegisFingerprint
@@ -1023,10 +1054,11 @@ function Write-InitialModConfig {
 }
 
 function Install-ModRelease($rel) {
+    $script:ModDownloadFailed = $false
     $zip = Join-Path $script:Cache $rel.assetName
     if ((Test-Path $zip) -and (Test-ZipHas $zip 'BepInEx/plugins/PocketRoles.dll')) { Log (T 'in_cached' $zip) }
-    else { Download-File $rel.assetUrl $zip 'PocketRoles' }
-    return (Install-ModZip $zip)
+    else { try { Download-File $rel.assetUrl $zip 'PocketRoles' } catch { $script:ModDownloadFailed = $true; Log (T 'err' $_.Exception.Message); return $false } }
+    return (Install-ModZip $zip ([string]$rel.version))
 }
 
 # ---------- game copy ----------
@@ -1110,10 +1142,34 @@ function Get-StatusAlertKey([string]$bepKey, [bool]$needsModUpdate, [string]$ins
     if ($needsUpdate) { return 'al_gameupdated' }
     return 'al_ok'
 }
-function Get-CopyBepDecision {
+function Test-BepExtractionComplete([bool]$marker, [int]$failures, [string]$decision) {
+    return ($marker -and $failures -eq 0 -and $decision -eq 'skip')
+}
+function Get-BepMarkerPath { return (Join-Path $script:Modded 'BepInEx\pocketroles-bep-complete.txt') }
+function Test-BepMarker {
+    try { return ([IO.File]::ReadAllText((Get-BepMarkerPath), [Text.Encoding]::ASCII) -ceq $script:BepVer) } catch { return $false }
+}
+function Clear-BepMarker {
+    $marker = Get-BepMarkerPath
+    if ([IO.File]::Exists($marker)) { [IO.File]::Delete($marker) }
+    if ([IO.File]::Exists($marker)) { throw 'BepInEx completion marker could not be cleared' }
+}
+function Get-BepFilesDecision {
     $dll = Join-Path $script:Modded 'winhttp.dll'
     $core = Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll'
     return (Get-BepDecision (Get-ProductVer $core) ([IO.File]::Exists($dll)) (Get-PeArch $dll) ([IO.File]::Exists((Join-Path $script:Modded 'doorstop_config.ini'))) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')))
+}
+function Complete-BepExtraction([int]$failures) {
+    if ((Get-PeArch (Join-Path $script:Modded 'winhttp.dll')) -ne '64') { return $false }
+    if (-not (Test-BepExtractionComplete $true $failures (Get-BepFilesDecision))) { return $false }
+    [IO.File]::WriteAllText((Get-BepMarkerPath), $script:BepVer, [Text.Encoding]::ASCII)
+    return $true
+}
+function Get-CopyBepDecision {
+    $decision = Get-BepFilesDecision
+    if ($decision -eq 'exe32') { return $decision }
+    if (-not (Test-BepExtractionComplete (Test-BepMarker) 0 $decision)) { return 'repair' }
+    return 'skip'
 }
 function Get-InstallWarning([string]$source) {
     switch ($source) { 'existing' { return 'warn_latest' } 'directory' { return 'warn_dir' } default { return '' } }
@@ -1171,10 +1227,16 @@ function Step-BepInEx {
         if (-not $got) { Log (T 'in_bep_fail'); return $false }
     }
     Log (T 'in_extract' (Split-Path -Leaf $zip))
-    $n = Expand-ZipOver $zip $script:Modded @('winhttp.dll')
-    $n += Expand-ZipOver $zip $script:Modded @() 'winhttp.dll'
+    Clear-BepMarker
+    $script:BepExtractionFailed = $true
+    $failures = 0; $n = 0
+    try {
+        $n = Expand-ZipOver $zip $script:Modded @('winhttp.dll', 'BepInEx\pocketroles-bep-complete.txt')
+        $n += Expand-ZipOver $zip $script:Modded @() 'winhttp.dll'
+    } catch { $failures++; Log (T 'err' $_.Exception.Message) }
+    if (-not (Complete-BepExtraction $failures)) { Log (T 'la_bep_repair'); return $false }
+    $script:BepExtractionFailed = $false
     Log (T 'in_extract_done' $n)
-    if (-not (Test-Path $core)) { Log (T 'la_bep_repair'); return $false }
     Update-State @{ bepinex = (Get-ProductVer $core) }
     return $true
 }
@@ -1203,17 +1265,17 @@ function Get-FileSourceKey([string]$prefix, [string]$path) {
 }
 
 function Step-Mod {
-    $installed = Normalize-Version (Get-DllVersionString $script:DllPath)
+    $installed = if (Test-InstalledModDll) { Normalize-Version (Get-DllVersionString $script:DllPath) } else { $null }
     $rel = Get-LatestRelease
     if (-not $rel.ok -and ($rel.status -eq 403 -or $rel.status -eq 429)) { Log-ReleaseError $rel; $rel = Get-LatestReleaseByRedirect }
     if ($rel.ok) {
         Set-InstallWarning ''
         if ((Get-CopyBepDecision) -eq 'skip' -and (Test-ModCurrent $installed $rel.version $rel.assetKey)) { Log (T 'in_mod_skip' $installed); return $true }
         $ok = Install-ModRelease $rel
-        if ($ok) { Update-State @{ modSource = $rel.assetKey } }
-        return $ok
-    }
-    Log-ReleaseError $rel
+        if ($ok) { Update-State @{ modSource = $rel.assetKey }; return $true }
+        if (-not $script:ModDownloadFailed) { return $false }
+        Log (T 'in_mod_fail')
+    } else { Log-ReleaseError $rel }
     $local = Find-LocalModZip
     if ($local) {
         $lv = Normalize-Version (Split-Path -Leaf $local)
@@ -1268,6 +1330,7 @@ function Invoke-Install {
     if (Game-Running) { $msg = T 'game_running'; Log $msg; if (-not $script:Headless) { Show-Info $msg }; return $false }
     Log (T 'in_start')
     $failed = 0
+    $script:BepExtractionFailed = $false
     $steps = @(
         @{ msg = (T 'in_step1'); fn = { Step-CopyGame } },
         @{ msg = (T 'in_step2' $script:BepVer); fn = { Step-BepInEx } },
@@ -1278,7 +1341,8 @@ function Invoke-Install {
         Log $st.msg
         $ok = $false
         try { $ok = [bool](& $st.fn) } catch { Log (T 'err' $_.Exception.Message) }
-        if (-not $ok) { if ($st.msg -ne (T 'in_step2' $script:BepVer)) { $failed++ }; Log (T 'hint_continue') }
+        if (-not $ok) { $failed++; Log (T 'hint_continue') }
+        if ($script:BepExtractionFailed) { break }
         if ((Get-CopyBepDecision) -eq 'exe32') { $failed++; break }
     }
     Log (T 'in_step5')
@@ -1291,6 +1355,7 @@ function Invoke-Install {
         elseif ((Get-PeArch (Join-Path $script:Modded 'winhttp.dll')) -eq '32') { Log (T 'al_arch') }
         else { Log (T 'la_bep_repair') }
     }
+    if (-not (Test-InstalledModDll)) { $failed++; Log (T 'in_mod_invalid') }
     if (Test-InstallSuccess $failed) { Log (T 'in_done'); Log (T 'in_firstrun'); Log (T 'in_howto' $script:Modded (T 'btn_vanilla_friend')) } else { Log (T 'in_partial' $failed) }
     Refresh-Status
     return (Test-InstallSuccess $failed)
@@ -1305,7 +1370,7 @@ function Invoke-CheckUpdate {
     Update-State @{ lastCheck = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss') }
     if (-not $rel.ok) { Log-ReleaseError $rel; return $false }
     $instText = Get-DllVersionString $script:DllPath
-    $inst = Normalize-Version $instText
+    $inst = if (Test-InstalledModDll) { Normalize-Version $instText } else { $null }
     if (-not $instText) { $instText = (T 'v_none') }
     Log (T 'up_latest' $rel.version $instText)
     if (Test-ModCurrent $inst $rel.version $rel.assetKey) { Log (T 'up_uptodate' $instText); return $true }
@@ -2973,6 +3038,7 @@ function Invoke-Launch {
     [void](Get-StatusLines)
     if (-not $script:DevMode -and [IO.File]::Exists($script:DllPath) -and -not [IO.File]::Exists((Join-Path $script:Modded 'winhttp.dll'))) { Show-Info (T 'la_missing_winhttp'); return }
     if (-not $script:DevMode -and -not $script:Installed) { $msg = T 'la_notinstalled'; $old = Load-State; if (-not [IO.File]::Exists($script:DllPath) -and (($old -and $old.installedVersion) -or [IO.File]::Exists((Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll')))) { $msg += ' ' + (T 'la_missing_mod') }; Show-Info $msg; return }
+    if (-not $script:DevMode -and -not (Test-InstalledModDll)) { Show-Info (T 'in_mod_invalid'); return }
     if (-not (Steam-Running)) { Show-Info (T 'la_steam'); return }
     if ($script:DevMode) {
         if ($script:NeedsUpdate) {
@@ -2989,7 +3055,9 @@ function Invoke-Launch {
     }
     # v0.5.5 required update: below the signed file's minimum version only 「アップデート」 (or plain Among Us) goes on
     if (-not (Test-RequiredUpdate)) { Refresh-Status; return }
+    if (-not (Test-InstalledModDll)) { Show-Info (T 'in_mod_invalid'); return }
     if (-not $script:DevMode) {
+        if (-not (Test-BepMarker)) { Show-Info (T 'la_bep_repair'); return }
         $winhttp = Join-Path $script:Modded 'winhttp.dll'
         $decision = Get-LaunchBepDecision ([IO.File]::Exists($winhttp)) (Get-PeArch $winhttp) ([IO.File]::Exists((Join-Path $script:Modded 'doorstop_config.ini'))) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe'))
         if ($decision -ne 'skip') { if (-not [IO.File]::Exists($winhttp)) { Show-Info (T 'la_missing_winhttp') } elseif ($decision -eq 'exe32') { Show-Info (T 'al_exe32') } elseif ((Get-PeArch $winhttp) -eq '32') { Show-Info (T 'al_arch') } else { Show-Info (T 'la_bep_repair') }; return }
@@ -3127,6 +3195,71 @@ function Invoke-LauncherSelfTest {
         & $check ((Get-BepStatusKey $true '32' $true '64' '6.0.0-be.735' $false) -eq 'al_arch') 'FIX3: architecture status'
         & $check ((Get-BepStatusKey $true '64' $false '64' '6.0.0-be.735' $true) -eq 'la_bep_repair') 'FIX3: missing ini status'
         & $check ((Get-BepStatusKey $true '64' $true '64' 'other' $true) -eq 'la_doorstop_diff') 'FIX3: version warning status'
+        $savedModded = $script:Modded
+        $script:Modded = Join-Path $root 'bep-case'
+        $bepCoreDir = Join-Path $script:Modded 'BepInEx\core'; [void][IO.Directory]::CreateDirectory($bepCoreDir)
+        [IO.File]::Copy($p64, (Join-Path $script:Modded 'winhttp.dll'))
+        [IO.File]::Copy($p64, (Join-Path $script:Modded 'Among Us.exe'))
+        [IO.File]::WriteAllText((Join-Path $script:Modded 'doorstop_config.ini'), 'test')
+        Add-Type -TypeDefinition '[assembly: System.Reflection.AssemblyInformationalVersion("6.0.0-be.735")] public class Fix3cBepCore {}' -OutputAssembly (Join-Path $bepCoreDir 'BepInEx.Core.dll')
+        & $check ((Get-BepFilesDecision) -eq 'skip' -and (Get-CopyBepDecision) -eq 'repair') 'FIX3c: old DLL and new core without marker requires repair'
+        & $check (-not (Complete-BepExtraction 1) -and -not [IO.File]::Exists((Get-BepMarkerPath))) 'FIX3c: extraction failure leaves marker absent'
+        & $check ((Complete-BepExtraction 0) -and (Get-CopyBepDecision) -eq 'skip') 'FIX3c: validated extraction creates marker'
+        [IO.File]::WriteAllText((Get-BepMarkerPath), 'incomplete')
+        & $check ((Get-CopyBepDecision) -eq 'repair') 'FIX3c: incomplete marker prevents skip'
+        Clear-BepMarker
+        & $check ((Get-CopyBepDecision) -eq 'repair') 'FIX3c: clearing marker prevents skip'
+        $script:Modded = $savedModded
+        & $check (-not (Test-BepExtractionComplete $false 0 'skip')) 'FIX3c: old DLL and interrupted extraction'
+        & $check (-not (Test-BepExtractionComplete $true 1 'skip')) 'FIX3c: one extraction failure'
+        & $check ((Test-BepExtractionComplete $true 0 'skip') -and -not (Test-BepExtractionComplete $true 0 'repair')) 'FIX3c: final validation'
+        $emptyMod = Join-Path $root 'empty-mod.dll'; [IO.File]::WriteAllBytes($emptyMod, [byte[]]@())
+        & $check (-not (Test-ModDll $emptyMod)) 'FIX3c: empty mod DLL'
+        & $check (-not (Test-ModDll $short)) 'FIX3c: MZ-only mod DLL'
+        $validMod = Join-Path $root 'valid-mod.dll'
+        Add-Type -TypeDefinition '[assembly: System.Reflection.AssemblyVersion("0.5.7.0")] [assembly: System.Reflection.AssemblyFileVersion("0.5.7.0")] public class Fix3cTestMod {}' -OutputAssembly $validMod
+        & $check (Test-ModDll $validMod) 'FIX3c: valid managed DLL'
+        $wrongMod = Join-Path $root 'wrong-version.dll'
+        Add-Type -TypeDefinition '[assembly: System.Reflection.AssemblyVersion("0.5.6.0")] [assembly: System.Reflection.AssemblyFileVersion("0.5.6.0")] public class Fix3cWrongMod {}' -OutputAssembly $wrongMod
+        & $check (-not (Test-ModDll $wrongMod '0.5.7')) 'FIX3c: wrong mod version'
+        & $check (-not (Test-ModDll $p64)) 'FIX3c: native or incomplete PE is not a managed DLL'
+        # Exercise the cached release and local ZIP paths entirely within the self-test root.
+        $savedPaths = @($script:Modded, $script:DllPath, $script:CfgPath, $script:StateFile, $script:Cache, $env:LOCALAPPDATA)
+        try {
+            $caseRoot = Join-Path $root 'fix3d'
+            $script:Modded = Join-Path $caseRoot 'game'
+            $script:DllPath = Join-Path $script:Modded 'BepInEx\plugins\PocketRoles.dll'
+            $script:CfgPath = Join-Path $script:Modded 'BepInEx\config\jp.pocketroles.mod.cfg'
+            $script:StateFile = Join-Path $caseRoot 'state.json'
+            $script:Cache = Join-Path $caseRoot 'cache'
+            $env:LOCALAPPDATA = Join-Path $caseRoot 'localappdata'
+            [void][IO.Directory]::CreateDirectory($script:Cache)
+            $newMod = Join-Path $root 'new-mod.dll'
+            Add-Type -TypeDefinition '[assembly: System.Reflection.AssemblyVersion("0.5.8.0")] [assembly: System.Reflection.AssemblyFileVersion("0.5.8.0")] public class Fix3dTestMod {}' -OutputAssembly $newMod
+            $zipSource = Join-Path $caseRoot 'zip-source'
+            $zipPlugins = Join-Path $zipSource 'BepInEx\plugins'
+            [void][IO.Directory]::CreateDirectory($zipPlugins)
+            [IO.File]::Copy($newMod, (Join-Path $zipPlugins 'PocketRoles.dll'))
+            $newZip = Join-Path $script:Cache 'new.zip'
+            [IO.Compression.ZipFile]::CreateFromDirectory($zipSource, $newZip)
+            [IO.File]::Copy($validMod, (Join-Path $zipPlugins 'PocketRoles.dll'), $true)
+            $oldZip = Join-Path $script:Cache 'old.zip'
+            [IO.Compression.ZipFile]::CreateFromDirectory($zipSource, $oldZip)
+            $release = @{ version = [Version]'0.5.8'; assetName = 'new.zip' }
+            & $check (Install-ModRelease $release) 'FIX3d: release 0.5.8 installs DLL 0.5.8'
+            & $check ((Load-State).modVersion -eq '0.5.8.0') 'FIX3d: install records DLL version'
+            & $check (Test-InstalledModDll) 'FIX3d: stored version matches before launch'
+            $release.assetName = 'old.zip'
+            & $check (-not (Install-ModRelease $release)) 'FIX3d: release 0.5.8 rejects DLL 0.5.7'
+            & $check (-not (Test-InstalledModDll)) 'FIX3d: stored version mismatch blocks launch'
+            & $check ((Load-State).modVersion -eq '0.5.8.0') 'FIX3d: failed install preserves stored version'
+            [IO.File]::WriteAllText($script:StateFile, '{"installedVersion":"0.5.8"}')
+            & $check (Test-InstalledModDll) 'FIX3d: legacy state validates shape only'
+            & $check ((Install-ModZip $oldZip) -and (Test-InstalledModDll)) 'FIX3d: local ZIP validates shape only and records version'
+        } finally {
+            $script:Modded = $savedPaths[0]; $script:DllPath = $savedPaths[1]; $script:CfgPath = $savedPaths[2]
+            $script:StateFile = $savedPaths[3]; $script:Cache = $savedPaths[4]; $env:LOCALAPPDATA = $savedPaths[5]
+        }
         & $check ((Get-StatusAlertKey 'la_doorstop_diff' $true '' $false) -eq 'rq_alert') 'FIX3b: required update takes priority over version warning'
         & $check ((Get-BepStatusKey $true '64' $true '64' '6.0.0-be.735' $true) -eq '') 'FIX3: healthy status'
         & $check ((Get-InstallWarning 'existing') -eq 'warn_latest') 'FIX1: existing warning'

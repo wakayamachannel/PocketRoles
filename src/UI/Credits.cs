@@ -39,32 +39,13 @@ namespace PocketRoles.UI
 
         internal static string BuildText()
         {
-            string line = MenuStatusCore.ShowVersion(MenuPanel.Visible) ? "PocketRoles v" + PocketRolesPlugin.Version : "";
-            if (!MenuPanel.Visible && Options.ShowCredits)
-            {
-                string author = (Options.CreditAuthor ?? "").Trim();
-                if (author.Length > 0) line += "  © " + DateTime.Now.Year + " " + author;
-                string url = Url;
-                if (url.Length > 0) line += "\n" + url;
-            }
-            if (Core.Game.VersionMismatch)
-            {
-                string notice = Options.IgnoreVersionMismatch
-                    ? Lang.T("menu.status.mismatch.ignored", "PocketRoles: 非対応の Among Us（不一致を無視して動作中）", "PocketRoles: Unsupported Among Us version (override is on)", "PocketRoles：Among Us 版本不受支持（已忽略不匹配）")
-                    : Lang.T("menu.status.mismatch", "PocketRoles: 非対応の Among Us（MOD は停止中）", "PocketRoles: Unsupported Among Us version (mod disabled)", "PocketRoles：Among Us 版本不受支持（模组已禁用）");
-                line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
-            }
-            if (Net.UpdateFloor.Blocking)
-            {
-                string notice = Lang.T("menu.status.update", "PocketRoles のアップデートが必要です（ランチャーの「更新を確認」）", "PocketRoles update required (check for updates in the launcher)", "需要更新 PocketRoles（在启动器中检查更新）");
-                line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
-            }
-            if (Net.SelfScan.Refusing)
-            {
-                string notice = Lang.T("menu.status.refusing", "PocketRoles: この PC では部屋を作れません（理由は部屋を作る時の窓）", "PocketRoles: This PC cannot create a room (see the dialog when creating one)", "PocketRoles：此电脑无法创建房间（原因见创建房间时的窗口）");
-                line += (line.Length > 0 ? "\n" : "") + "<color=#ff4040>" + notice + "</color>";
-            }
-            return line;
+            string mismatch = !Core.Game.VersionMismatch ? "" : Options.IgnoreVersionMismatch
+                ? Lang.T("menu.status.mismatch.ignored", "PocketRoles: 非対応の Among Us（不一致を無視して動作中）", "PocketRoles: Unsupported Among Us version (override is on)", "PocketRoles：Among Us 版本不受支持（已忽略不匹配）")
+                : Lang.T("menu.status.mismatch", "PocketRoles: 非対応の Among Us（MOD は停止中）", "PocketRoles: Unsupported Among Us version (mod disabled)", "PocketRoles：Among Us 版本不受支持（模组已禁用）");
+            string update = !Net.UpdateFloor.Blocking ? "" : Lang.T("menu.status.update", "PocketRoles のアップデートが必要です（ランチャーの「更新を確認」）", "PocketRoles update required (check for updates in the launcher)", "需要更新 PocketRoles（在启动器中检查更新）");
+            string refusing = !Net.SelfScan.Refusing ? "" : Lang.T("menu.status.refusing", "PocketRoles: この PC では部屋を作れません（理由は部屋を作る時の窓）", "PocketRoles: This PC cannot create a room (see the dialog when creating one)", "PocketRoles：此电脑无法创建房间（原因见创建房间时的窗口）");
+            return MenuStatusCore.BuildText(MenuPanel.Visible, Options.ShowCredits, PocketRolesPlugin.Version, DateTime.Now.Year,
+                Options.CreditAuthor, Url, Core.Game.VersionMismatch, mismatch, Net.UpdateFloor.Blocking, update, Net.SelfScan.Refusing, refusing);
         }
 
         /// <summary>The vanilla version label (VersionShower) or any TMP under the menu; null when nothing usable exists.</summary>
