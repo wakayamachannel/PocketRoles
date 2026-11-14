@@ -1122,26 +1122,24 @@ namespace PocketRoles.Net
             string trimmed = profile.TrimEnd('\\', '/');
             int separator = trimmed.LastIndexOfAny(new[] { '\\', '/' });
             string user = trimmed.Substring(separator + 1);
-            if (user.Length < 3) return text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
+            if (user.Length == 0) return text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
 
-            bool IsAsciiLetterOrDigit(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
             string RedactUser(string part, int offset)
             {
+                if (user.Length >= 3) return part.Replace(user, "<USER>", StringComparison.OrdinalIgnoreCase);
+
+                bool IsSeparator(char c) => c == '\\' || c == '/';
                 var redacted = new StringBuilder();
                 int startAt = 0, found;
                 while ((found = part.IndexOf(user, startAt, StringComparison.OrdinalIgnoreCase)) >= 0)
                 {
-                    int end = found + user.Length;
-                    if ((offset + found == 0 || !IsAsciiLetterOrDigit(text[offset + found - 1])) && (offset + end == text.Length || !IsAsciiLetterOrDigit(text[offset + end])))
-                    {
-                        redacted.Append(part.Substring(startAt, found - startAt)).Append("<USER>");
-                        startAt = end;
-                    }
-                    else
-                    {
-                        redacted.Append(part.Substring(startAt, found - startAt + 1));
-                        startAt = found + 1;
-                    }
+                    int absolute = offset + found, end = absolute + user.Length;
+                    bool isPathSegment = absolute > 0 && end < text.Length
+                        && IsSeparator(text[absolute - 1]) && IsSeparator(text[end]);
+                    int consumed = isPathSegment ? user.Length : 1;
+                    redacted.Append(part.Substring(startAt, found - startAt));
+                    redacted.Append(isPathSegment ? "<USER>" : part.Substring(found, consumed));
+                    startAt = found + consumed;
                 }
                 return redacted.Append(part.Substring(startAt)).ToString();
             }

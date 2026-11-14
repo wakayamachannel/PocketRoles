@@ -106,15 +106,19 @@ public static class TestScan {
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\user", 0);
         check("道と大小文字の異なる利用者名を伏せて他の字を残す", Redact(@"C:\Users\USER\Evil_user_USER.dll") == @"%USERPROFILE%\Evil_<USER>_<USER>.dll", null);
         check("道以外の利用者名を繰り返し伏せる", Redact("user-USER-other") == "<USER>-<USER>-other", null);
+        check("プロフィールを先に置換し置換後の印は再び伏せない", Redact(@"userC:\Users\USER\userfile C:\Users\user") == @"<USER>%USERPROFILE%\<USER>file %USERPROFILE%", null);
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\ab", 0);
-        check("短い利用者名は道だけ伏せる", Redact(@"C:\Users\ab\abc_AB.dll") == @"%USERPROFILE%\abc_AB.dll", null);
+        check("2 文字の名前はプロフィールと区切りの間の道だけ伏せる", Redact(@"C:\Users\ab\abc_AB.dll D:\AB\file /ab/AB/end ab xab ab7") == @"%USERPROFILE%\abc_AB.dll D:\<USER>\file /<USER>/<USER>/end ab xab ab7", null);
+        Call("Setup", 0, true, true, "", "", "", @"C:\Users\q", 0);
+        check("1 文字の名前も道の一部分だけ伏せる", Redact(@"C:\Users\Q\file D:/q/file q Q.dll") == @"%USERPROFILE%\file D:/<USER>/file q Q.dll", null);
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\xyz", 0);
-        check("3 文字の利用者名は境界で伏せる", Redact("preXyZpost XyZ_xyz.dll") == "preXyZpost <USER>_<USER>.dll", null);
+        check("3 文字の利用者名も単語の途中まで伏せる", Redact("preXyZpost XyZ_xyz.dll") == "pre<USER>post <USER>_<USER>.dll", null);
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\alpha\", 0);
         check("末尾に区切りのある道から利用者名を取る", Redact("alpha-ALPHA") == "<USER>-<USER>", null);
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\admin", 0);
-        check("英数字に隣接する名前は残し、区切りでは伏せる", Redact("administrator xadmin admin7 1admin adminZ EvilMenu_AdMiN.dll (admin) admin-admin") == "administrator xadmin admin7 1admin adminZ EvilMenu_<USER>.dll (<USER>) <USER>-<USER>", null);
-        check("プロフィールの直前の境界も元の文で判定", Redact(@"adminC:\Users\admin\x") == @"admin%USERPROFILE%\x", null);
+        check("英字や数字の前後と両側に隣接しても伏せる", Redact("administrator xadmin admin7 1admin adminZ xAdMiNy 9ADMIN8 EvilMenu_AdMiN.dll (admin) admin-admin") == "<USER>istrator x<USER> <USER>7 1<USER> <USER>Z x<USER>y 9<USER>8 EvilMenu_<USER>.dll (<USER>) <USER>-<USER>", null);
+        check("プロフィール直前の名前も伏せる", Redact(@"adminC:\Users\admin\x") == @"<USER>%USERPROFILE%\x", null);
+        check("例外とスタックの文字列の途中も伏せる", Redact(@"Exception: xADMINy at adminMethod() in D:\code\admin2.cs:line 7") == @"Exception: x<USER>y at <USER>Method() in D:\code\<USER>2.cs:line 7", null);
 
         const string user = "FixturePerson837";
         const string profile = @"C:\Users\FixturePerson837";

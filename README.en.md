@@ -421,6 +421,8 @@ The details are in "Server / anti-cheat" of [chapter 27](#27-known-limitations).
 
 When updating from a previous version, the first update takes a little longer than usual because BepInEx is reinstalled once.
 
+If MOD extraction was interrupted, put a local `PocketRoles-<version>.zip` next to the launcher and press “Install” in friend mode or “Check GitHub release” in developer mode to reinstall. This also works offline.
+
 <a id="mod-not-loaded"></a>
 ### “Installed” appeared, but the mod is missing in the game
 
