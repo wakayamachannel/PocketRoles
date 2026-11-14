@@ -31,7 +31,10 @@ internal static class SelfScanPrivacyTests
             + Slice("private static bool OnlyCode(", "        /// <summary>An empty coroutine");
         string harness = @"
 using System; using System.Collections.Generic; using System.Collections.Concurrent; using System.Text; using System.Threading;
-public static class Lang { public static int Language; public static string T(string key,string ja,string en,string zh) => Language == 0 ? ja : Language == 1 ? en : zh; }
+public static class Lang {
+  public static Dictionary<string,string> Table;
+  public static string T(string key,string ja,string en,string zh) => Table.TryGetValue(key, out var value) ? value : throw new Exception(""Missing translation: "" + key);
+}
 namespace Chat { public static class Chat { public static readonly List<string> Lines = new List<string>(); public static void LocalWhenReady(Func<string> text) => Lines.Add(text()); } }
 public class AmongUsClient { public int GameId; }
 public class Notifier { public void AddDisconnectMessage(string text) { Chat.Chat.Lines.Add(text); } }
@@ -54,8 +57,16 @@ public static class TestScan {
   private static readonly Dictionary<string,string> StrongCache = new Dictionary<string,string>();
   private static string Dir(string s) => s;
 " + actual + @"
+  public static void SetTranslations(Dictionary<string,string> table) { Lang.Table = table; }
   public static void Setup(int kind, bool block, bool strict, string name, string path, string folder, string profile, int language) {
-    Lang.Language = language; Strict = strict; _userProfile = profile;
+    Strict = strict; _userProfile = profile; _started = 1;
+    _doorstop = true; _doorstopWhy = ""RuleSecret_Doorstop_FixturePerson837_C:\\FixturePath"";
+    _codeState = ""RuleSecret_Code_FixturePerson837""; _driverState = ""RuleSecret_Driver_RTCore64.sys"";
+    _scans = 71; _modulesSeen = 72; _sigChecked = 73; _strongFilesThisScan = 74;
+    _lastScanTicks = DateTime.Now.Ticks; _lastScanMs = 75; _strongMs = 76;
+    AegisRules.Current.HiddenStrong.Any = true;
+    AegisRules.Current.HiddenStrong.ShaCount = 77; AegisRules.Current.HiddenStrong.ViCount = 78; AegisRules.Current.HiddenStrong.SignerCount = 79;
+    StrongCache[""RuleSecret_Cache""] = ""RuleSecret_Value"";
     _findings = new[] { new Finding((Kind)kind, block, name, path, false, folder) };
     Refusing = Refuses(_findings[0], strict); AnnouncedNotices.Clear(); Chat.Chat.Lines.Clear();
     FoundKeys.Clear(); Found.Clear(); while (PendingLogs.TryDequeue(out _)) {} Add(_findings[0]);
@@ -65,6 +76,7 @@ public static class TestScan {
   public static string Notice() { AnnounceNotices(); return string.Join(""\n"", Chat.Chat.Lines); }
   public static string Room() { Chat.Chat.Lines.Clear(); TellHostInRoom(new AmongUsClient()); return string.Join(""\n"", Chat.Chat.Lines); }
   public static string Diagnostic() => DiagText();
+  public static void Empty(int started) { _findings = Array.Empty<Finding>(); _started = started; }
   public static string LogLine() { PendingLogs.TryDequeue(out var item); return item.Value; }
 }";
         string compiler = FindCompiler();
@@ -97,15 +109,19 @@ public static class TestScan {
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\ab", 0);
         check("短い利用者名は道だけ伏せる", Redact(@"C:\Users\ab\abc_AB.dll") == @"%USERPROFILE%\abc_AB.dll", null);
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\xyz", 0);
-        check("3 文字の利用者名は伏せる", Redact("preXyZpost") == "pre<USER>post", null);
+        check("3 文字の利用者名は境界で伏せる", Redact("preXyZpost XyZ_xyz.dll") == "preXyZpost <USER>_<USER>.dll", null);
         Call("Setup", 0, true, true, "", "", "", @"C:\Users\alpha\", 0);
         check("末尾に区切りのある道から利用者名を取る", Redact("alpha-ALPHA") == "<USER>-<USER>", null);
+        Call("Setup", 0, true, true, "", "", "", @"C:\Users\admin", 0);
+        check("英数字に隣接する名前は残し、区切りでは伏せる", Redact("administrator xadmin admin7 1admin adminZ EvilMenu_AdMiN.dll (admin) admin-admin") == "administrator xadmin admin7 1admin adminZ EvilMenu_<USER>.dll (<USER>) <USER>-<USER>", null);
+        check("プロフィールの直前の境界も元の文で判定", Redact(@"adminC:\Users\admin\x") == @"admin%USERPROFILE%\x", null);
 
         const string user = "FixturePerson837";
         const string profile = @"C:\Users\FixturePerson837";
         const string path = @"C:\Users\FixturePerson837\AppData\Roaming\x\EvilMenu.dll";
         const string folder = @"C:\Users\FixturePerson837\AppData\Roaming\x";
-        string[] forbidden = { user, profile, path, folder, "EvilMenu", "RTCore64.sys", "%USERPROFILE%" };
+        string[] forbidden = { user, profile, path, folder, "EvilMenu", "RTCore64.sys", "%USERPROFILE%", "RuleSecret", @"C:\FixturePath" };
+        string[] diagRules = { "doorstop", "winhttp", "sigChecked", "sha=", "vi=", "signer=", "modules=", "strong:", "cached=", "lastScanRead=", "code:", "drivers:", "scans=", "last=" };
         var kinds = Enum.GetNames(harnessType.GetNestedType("Kind"));
         var fixes = new Dictionary<string, string> {
             ["Doorstop"] = "selfscan.fix.doorstop", ["Duplicate"] = "selfscan.fix.duplicate.anonymous",
@@ -116,6 +132,8 @@ public static class TestScan {
         for (int language = 0; language < languages.Length; language++)
         {
             using var translations = JsonDocument.Parse(File.ReadAllText(Path.Combine(repo, "lang", languages[language]), Encoding.UTF8));
+            var table = translations.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString(), StringComparer.Ordinal);
+            Call("SetTranslations", table);
             for (int kind = 0; kind < kinds.Length; kind++)
             foreach (bool block in new[] { true, false })
             foreach (bool strict in new[] { true, false })
@@ -142,6 +160,9 @@ public static class TestScan {
                 }
                 check(label + " 部屋内の通知が出る", room.Length > 0, room);
                 check(label + " diag が状態を表示", diag.StartsWith("selfscan: ", StringComparison.Ordinal), diag);
+                string state = block ? (strict || kinds[kind] == "Plugin" || kinds[kind] == "Patcher" || kinds[kind] == "CheatDll" || kinds[kind] == "HiddenCheat" ? "BLOCK (hosting refused)" : "WARN (hosting allowed)") : "ok";
+                check(label + " diag は状態と検出件数だけ", diag == "selfscan: " + state + " blocking=" + (block ? 1 : 0) + " notices=" + (block ? 0 : 1), diag);
+                check(label + " diag に見分け方の決まりがない", !diagRules.Any(x => diag.Contains(x, StringComparison.OrdinalIgnoreCase)), diag);
                 string log = (string)Call("LogLine");
                 check(label + " 記録に利用者名がない", !log.Contains(user, StringComparison.OrdinalIgnoreCase), log.Contains(user, StringComparison.OrdinalIgnoreCase) ? "試験用の利用者名が残った" : null);
                 check(label + " 記録の道を置換", log.Contains("%USERPROFILE%", StringComparison.Ordinal) && !log.Contains(profile, StringComparison.OrdinalIgnoreCase), null);
@@ -151,6 +172,12 @@ public static class TestScan {
                 Call("Setup", kind, block, strict, "EvilMenu.dll", "", folder, profile, language);
                 log = (string)Call("LogLine");
                 check(label + " 記録のフォルダーを置換", log.Contains("%USERPROFILE%", StringComparison.Ordinal) && !log.Contains(user, StringComparison.OrdinalIgnoreCase), null);
+            }
+            foreach (int started in new[] { 0, 1 })
+            {
+                Call("Empty", started);
+                string diag = (string)Call("Diagnostic");
+                check(languages[language] + " 値入りの未開始・正常状態も状態と件数だけ", diag == "selfscan: " + (started == 0 ? "not started" : "ok") + " blocking=0 notices=0", diag);
             }
             string red = translations.RootElement.GetProperty("menu.status.refusing").GetString();
             string display = MenuStatusCore.BuildText(true, false, "0.5.7", 2026, "", "", false, "", false, "", true, red);

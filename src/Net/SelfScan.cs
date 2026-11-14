@@ -1124,15 +1124,37 @@ namespace PocketRoles.Net
             string user = trimmed.Substring(separator + 1);
             if (user.Length < 3) return text.Replace(profile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
 
+            bool IsAsciiLetterOrDigit(char c) => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+            string RedactUser(string part, int offset)
+            {
+                var redacted = new StringBuilder();
+                int startAt = 0, found;
+                while ((found = part.IndexOf(user, startAt, StringComparison.OrdinalIgnoreCase)) >= 0)
+                {
+                    int end = found + user.Length;
+                    if ((offset + found == 0 || !IsAsciiLetterOrDigit(text[offset + found - 1])) && (offset + end == text.Length || !IsAsciiLetterOrDigit(text[offset + end])))
+                    {
+                        redacted.Append(part.Substring(startAt, found - startAt)).Append("<USER>");
+                        startAt = end;
+                    }
+                    else
+                    {
+                        redacted.Append(part.Substring(startAt, found - startAt + 1));
+                        startAt = found + 1;
+                    }
+                }
+                return redacted.Append(part.Substring(startAt)).ToString();
+            }
+
             var result = new StringBuilder();
             int start = 0, match;
             while ((match = text.IndexOf(profile, start, StringComparison.OrdinalIgnoreCase)) >= 0)
             {
-                result.Append(text.Substring(start, match - start).Replace(user, "<USER>", StringComparison.OrdinalIgnoreCase));
+                result.Append(RedactUser(text.Substring(start, match - start), start));
                 result.Append("%USERPROFILE%");
                 start = match + profile.Length;
             }
-            result.Append(text.Substring(start).Replace(user, "<USER>", StringComparison.OrdinalIgnoreCase));
+            result.Append(RedactUser(text.Substring(start), start));
             return result.ToString();
         }
         private static void Log(bool warn, string text)
@@ -1847,21 +1869,8 @@ namespace PocketRoles.Net
                 bool strict = Strict;
                 int b = 0, n = 0, r = 0;
                 foreach (var f in snap) { if (f.Block) b++; else n++; if (Refuses(f, strict)) r++; }
-                long last = Interlocked.Read(ref _lastScanTicks);
-                sb.Append("selfscan: ").Append(r > 0 ? "BLOCK (hosting refused)" : b > 0 ? "WARN (SelfScan=false: soft findings, hosting allowed)" : (Volatile.Read(ref _started) == 0 ? "not started" : "ok"))
-                  .Append(" strict=").Append(strict)
-                  .Append(" blocking=").Append(b).Append(" notices=").Append(n)
-                  .Append(" scans=").Append(Volatile.Read(ref _scans))
-                  .Append(" last=").Append(last == 0 ? "-" : new DateTime(last).ToString("HH:mm:ss"))
-                  .Append(" (").Append(Interlocked.Read(ref _lastScanMs)).Append(" ms)")
-                  .Append(" modules=").Append(Volatile.Read(ref _modulesSeen))
-                  .Append(" sigChecked=").Append(Volatile.Read(ref _sigChecked))
-                  .Append(" doorstop=").Append(_doorstop ? DoorstopName + "(" + _doorstopWhy + ")" : "none");
-                sb.Append("\n  code: ").Append(_codeState).Append("\n  drivers: ").Append(_driverState);
-                var rr = AegisRules.Current;
-                if (rr.HiddenStrong != null && rr.HiddenStrong.Any)
-                    sb.Append("\n  strong: sha=").Append(rr.HiddenStrong.ShaCount).Append(" vi=").Append(rr.HiddenStrong.ViCount).Append(" signer=").Append(rr.HiddenStrong.SignerCount)
-                      .Append(" cached=").Append(StrongCache.Count).Append(" lastScanRead=").Append(_strongFilesThisScan).Append(" file(s), ").Append(Interlocked.Read(ref _strongMs)).Append(" ms");
+                sb.Append("selfscan: ").Append(r > 0 ? "BLOCK (hosting refused)" : b > 0 ? "WARN (hosting allowed)" : (Volatile.Read(ref _started) == 0 ? "not started" : "ok"))
+                  .Append(" blocking=").Append(b).Append(" notices=").Append(n);
             }
             catch (Exception) { sb.Append("\nselfscan error"); }
             return sb.ToString();
