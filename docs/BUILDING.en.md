@@ -66,7 +66,7 @@ build.cmd -p:GameDir="D:\Games\Among Us PocketRoles"
 - Result: `bin\PocketRoles.dll`
 - If `GameDir` has a `BepInEx\plugins` folder, the DLL is copied there too. `-p:NoCopy=true` skips the copy.
 - `lang\*.json` (language files) and `assets\PocketRoles-256.png` (the menu icon) are embedded in the DLL.
-- The version number is in two places: `<Version>` in `PocketRoles.csproj` (the DLL file version) and `Version` in `src/PocketRolesPlugin.cs` (the version BepInEx sees). Both are 0.5.7 now. Change both when you raise the version.
+- The version number is in two places: `<Version>` in `PocketRoles.csproj` (the DLL file version) and `Version` in `src/PocketRolesPlugin.cs` (the version BepInEx sees). Both are 0.5.8 now. Change both when you raise the version.
 
 Without `build.cmd`, for example:
 

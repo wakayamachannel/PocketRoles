@@ -66,7 +66,7 @@ build.cmd -p:GameDir="D:\Games\Among Us PocketRoles"
 - 生成的文件：`bin\PocketRoles.dll`
 - 如果 `GameDir` 里有 `BepInEx\plugins`，也会复制到那里。加上 `-p:NoCopy=true` 就不复制。
 - `lang\*.json`（语言文件）和 `assets\PocketRoles-256.png`（菜单图标）会嵌入到 DLL 里。
-- 版本号在两个地方：`PocketRoles.csproj` 里的 `<Version>`（DLL 文件的版本）和 `src/PocketRolesPlugin.cs` 里的 `Version`（BepInEx 看到的版本）。现在都是 0.5.7。升级版本时两处都要改。
+- 版本号在两个地方：`PocketRoles.csproj` 里的 `<Version>`（DLL 文件的版本）和 `src/PocketRolesPlugin.cs` 里的 `Version`（BepInEx 看到的版本）。现在都是 0.5.8。升级版本时两处都要改。
 
 不用 `build.cmd` 时，例如：
 
