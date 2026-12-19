@@ -13,7 +13,7 @@
 |---|---|
 | Windows 10 / 11（64 位） | 从 2026.9.29 起游戏本体是 64 位的。在 32 位的 Windows 上，Among Us 本身已经无法运行。 |
 | .NET SDK 8.0 | 如果有 `%USERPROFILE%\.dotnet\dotnet.exe`，`build.cmd` 就用它，否则用 PATH 里的 `dotnet`。作者使用 8.0.424。 |
-| Among Us 的副本（Steam 版 2026.9.29） | 模组是按这个版本制作的（`src/PocketRolesPlugin.cs` 里的 `SupportedGameVersion`）。 |
+| Among Us 的副本（Steam 版 2026.12.1） | 模组是按这个版本制作的（`src/PocketRolesPlugin.cs` 里的 `SupportedGameVersion`）。 |
 | 装在副本里的 BepInEx 6.0.0-be.735（Unity.IL2CPP、**win-x64**） | **启动一次游戏**，BepInEx 就会在 `BepInEx\interop` 里生成 DLL。构建需要这些文件。这时 BepInEx 会从 `unity.bepinex.dev` 下载 Unity 的组件（这是 BepInEx 自己的行为）。**BepInEx 必须和游戏是同一种位数（64 位）。**详见下面的[游戏更新到新版本时](#游戏更新到新版本时)。 |
 | 网络（第一次构建时，以及生成 interop 的那次游戏启动时） | 生成 interop 时，BepInEx 会像上面那样下载。模组面向 `net6.0`。.NET 8 SDK 不包含 .NET 6 的参考包（`Microsoft.NETCore.App.Ref` 6.0.x 等），所以第一次构建时会从 nuget.org 下载。不使用其他 NuGet 包。 |
 
@@ -132,7 +132,7 @@ BepInEx 以 `winhttp.dll` 这个名字挂进游戏。
    **不要删除 `BepInEx\config`、`BepInEx\plugins` 和 `BepInEx\PocketRoles`。** 设置、模组和语言文件都在这里面。
 3. 替换完成后，删除 `BepInEx\interop` 和 `BepInEx\cache`，再启动一次游戏并重新构建（从 [3/5] 重新开始）。
 
-当前版本（2026.9.29）使用的 BepInEx 如下。
+当前版本（2026.12.1）使用的 BepInEx 如下。
 
 | 项目 | 内容 |
 |---|---|

@@ -13,7 +13,7 @@ If you only want to play, you do not need to build anything. Use the zips on Git
 |---|---|
 | Windows 10 / 11 (64-bit) | Since 2026.9.29 the game itself is 64-bit. Among Us no longer runs at all on 32-bit Windows. |
 | .NET SDK 8.0 | `build.cmd` uses `%USERPROFILE%\.dotnet\dotnet.exe` when it exists, otherwise the `dotnet` on PATH. The author uses 8.0.424. |
-| A copy of Among Us (Steam, 2026.9.29) | The mod is made for this version (`SupportedGameVersion` in `src/PocketRolesPlugin.cs`). |
+| A copy of Among Us (Steam, 2026.12.1) | The mod is made for this version (`SupportedGameVersion` in `src/PocketRolesPlugin.cs`). |
 | BepInEx 6.0.0-be.735 (Unity.IL2CPP, **win-x64**) in that copy | **Start the game once** and BepInEx generates DLLs in `BepInEx\interop`. The build needs them. While doing this, BepInEx downloads Unity parts from `unity.bepinex.dev` (BepInEx's own behavior). **BepInEx must be the same architecture as the game (64-bit).** See [When the game gets a new version](#when-the-game-gets-a-new-version) below. |
 | Internet (first build, and game starts that generate interop) | When interop is generated, BepInEx downloads as described above. The mod targets `net6.0`. The .NET 8 SDK does not include the .NET 6 reference packs (`Microsoft.NETCore.App.Ref` 6.0.x and others), so the first build downloads them from nuget.org. No other NuGet packages are used. |
 
@@ -132,7 +132,7 @@ So only the game becomes new, while BepInEx stays at the old architecture. That 
    **Do not delete `BepInEx\config`, `BepInEx\plugins` or `BepInEx\PocketRoles`.** Your settings, the mod and the language files live there.
 3. After replacing them, delete `BepInEx\interop` and `BepInEx\cache`, start the game once more and rebuild (start again from step [3/5]).
 
-The BepInEx build used for the current version (2026.9.29):
+The BepInEx build used for the current version (2026.12.1):
 
 | Item | Value |
 |---|---|

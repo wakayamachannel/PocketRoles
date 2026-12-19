@@ -180,7 +180,28 @@ internal static class Program
             Check("Start は ShowCredits で早期 return しない", startBody.Contains("Credits.Create(__instance)") && !startBody.Contains("return;") && !startBody.Contains("ShowCredits"));
             Check("不一致と更新の両方を別々に表示", credits.Contains("Core.Game.VersionMismatch, mismatch, Net.UpdateFloor.Blocking, update"));
             Check("不一致の無視を区別し赤色で表示", credits.Contains("Options.IgnoreVersionMismatch") && credits.Contains("MenuStatusCore.BuildText("));
-            Check("版番号は両方 0.5.7", plugin.Contains("public const string Version = \"0.5.7\";") && project.Contains("<Version>0.5.7</Version>"));
+            string modVersion = Regex.Match(plugin, @"public const string Version\s*=\s*""([^""]+)"";").Groups[1].Value;
+            string projectVersion = Regex.Match(project, @"<Version>([^<]+)</Version>").Groups[1].Value;
+            Check("MOD とプロジェクトの版は同じ 0.5.8", modVersion == "0.5.8" && projectVersion == modVersion);
+
+            string game = Regex.Match(plugin, @"public const string SupportedGameVersion\s*=\s*""([^""]+)"";").Groups[1].Value;
+            string aegis = File.ReadAllText(Path.Combine(repo, "aegis", "Aegis.ps1"), Encoding.UTF8);
+            var onlyGame = Regex.Match(aegis, @"SupportedGames\s*=\s*Array\.AsReadOnly\(new\[\]\s*\{\s*""([^""]+)""\s*\}\);");
+            Check("星盾の対応版は MOD の対応版 1 つだけ", game.Length > 0 && onlyGame.Groups[1].Value == game);
+            string rules = File.ReadAllText(Path.Combine(repo, "src", "Net", "AegisRules.cs"), Encoding.UTF8);
+            var floor = Regex.Match(rules, @"const int MinDefinitionsVersion\s*=\s*(\d+);");
+            Check("定義ファイルの下限は 7 以上", int.TryParse(floor.Groups[1].Value, out int minimum) && minimum >= 7);
+
+            foreach (string name in new[] { "README", Path.Combine("docs", "BUILDING") })
+            {
+                int[] counts = new[] { ".md", ".en.md", ".zh-CN.md" }.Select(suffix =>
+                {
+                    string text = File.ReadAllText(Path.Combine(repo, name + suffix), Encoding.UTF8);
+                    return Regex.Matches(text, @"(?<!\d)" + Regex.Escape(game) + @"(?!\d)").Count;
+                }).ToArray();
+                Check(name + " の対応版の数が 3 言語で一致", game.Length > 0 && counts[0] > 0 && counts.All(n => n == counts[0]),
+                    game + "（日・英・中）" + string.Join(" / ", counts));
+            }
             foreach (string file in new[] { "ja.json", "en.json", "zh-CN.json" })
             {
                 var table = ReadTable(Path.Combine(repo, "lang", file));

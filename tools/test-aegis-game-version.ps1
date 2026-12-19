@@ -80,7 +80,7 @@ function Read-Baseline([string]$Games) {
 
 # 版の抽出結果と、ゲームの行が返す表示の両方を決めておく。
 $cases = @(
-    @{ Name = '2026.9.29';  Version = '2026.9.29'; Key = 'game.ok' }
+    @{ Name = '2026.9.29';  Version = '2026.9.29'; Key = 'game.other' }
     @{ Name = '2026.12.1';  Version = '2026.12.1'; Key = 'game.ok' }
     foreach ($v in '2026.12.2', '2026.12.10', '2026.12.01', '2026.1.21', '2026.8.18', '2026.9.28', '2027.12.1') {
         @{ Name = $v; Version = $v; Key = 'game.other' }
@@ -90,6 +90,11 @@ $cases = @(
     @{ Name = '空ファイル'; Key = 'game.nover'; Empty = $true }
     @{ Name = '版の字なし'; Key = 'game.nover'; Text = 'no version' }
     @{ Name = '2022. のみ'; Key = 'game.nover'; Text = '2022.3.44' }
+    @{ Name = '2026.12.1.0'; Text = '2026.12.1.0'; Version = '2026.12.1'; Key = 'game.ok' }
+    @{ Name = '2026.12.1S'; Text = '2026.12.1S'; Version = '2026.12.1'; Key = 'game.ok' }
+    @{ Name = '2026.12.100'; Text = '2026.12.100'; Key = 'game.nover' }
+    @{ Name = '旧→新'; Text = '2022.3.44 2026.9.29 2026.12.1'; Version = '2026.9.29'; Key = 'game.other' }
+    @{ Name = '新→旧'; Text = '2022.3.44 2026.12.1 2026.9.29'; Version = '2026.12.1'; Key = 'game.ok' }
     @{ Name = '2026.12.1s'; Key = 'game.nover'; Text = '2026.12.1s' }
     @{ Name = '2026.12.1a'; Key = 'game.nover'; Text = '2026.12.1a' }
 )
@@ -101,7 +106,7 @@ function New-GameFiles([string]$Dir, [hashtable]$Case) {
         [IO.File]::WriteAllBytes((Join-Path $Dir 'Among Us.exe'), [byte[]]@())
     }
     if ($Case['Missing']) { return }
-    $text = if ($Case['Version']) { $Case.Version } else { $Case['Text'] }
+    $text = if ($Case.ContainsKey('Text')) { $Case.Text } else { $Case['Version'] }
     $contents = if ($Case['Empty']) { '' } else { "2022.3.44f1`0$text`02022.3.44f1" }
     [IO.File]::WriteAllText((Join-Path $data 'globalgamemanagers'), $contents, [Text.Encoding]::ASCII)
 }
@@ -112,9 +117,9 @@ function Test-GameRows([string]$Games) {
     }
     $before = Read-Baseline $Games
     $supported = [AegisApp.Scanner]::SupportedGames
-    $display = '2026.9.29 / 2026.12.1'
-    Test-Result ($before.Supported -ceq '2026.9.29' -and $supported.Count -eq 2 -and
-        $supported[0] -ceq '2026.9.29' -and $supported[1] -ceq '2026.12.1') '対応版の一覧' "土台 $($before.Supported) / 変更後 $supported"
+    $display = '2026.12.1'
+    Test-Result ($before.Supported -ceq '2026.9.29' -and $supported.Count -eq 1 -and
+        $supported[0] -ceq $display) '対応版の一覧' "土台 $($before.Supported) / 変更後 $supported"
     Write-Output '場  土台の判定  変更後の判定（ja / zh-CN / en）'
     for ($i = 0; $i -lt $cases.Count; $i++) {
         $case = $cases[$i]
@@ -127,6 +132,8 @@ function Test-GameRows([string]$Games) {
         # 土台では Build がほかの点検も起動するため、旧定数と実測した版で旧判定を求める。
         $hasExe = [IO.File]::Exists((Join-Path $dir 'Among Us.exe'))
         $wasOK = $hasExe -and ($null -eq $old -or $old -ceq $before.Supported)
+        # 旧版だけを外し、新版だけを加える。版を読めない場合と実行ファイルなしの扱いは変えない。
+        $expectedFromBase = if ($old -ceq '2026.9.29') { $false } elseif ($old -ceq '2026.12.1') { $hasExe } else { $wasOK }
         $want = $case.Key -in 'game.ok', 'game.nover'
         $results = @()
         foreach ($lang in 'ja', 'zh-CN', 'en') {
@@ -139,7 +146,7 @@ function Test-GameRows([string]$Games) {
             $row = [AegisApp.Check]::new()
             $pass = [AegisApp.Scanner]::GameRow($row, $dir)
             $same = [string]::Equals($row.Detail, $detail, [StringComparison]::Ordinal)
-            $valid = $pass -eq $want -and $same -and ($pass -eq ($wasOK -or $name -ceq '2026.12.1'))
+            $valid = $pass -eq $want -and $same -and ($pass -eq $expectedFromBase)
             Test-Result $valid "$name $lang $($case.Key)" "期待 $want [$detail] 結果 $pass [$($row.Detail)]"
             $results += $pass
         }
@@ -149,27 +156,24 @@ function Test-GameRows([string]$Games) {
 
 function Test-Scope {
     $mod = [AegisApp.Scope]::OfMod('0.5.7')
-    $proposed = [AegisApp.Scope]::ParseMinMod('minmod = 0.5.8 @game>=2026.12.1')
+    $proposed = [AegisApp.Scope]::ParseMinMod('minmod = 0.5.8')
     $lines = [System.Collections.Generic.List[AegisApp.Scope+MinMod]]::new()
     $lines.Add($proposed)
     $both = [System.Collections.Generic.List[AegisApp.Scope+MinMod]]::new()
     $both.Add([AegisApp.Scope]::ParseMinMod('minmod = 0.5.6'))
     $both.Add($proposed)
-    foreach ($item in @(
-        @{ Game = '2026.12.1'; Match = 1; State = 'below'; Floor = '0.5.8' }
-        @{ Game = '2026.9.29'; Match = 0; State = 'none'; Floor = '0.5.6' }
-        @{ Game = '?'; Match = 2; State = 'none'; Floor = '0.5.6' }
-    )) {
-        $game = [AegisApp.Scope]::OfGame($item.Game)
-        $applies = [AegisApp.Scope]::Eval($proposed.Cond, $mod, $game)
+    foreach ($version in '2026.12.1', '2026.9.29', '?') {
+        $game = [AegisApp.Scope]::OfGame($version)
+        # PowerShell は string 引数の $null を空文字に変える。条件なしは C# の Evaluate と同じ null を渡す。
+        $cond = if ($null -eq $proposed.Cond) { [NullString]::Value } else { $proposed.Cond }
+        $applies = [AegisApp.Scope]::Eval($cond, $mod, $game)
         $single = [AegisApp.Scope]::Evaluate($lines, $mod, $game, $null)
         $combined = [AegisApp.Scope]::Evaluate($both, $mod, $game, $null)
-        $expected = if ($item.Match -eq 1) { '0.5.8' } else { '' }
-        $valid = $applies -eq $item.Match -and $single.State -ceq $item.State -and
-            [string]$single.Floor -ceq $expected -and [string]$combined.Floor -ceq $item.Floor
+        $valid = $null -eq $proposed.Cond -and $applies -eq 1 -and $single.State -ceq 'below' -and [string]$single.Floor -ceq '0.5.8' -and
+            $combined.State -ceq 'below' -and [string]$combined.Floor -ceq '0.5.8'
         $message = "条件 $applies 提案のみ $($single.State) 既存行と合わせた下限 $($combined.Floor)"
-        Test-Result $valid "minmod $($item.Game)" $message
-        Write-Output "minmod $($item.Game)  $message"
+        Test-Result $valid "minmod $version" $message
+        Write-Output "minmod $version  $message"
     }
 
     $vectors = Join-Path $root 'tests\aegis-scope-vectors.txt'

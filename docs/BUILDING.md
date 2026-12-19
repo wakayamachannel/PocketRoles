@@ -13,7 +13,7 @@
 |---|---|
 | Windows 10 / 11（64bit） | 2026.9.29 からゲーム本体が 64bit になりました。32bit の Windows では Among Us じたいが動きません。 |
 | .NET SDK 8.0 | `build.cmd` は `%USERPROFILE%\.dotnet\dotnet.exe` があればそれを使い、なければ PATH の `dotnet` を使います。作者は 8.0.424 を使っています。 |
-| Among Us のコピー（Steam 版 2026.9.29） | MOD はこの版に合わせて作っています（`src/PocketRolesPlugin.cs` の `SupportedGameVersion`）。 |
+| Among Us のコピー（Steam 版 2026.12.1） | MOD はこの版に合わせて作っています（`src/PocketRolesPlugin.cs` の `SupportedGameVersion`）。 |
 | そのコピーに入れた BepInEx 6.0.0-be.735（Unity.IL2CPP・**win-x64**） | ゲームを **1 回起動** すると、BepInEx が `BepInEx\interop` に DLL を作ります。ビルドにはこれがいります。このとき BepInEx は、`unity.bepinex.dev` から Unity の部品をダウンロードします（BepInEx の動きです）。**BepInEx はゲームと同じ種類（64bit）でないといけません。**くわしくは下の [ゲームが新しい版になったら](#ゲームが新しい版になったら) を読んでください。 |
 | インターネット（はじめてのビルドと、interop を作るゲームの起動の時） | interop を作る時は、上のとおり BepInEx がダウンロードします。MOD は `net6.0` 向けです。.NET 8 SDK には .NET 6 の参照パック（`Microsoft.NETCore.App.Ref` 6.0.x など）が入っていないので、はじめてのビルドで nuget.org から取ります。ほかの NuGet パッケージは使いません。 |
 
@@ -132,7 +132,7 @@ Windows は、**ゲームと種類のちがう `winhttp.dll` を読み込みま�
    **`BepInEx\config` と `BepInEx\plugins` と `BepInEx\PocketRoles` は消さないでください。** 設定・MOD・言語ファイルがここに入っています。
 3. 入れ替えたら `BepInEx\interop` と `BepInEx\cache` を消して、もう一度ゲームを 1 回起動し、再ビルドします（[3/5] からやり直しです）。
 
-いまの版（2026.9.29）で使う BepInEx は次のものです。
+いまの版（2026.12.1）で使う BepInEx は次のものです。
 
 | もの | 中身 |
 |---|---|
