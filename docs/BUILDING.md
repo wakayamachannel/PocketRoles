@@ -21,6 +21,7 @@
 デスクトップに `Among Us PocketRoles`（BepInEx 入りのゲームのコピー）ができます。
 そのあと Steam を起動して、ランチャーの「起動」を押し、ゲームを 1 回開いてください（はじめはタイトル画面まで 1〜2 分かかります）。
 ソースのフォルダの中でランチャーを開くと開発モードになり、「インストール」のボタンはありません。
+> Among Us の対応版を変える時は、星盾（`aegis\Aegis.ps1` の対応版の一覧）と MOD（`src\PocketRolesPlugin.cs` の `SupportedGameVersion`）の両方を直し、`ClientHintTests` と `tools\test-aegis-game-version.ps1` を実行してください。
 
 デスクトップが OneDrive でバックアップされている PC では、コピーは `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` にできます。
 このときは、ビルドに `-p:GameDir="%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles"` を付けてください。

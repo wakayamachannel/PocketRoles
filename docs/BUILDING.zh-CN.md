@@ -21,6 +21,7 @@
 桌面上会生成 `Among Us PocketRoles`（装有 BepInEx 的游戏副本）。
 然后启动 Steam，在启动器里按“启动”，让游戏打开一次（第一次到标题画面需要 1〜2 分钟）。
 在源代码文件夹里打开启动器时会进入开发模式，没有“安装”按钮。
+> 更改支持的 Among Us 版本时，请同时更新星盾（`aegis\Aegis.ps1` 中的支持版本列表）和模组（`src\PocketRolesPlugin.cs` 中的 `SupportedGameVersion`），然后运行 `ClientHintTests` 和 `tools\test-aegis-game-version.ps1`。
 
 如果电脑的桌面由 OneDrive 备份，副本会生成在 `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles`。
 这时构建请加上 `-p:GameDir="%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles"`。

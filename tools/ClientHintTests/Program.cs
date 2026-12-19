@@ -202,6 +202,38 @@ internal static class Program
                 Check(name + " の対応版の数が 3 言語で一致", game.Length > 0 && counts[0] > 0 && counts.All(n => n == counts[0]),
                     game + "（日・英・中）" + string.Join(" / ", counts));
             }
+
+            // 版の表示例を形ごとに数える。過去の (host) の例は同じ行にタイトルの版がない。
+            const string versionPattern = @"(?<version>\d+\.\d+\.\d+)";
+            const string stamp = "PocketRoles v" + versionPattern;
+            var examples = new[]
+            {
+                ("冒頭の版", @"\*\*v" + versionPattern + @"\*\*", 1),
+                ("導入後の左上", @"[「“""]" + stamp + @"[」”""]", 1),
+                ("ホストの左上", stamp + @" \(host\)(?=.* / Among Us )", 1),
+                ("導入手順の印", "`" + stamp + "`", 2),
+                ("タイトルの版", stamp + " / Among Us ", 3),
+                ("右下の署名", stamp + @" +©", 1),
+                ("読み込み記録", stamp + " loaded`", 2),
+            };
+            foreach (string suffix in new[] { ".md", ".en.md", ".zh-CN.md" })
+            {
+                string readme = "README" + suffix;
+                string text = File.ReadAllText(Path.Combine(repo, readme), Encoding.UTF8);
+                foreach (var (label, pattern, expected) in examples)
+                {
+                    var versions = Regex.Matches(text, pattern).Select(m => m.Groups["version"].Value).ToArray();
+                    Check(readme + " の" + label, versions.Length == expected && versions.All(v => v == modVersion),
+                        $"期待 {modVersion} × {expected} 件、実際 {string.Join(", ", versions)}");
+                }
+
+                string building = Path.Combine("docs", "BUILDING" + suffix);
+                Check(building + " に対応版の更新と試験の注がある",
+                    File.ReadLines(Path.Combine(repo, building), Encoding.UTF8).Any(line =>
+                        line.Contains(@"aegis\Aegis.ps1") && line.Contains("SupportedGameVersion")
+                        && line.Contains("test-aegis-game-version.ps1")));
+            }
+
             foreach (string file in new[] { "ja.json", "en.json", "zh-CN.json" })
             {
                 var table = ReadTable(Path.Combine(repo, "lang", file));

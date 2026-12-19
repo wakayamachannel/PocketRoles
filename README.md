@@ -16,7 +16,7 @@
 
 <p align="center"><img src="assets/PocketRoles-256.png" width="128" alt="PocketRoles"></p>
 
-**部屋を作る人だけが入れる、Among Us（2026.12.1 / Steam）の役職 MOD です。** 友達は PC でもスマホでも Switch でも、いつもの Among Us のまま部屋コードを打つだけ。シェリフやジャッカル、ジェスターなど 26 の役職が、名前タグとチャットで本人にだけこっそり届きます。設定はロビーのパソコンから、案内は日本語・中文・English の 3 言語。外国語のチャットの自動翻訳もありますが、**既定はオフ**で、ホストが自分でオンにした時だけ動きます。ロビーの時間切れや会議の長引きもホストの手元で解決できます。無料・非営利、ソースは GitHub で公開しています（**v0.5.7**）。
+**部屋を作る人だけが入れる、Among Us（2026.12.1 / Steam）の役職 MOD です。** 友達は PC でもスマホでも Switch でも、いつもの Among Us のまま部屋コードを打つだけ。シェリフやジャッカル、ジェスターなど 26 の役職が、名前タグとチャットで本人にだけこっそり届きます。設定はロビーのパソコンから、案内は日本語・中文・English の 3 言語。外国語のチャットの自動翻訳もありますが、**既定はオフ**で、ホストが自分でオンにした時だけ動きます。ロビーの時間切れや会議の長引きもホストの手元で解決できます。無料・非営利、ソースは GitHub で公開しています（**v0.5.8**）。
 
 - **参加者は何も入れなくて OK** — MOD を入れるのはホストの PC 1 台だけ。参加者はバニラのまま、ふだん通りに遊べます
 - **26 役職を 3 言語でこっそり通知** — シェリフ・メイヤー・スニッチ・ジャッカル・ジェスター・ラバーズ…。役職の説明は日本語 / 中文 / English で本人にだけ届きます。外国語のチャットの自動翻訳（併用モード）は**既定オフ**、`/opt translate.enabled on` でオンにできます
@@ -67,7 +67,7 @@ Among Us は 2026.9.29 から 64bit になりました。今までのランチ�
 5. 最初の画面で、利用規約・プライバシー・遊び方のルールを読んで答えます。
 6. 「修復が必要です」と出たら **「修復」** を押します（64bit 用の BepInEx に入れ替わります。ゲームのコピー・設定・入室制限の記録はそのままです）。
 7. **「設定」→「デスクトップショートカットを追加」**を押します（Client は、押した時だけアイコンを作ります）。
-8. Steam を起動して **「プレイ」**。左上に「PocketRoles v0.5.7」が出れば完了です。出ない時は、ゲームを閉じて「更新を確認」を押し、「アップデート」が出たら押してから、もう一度「プレイ」。
+8. Steam を起動して **「プレイ」**。左上に「PocketRoles v0.5.8」が出れば完了です。出ない時は、ゲームを閉じて「更新を確認」を押し、「アップデート」が出たら押してから、もう一度「プレイ」。
    - 「設定」→「PocketRoles」→「Among Us の場所」→「場所を変える」でゲームのコピーを移したら、今までのランチャーはもう開かないでください（開くと、デスクトップにもう 1 つコピーを作ります）。
 9. 今までのランチャーの**フォルダは消さずに残してください**（予備）。デスクトップの古い「PocketRoles Launcher」のアイコンは、ここまで終わったら消してかまいません（間違えて開かないように）。**2 つを同時に開かない**でください。今までのランチャーの「更新を確認」は、もう押さなくて大丈夫です。
    - Client は、初めて開いた時は何も消しません。**2 回目に開いた時から**、30 日より古いゲームのログと、デスクトップの報告 zip・証拠 zip を消します。残したい物は、2 回目に開く前に別のフォルダへ移してください。
@@ -509,7 +509,7 @@ Launcher でまだ問題がある時は「更新を確認」を押します（�
 - バニラ設定の範囲拡張（v0.4b）も、バニラの設定同期をそのまま使います。ホストの設定画面で選んだ値（例: キルクールダウン 5 秒）が、参加者のロビー設定一覧にもそのまま表示されます。
 - チャット翻訳（v0.4b）はホストの PC から Google / DeepL に文章を送って翻訳します。**既定はオフ**で、ホストが設定タブ「会話」の「チャット翻訳」か `/opt translate.enabled on` でオンにした時だけ動きます（オンにすると**併用モード**: 外国語のチャットをホストの言語に訳して全員へ、ホストの言葉を外国語の参加者へ個別に）。もう一度オフにするには `/opt translate off`（[第 13 章](#13-言語日本語--中文--english)）。
 - 役職を配れるのは **MOD 部屋登録をした部屋だけ** です。登録オフの部屋（便利ホスト）では個別メッセージを送るとホストがサーバーに切断されるため、役職・個別通知は無効になり、バニラの進行にホスト支援ツールだけが付きます（[第 25 章](#25-便利ホスト登録オフと案内部屋)）。
-- ホストの画面左上（ping 表示）に `PocketRoles v0.5.7 (host) · アジア` のように接続中の地域名と、オンラインのロビーでは `ロビー残り mm:ss` が表示され（`/code on` にすると大きな部屋コード `役職部屋 ABCDEF` も出ます。既定オフ）、ゲーム内の MOD スタンプも表示されます。タイトル画面では右側の大きな窓に **PocketRoles のパネル**（アイコン、`PocketRoles v0.5.7 / Among Us 2026.12.1`、作者名、クリックで開く GitHub の行、「ホストだけ導入で役職が遊べる」「参加者は何も入れずに遊べる」）が出ます（[第 9 章](#9-歯車メニューのpocketroles-設定パネル)）。
+- ホストの画面左上（ping 表示）に `PocketRoles v0.5.8 (host) · アジア` のように接続中の地域名と、オンラインのロビーでは `ロビー残り mm:ss` が表示され（`/code on` にすると大きな部屋コード `役職部屋 ABCDEF` も出ます。既定オフ）、ゲーム内の MOD スタンプも表示されます。タイトル画面では右側の大きな窓に **PocketRoles のパネル**（アイコン、`PocketRoles v0.5.8 / Among Us 2026.12.1`、作者名、クリックで開く GitHub の行、「ホストだけ導入で役職が遊べる」「参加者は何も入れずに遊べる」）が出ます（[第 9 章](#9-歯車メニューのpocketroles-設定パネル)）。
 - 対応モードは **クラシック** のみです（Hide n Seek / Seek Fools では MOD は何もしません）。
 
 バニラ側で実際に何がどう見えるかは [第 26 章](#26-バニラのプレイヤーにはどう見えるか) にまとめています。
@@ -693,7 +693,7 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
    3. GitHub の最新リリースから `PocketRoles-<ver>.zip` を取得して、中身を丸ごと配置（v0.5.6 から 64bit 用の BepInEx 一式も入っています。ランチャーと同じフォルダに `PocketRoles-<ver>.zip` を zip のまま置いておけばオフラインでも可）
    4. デスクトップに「PocketRoles Launcher」ショートカットを作成
 5. **Steam を起動してから「起動」** を押します。初回は BepInEx が interop を生成するため、タイトル画面まで **1〜2 分** かかります（途中で黒いコンソール画面が出る場合がありますが、閉じないでください）。
-6. タイトル画面の右側に PocketRoles のパネル、左上に `PocketRoles v0.5.7` が出れば導入完了です。
+6. タイトル画面の右側に PocketRoles のパネル、左上に `PocketRoles v0.5.8` が出れば導入完了です。
 
 途中の手順が失敗した場合は、原因（ネット接続、Steam の場所など）を直してからもう一度「インストール」を押すと、終わっている手順は飛ばして続きから再開します。ランチャーの右上の「言語」で日本語 / 中文 / English を切り替えられます。同梱の `はじめに.txt` にも同じ手順が 3 言語で書いてあります。
 
@@ -703,7 +703,7 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 2. 上の BepInEx の zip をそのコピー先に展開します（`Among Us.exe` と同じ階層に `winhttp.dll`、`doorstop_config.ini`、`BepInEx\` フォルダが並ぶ状態）。
 3. **Steam を起動した状態で**、コピー先の `Among Us.exe` を **1 回起動** します。初回は BepInEx が `BepInEx\interop` を生成するため、タイトル画面が出るまで **1〜3 分** かかります。タイトルまで出たら閉じて構いません。
 4. GitHub Releases の `PocketRoles-<ver>.zip` をコピー先に展開します（`BepInEx\plugins\PocketRoles.dll` と `BepInEx\PocketRoles\lang\*.json`、README、LICENSE、NOTICE が入っています。v0.5.6 からは手順 2 と同じ 64bit 用の BepInEx 一式・`licenses` フォルダ・`!README-64bit.txt` も入っていて、上書きしてかまいません）。
-5. コピー先の `Among Us.exe` を起動します（Steam ライブラリからではなく、コピー先の exe を直接。Steam は起動しておく）。画面左上に `PocketRoles v0.5.7`、タイトル画面の右側の窓に PocketRoles のパネルが出れば MOD が読み込まれています。`BepInEx\LogOutput.log` に `PocketRoles v0.5.7 loaded` と出ていることでも確認できます。
+5. コピー先の `Among Us.exe` を起動します（Steam ライブラリからではなく、コピー先の exe を直接。Steam は起動しておく）。画面左上に `PocketRoles v0.5.8`、タイトル画面の右側の窓に PocketRoles のパネルが出れば MOD が読み込まれています。`BepInEx\LogOutput.log` に `PocketRoles v0.5.8 loaded` と出ていることでも確認できます。
 
 初回起動時に `BepInEx\config\jp.pocketroles.mod.cfg`（設定）、`BepInEx\PocketRoles\lang\`（言語ファイル）、`BepInEx\PocketRoles\{hats,visors,nameplates,music,images}\` と `README.txt`（見た目カスタマイズ用）が生成されます。権限ファイル `Admin.txt` / `Moderator.txt` / `VIP.txt` / `Banlist.txt` は最初に部屋を作った時に `BepInEx\PocketRoles\` に作られます。DeepL を使う場合の `deepl-key.txt` は自分で作ります（[13 章](#13-言語日本語--中文--english)）。
 
@@ -954,7 +954,7 @@ MOD が読み込まれた後、ゲームのバージョンが対応版と違う�
 | 行 | 内容 |
 |---|---|
 | アイコンと「PocketRoles」 | MOD に埋め込まれた `PocketRoles-256.png` |
-| `PocketRoles v0.5.7 / Among Us 2026.12.1` | MOD のバージョンと対応するゲームバージョン |
+| `PocketRoles v0.5.8 / Among Us 2026.12.1` | MOD のバージョンと対応するゲームバージョン |
 | `by もみじちゃ` | `[Credits] Author`（空なら出ません） |
 | `GitHub: github.com/wakayamachannel/PocketRoles（クリックで開く）` | `[Credits] RepoUrl`。クリックでブラウザが開きます（空なら出ません） |
 | 「ホストだけ導入で役職が遊べる」「参加者は何も入れずに遊べる」 | 部屋の既定言語で表示 |
@@ -962,7 +962,7 @@ MOD が読み込まれた後、ゲームのバージョンが対応版と違う�
 
 - オンライン / アカウント / コード入力 / ゲームモード / 部屋作成 / クレジットの各サブメニューを開いている間は隠れ、メイン画面に戻ると再表示されます。
 - `[Credits] ShowInMenu = false`（設定タブ「クレジット表示」、`/opt credits.show off`）でパネル・作者・URL は消えますが、右下の版と赤い知らせは残ります。
-- ゲームの UI が変わってパネルが作れなかった時は、v0.2 の右下のクレジット行（`PocketRoles v0.5.7  © 2026 もみじちゃ` と URL）が代わりに出ます（バニラのバージョン表示と重ならないように上へ寄せます）。
+- ゲームの UI が変わってパネルが作れなかった時は、v0.2 の右下のクレジット行（`PocketRoles v0.5.8  © 2026 もみじちゃ` と URL）が代わりに出ます（バニラのバージョン表示と重ならないように上へ寄せます）。
 - 何も送信しません（ホストの画面だけ）。
 
 ---
@@ -1974,7 +1974,7 @@ v0.4 の機能を試す時:
 
 v0.4b の機能を試す時（PC + スマホの 2 台。所要 10 分ほど）:
 
-1. **タイトル画面のパネル**: PC のメインメニュー右側に PocketRoles のパネル（アイコン、`PocketRoles v0.5.7 / Among Us 2026.12.1`、GitHub の行）が出て、GitHub の行をクリックするとブラウザが開くこと。オンラインメニューを開くと隠れ、戻ると再表示されること。
+1. **タイトル画面のパネル**: PC のメインメニュー右側に PocketRoles のパネル（アイコン、`PocketRoles v0.5.8 / Among Us 2026.12.1`、GitHub の行）が出て、GitHub の行をクリックするとブラウザが開くこと。オンラインメニューを開くと隠れ、戻ると再表示されること。
 2. **設定タブ**: ロビーのノート PC で「PocketRoles」が一番上、「バニラ設定」で 3 つのバニラボタンが展開すること。役職 / ロビー / チャット / 見た目 / ホスト支援 のページ切り替え、「?」にマウスを乗せると左の説明欄に説明が出ること。
 3. **挨拶**: スマホの挨拶が 2 行 × 3 言語（その人の言語 → 残り 2 言語）で届き、最後に「翻訳あり…」の行が 1 回だけ付くこと。設定の羅列が無いこと（`/cmd s` で出ること）。
 4. **翻訳**: スマホから `Hello, can I be sheriff?` のように **英語で** 書く → PC の画面に `[訳] <名前>: …` の日本語訳が出ること。スマホには「Display language switched to English. Type /cmd lang ja to switch back.」が届き、以後スマホ宛ての MOD メッセージが英語になること（言語の自動判定）。その後 PC から日本語で書く → スマホに `[Tr] <ホスト名>: …` の英訳が届くこと（外国語の人へ翻訳）。`/cmd lang ja` で戻せること。
@@ -2377,7 +2377,7 @@ build.cmd
 - 別のフォルダのゲームを参照する場合: `build.cmd -p:GameDir="C:\path\to\Among Us"`
 - ターゲット: net6.0、C# latest、Nullable off、ImplicitUsings off。NuGet のゲームライブラリや Reactor は使いません。
 - `lang\*.json` と `assets\PocketRoles-256.png`（タイトル画面のアイコン）は埋め込みリソースとして DLL に含まれ、言語ファイルは初回起動時に `BepInEx\PocketRoles\lang\` へ書き出されます。文言を変えたい時は DLL を作り直さなくても書き出されたファイルを編集すれば済みます。
-- 動作確認: MOD 用コピーの `Among Us.exe` を起動し、`BepInEx\LogOutput.log` に `PocketRoles v0.5.7 loaded` が出ていること、Harmony のパッチエラーが無いことを確認します。
+- 動作確認: MOD 用コピーの `Among Us.exe` を起動し、`BepInEx\LogOutput.log` に `PocketRoles v0.5.8 loaded` が出ていること、Harmony のパッチエラーが無いことを確認します。
 
 配布用 zip の作成: `powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <フォルダ>`（`-SkipBuild` でビルドを省略）。`dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README 3 種、LICENSE、NOTICE。v0.5.6 からは、大きさと SHA-256 を確かめた BepInEx 6.0.0-be.735 win-x64 の zip の中身（`changelog.txt` を除く）・`licenses\`・`!README-64bit.txt` も入れ、`BepInEx/plugins/PocketRoles.dll` を必ず最後の項目にします。BepInEx の zip は `-BepZip` で渡すか、無ければ配布元から取ります。ビルドが読むゲームのフォルダは `-GameDir`）と `dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis のトレイアプリ `aegis\Aegis.ps1` / `Aegis.cmd` と定義ファイル `aegis\definitions.txt` / `definitions.txt.sig`。開発者用の BAN 管理は入りません）、ソースの zip 3 つ（`Source-BepInEx-6.0.0-be.735-5fef357.zip`・`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`・`Source-UnityDoorstop-4.3.0.zip`。v0.5.6 から。LGPL の部品 BepInEx・Il2CppInterop・Unity Doorstop のソースで、`-SourceZipDir` で渡したフォルダから写します。名前・大きさ・SHA-256 がスクリプトに書いた値と違えば止まります）、`SHA256SUMS.txt`（上の zip 5 つの SHA-256。5 行）、`SHA256SUMS.txt.sig` ができます。バージョンは `PocketRoles.csproj` の `<Version>` から取ります。v0.5.5 から、最後に `SHA256SUMS.txt` への署名で鍵のパスワードを 1 回聞きます（`-NoSign` で省けますが、その `dist` は公開できません）。署名するビルド（`-NoSign` なし）には `-SourceZipDir <ソースの zip 3 つだけが入ったフォルダ>` が必ず要り、付け忘れると何も作らずに最初に止まります（省けるのは `-NoSign` の試しのビルドだけで、その一覧は zip 2 つの 2 行です。その `dist` には後からも署名しません）。**GitHub Releases には 7 つとも添付してください**（zip 2 つ・ソースの zip 3 つ・`SHA256SUMS.txt`・`SHA256SUMS.txt.sig`）。ランチャーの「更新を確認」「インストール」は最新版を取得できます（リリースの資産名 `PocketRoles-<ver>.zip` を探します）。手順は `support/RELEASE-SIGNING.md`。
 

@@ -21,6 +21,7 @@ The easiest way to prepare: extract `PocketRoles-Setup-<version>.zip` from GitHu
 It makes `Among Us PocketRoles` (a game copy with BepInEx) on your desktop.
 Then start Steam, press "Launch" in the launcher and let the game open once (the first time takes 1-2 minutes to reach the title screen).
 A launcher opened inside the source folder runs in developer mode, which has no "Install" button.
+> When changing the supported Among Us version, update both the list of supported versions in Aegis (`aegis\Aegis.ps1`) and the mod’s `SupportedGameVersion` in `src\PocketRolesPlugin.cs`, then run `ClientHintTests` and `tools\test-aegis-game-version.ps1`.
 
 On a PC whose Desktop is backed up by OneDrive, the copy is made in `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` instead.
 In that case, add `-p:GameDir="%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles"` when you build.
