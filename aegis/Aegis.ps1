@@ -1658,8 +1658,18 @@ namespace AegisApp
     public static class Scanner
     {
         // 2026-09-29 の v19.0.0 から Among Us は 64bit になりました（それまでは 32bit）。
-        // BepInEx も win-x64 でないと注入されません。src\PocketRolesPlugin.cs の SupportedGameVersion と同じ値にしてください。
-        public const string SupportedGame = "2026.9.29";
+        // BepInEx も win-x64 でないと注入されません。src\PocketRolesPlugin.cs の SupportedGameVersion を必ず含める（v0.5.8 から 2026.12.1）。
+        public static readonly IList<string> SupportedGames = Array.AsReadOnly(new[] { "2026.9.29", "2026.12.1" });
+
+        public static bool GameRow(Check c, string gameDir)
+        {
+            if (!File.Exists(Path.Combine(gameDir, "Among Us.exe"))) { c.Detail = S.Get("game.none"); return false; }
+            string v = GameVersion(gameDir);
+            if (v == null) { c.Detail = S.Get("game.nover"); return true; }
+            foreach (string supported in SupportedGames)
+                if (v == supported) { c.Detail = S.Get("game.ok", v); return true; }
+            c.Detail = S.Get("game.other", v, string.Join(" / ", SupportedGames)); return false;
+        }
 
         public static List<Check> Build(string gameDir, string stateDir)
         {
@@ -1676,14 +1686,7 @@ namespace AegisApp
                 if (Defs.SigState == 2) { c.Detail = S.Get("engine.nosig"); return false; }
                 c.Detail = S.Get("engine.nofile", S.RuleCount); return true;
             } });
-            list.Add(new Check { Title = S.Get("game"), Run = c =>
-            {
-                if (!File.Exists(Path.Combine(gameDir, "Among Us.exe"))) { c.Detail = S.Get("game.none"); return false; }
-                string v = GameVersion(gameDir);
-                if (v == null) { c.Detail = S.Get("game.nover"); return true; }
-                if (v == SupportedGame) { c.Detail = S.Get("game.ok", v); return true; }
-                c.Detail = S.Get("game.other", v, SupportedGame); return false;
-            } });
+            list.Add(new Check { Title = S.Get("game"), Run = c => GameRow(c, gameDir) });
             list.Add(new Check { Title = S.Get("bep"), Run = c =>
             {
                 bool ok = File.Exists(Path.Combine(bep, "core", "BepInEx.Core.dll")) && File.Exists(Path.Combine(gameDir, "winhttp.dll"));
