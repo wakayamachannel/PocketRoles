@@ -3,7 +3,7 @@
 # It COPIES referencedatagroup_assets_all_*.bundle to <OutDir>\refdata.bundle, then runs TermsExtract (AssetsTools.NET),
 # which writes official-*.tsv, glossary.tsv and out\ into <OutDir> (default: tools\terms\local, git-ignored: the game's
 # own text is Innersloth's and is never committed). check-terms.ps1 reads <OutDir>\glossary.tsv when it is there.
-param([string]$GameDir = "C:\Users\riotgames\Desktop\Among Us", [string]$OutDir = "")
+param([string]$GameDir = "C:\Program Files (x86)\Steam\steamapps\common\Among Us", [string]$OutDir = "")
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $OutDir) { $OutDir = Join-Path $here "local" }

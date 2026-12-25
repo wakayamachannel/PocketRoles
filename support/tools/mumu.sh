@@ -1,11 +1,10 @@
 #!/bin/bash
-# NOTE: S (work folder) below points at the 2026-09-08 session scratchpad; set it to any writable folder before use.
+# NOTE: set MUMU_WORK to any writable folder (default: ~/mumu-work), and FFMPEG_DIR to the folder of ffmpeg when it is not on PATH.
 # MuMu (Android emulator) helper over ADB — an input channel independent of the PC mouse/keyboard.
 ADB="/c/Program Files/Netease/MuMuPlayer/nx_main/adb.exe"
 DEV="${MUMU_DEV:-127.0.0.1:16384}"
-S="/c/Users/RIOTGA~1/AppData/Local/Temp/claude/C--Users-riotgames-Desktop/1eaccab8-734b-44e9-bdf5-5a65a349468d/scratchpad"
-FF="/c/Users/riotgames/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.1-full_build/bin"
-export PATH="$FF:$PATH"
+S="${MUMU_WORK:-$HOME/mumu-work}"; mkdir -p "$S"
+if [ -n "$FFMPEG_DIR" ]; then export PATH="$FFMPEG_DIR:$PATH"; fi
 a() { "$ADB" -s "$DEV" "$@"; }
 case "$1" in
   shot)   # shot <name> [scale]  -> scratchpad/<name>.png (scaled)

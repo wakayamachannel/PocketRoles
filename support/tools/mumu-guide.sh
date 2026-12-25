@@ -1,5 +1,5 @@
 #!/bin/bash
-# NOTE: S (work folder) below points at the 2026-09-08 session scratchpad; set it to any writable folder before use.
+# NOTE: set MUMU_WORK to any writable folder (default: ~/mumu-work), and FFMPEG_DIR to the folder of ffmpeg when it is not on PATH.
 # Guide-room autopilot on the MuMu emulator (chat stays OPEN so the user can watch it).
 # Join detection: Unity logcat lines "<CreatePlayer>" (one per player object spawned). On a new join the guide
 # line is pasted into the chat (JA via the Windows clipboard + Ctrl+V) - only when the chat is open with an EMPTY
@@ -10,8 +10,8 @@
 # automatically (popup OK -> オンライン -> ゲーム作成 -> ゲーム作成 -> 確認 -> public -> chat open).
 # Stop: create guide.stop. Role-room code: guide.code. New guide-room code crop: guide-code.png.
 ADB="/c/Program Files/Netease/MuMuPlayer/nx_main/adb.exe"; DEV=127.0.0.1:16384
-S="/c/Users/RIOTGA~1/AppData/Local/Temp/claude/C--Users-riotgames-Desktop/1eaccab8-734b-44e9-bdf5-5a65a349468d/scratchpad"
-FF="/c/Users/riotgames/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.1-full_build/bin"; export PATH="$FF:$PATH"
+S="${MUMU_WORK:-$HOME/mumu-work}"; mkdir -p "$S"
+if [ -n "$FFMPEG_DIR" ]; then export PATH="$FFMPEG_DIR:$PATH"; fi
 LOG="$S/guide.log"; STOP="$S/guide.stop"; CODEFILE="$S/guide.code"
 CHAT_OPEN_MD5="6d5b16eb05a20fe1331504cb12085298"   # send button region while the chat is open with an empty field
 MIN_GAP=20
