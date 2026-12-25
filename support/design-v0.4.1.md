@@ -1,6 +1,6 @@
 # PocketRoles v0.4.1 — implementation plan: ラバーズ / 放火魔 / 魔女 / アサシン
 
-Everything below was verified against the tree at `C:\Users\riotgames\Desktop\HostRoles` (v0.4.0, game 2026.8.18). Line numbers refer to the files at design time; anchor on the quoted code, not the numbers, because earlier edits shift them.
+Everything below was verified against the tree at `HostRoles` (v0.4.0, game 2026.8.18). Line numbers refer to the files at design time; anchor on the quoted code, not the numbers, because earlier edits shift them.
 
 ---
 
