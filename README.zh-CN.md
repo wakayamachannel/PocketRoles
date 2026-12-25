@@ -2,11 +2,11 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
-⚠️ **Among Us 从 2026.9.29 起变为 64 位，PocketRoles v0.5.6 已支持。** 使用原来启动器的人，按“检查更新”→“是”即可恢复（自己下载 zip 的人请**不要解压**，直接放到启动器的文件夹后点“安装”）。今后推荐使用新的启动器 **StarPocket Client** → **[更换步骤](#client)**
+⚠️ **PocketRoles v0.5.8 已支持 Among Us 2026.12.1。** v0.5.6 及更早的版本在这个版本的 Among Us 上会自动停用。使用 StarPocket Client 的人请按“检查更新”→“更新”，使用原来启动器的人请按“检查更新”→“是”。如果提示 Steam 版已更新，在 Client 中按“更新并开始”，在原来的启动器中按“是”，模组用的游戏副本也会一起更新（之后第一次启动需要 1〜2 分钟）。自己下载 zip 的人请**不要解压**，直接放到启动器的文件夹后点“安装”。今后推荐使用新的启动器 **StarPocket Client** → **[更换步骤](#client)**
 
 🚫 在房间里看到“[Aegis] … 被限制进入 …”后被移出了？→ **[致被限制进入房间的人](#restricted)** | 日本語: [入室制限された人へ](README.md#restricted) | English: [Restricted?](README.en.md#restricted)
 
-🛡 遇到蓝色警告画面、杀毒软件、智能应用控制的问题 → **[这里](#safety)**（请只从 GitHub 的官方页面下载文件）
+🛡 遇到蓝色警告画面、杀毒软件、智能应用控制的问题 → **[这里](#safety)**（请只从官方页面下载文件）
 
 ▶ 视频: [安装篇（bilibili，1 分半）](https://www.bilibili.com/video/BV17obV6CESH) / [玩法篇（bilibili，3 分半）](https://www.bilibili.com/video/BV1qobV6kERQ)　日本語: [导入篇（YouTube）](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [玩法篇（YouTube）](https://www.youtube.com/watch?v=UyvmPzYSrRM)
 
@@ -52,20 +52,20 @@
 
 ## 更换为新的启动器 StarPocket Client
 
-Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launcher）也可以继续使用：v0.5.6 的“检查更新”会换成 64 位的 BepInEx。今后推荐使用新的启动器 **StarPocket Client**。**顺序很重要**（Client 只在第一次打开时，从桌面上“PocketRoles Launcher”的图标接手设置。旧图标请在 Client 打开过一次之后再删除）。
+Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launcher）也可以继续使用：用“检查更新”更新到 v0.5.6 及以后的版本时，会换成 64 位的 BepInEx。今后推荐使用新的启动器 **StarPocket Client**。**顺序很重要**（Client 只在第一次打开时，从桌面上“PocketRoles Launcher”的图标接手设置。旧图标请在 Client 打开过一次之后再删除）。
 
 <a id="client-why"></a>
 
 **推荐 StarPocket Client 的理由（安全方面）**
 - 只有打开 Client 的 exe 时才会出现警告画面。模组和 BepInEx 由 Client 自己下载安装。Client 下载的文件不会带上 Windows 的“来自网络”标记，所以不会出现警告画面。
 - 相应地，Client 会检查内容。BepInEx 在解压前会确认指纹是否和记录的相同。
-- 原来的启动器是用 PowerShell 运行的 `.cmd`。这种形式容易被杀毒软件怀疑，在开启智能应用控制的电脑上也可能打不开（Client 在有签名之前，也可能打不开）。
+- 原来的启动器是用 PowerShell 运行的 `.cmd`。这种形式容易被杀毒软件怀疑，在开启智能应用控制的电脑上也可能打不开（Client 的 exe 从 1.2.0 起带有公司的签名〈发布者：StarPocket Games LLC〉）。
 - Client 只在你按下按钮时才创建快捷方式，也有卸载方法（“设置”→“卸载”）。
 
 1. 玩完之后再开始。关闭原来的启动器和任务栏托盘里的 Aegis。
-2. 打开 <https://github.com/wakayamachannel/StarPocketClient/releases/latest> ，下载 `StarPocketClient-unsigned.zip`。如果浏览器拦截，请选择“保留”。 **请不要从这个页面以外的地方下载**（[辨别真假文件](#safety-real)）。
+2. 打开 <https://github.com/StarPocketGames/starpocket-client-releases/releases/latest> ，下载 `StarPocketClient.zip`（从官方网站的 [StarPocket Client 页面](https://starpocketgames.com/client.zh)下载也一样）。如果浏览器拦截，请选择“保留”。 **请不要从这两个页面以外的地方下载**（[辨别真假文件](#safety-real)）。
 3. 右键 zip →“全部解压缩”。**解压到与原来的启动器不同的文件夹**（例如：`文档\StarPocket Client`）。
-4. 双击 `StarPocket Client.exe`。出现蓝色画面“Windows 已保护你的电脑”时，点 **“更多信息”→“仍要运行”**（这是因为没有签名才出现的画面。[详细说明](#safety-smartscreen)）。打不开，或出现智能应用控制的通知时，请看[这里](#safety-sac)。
+4. 双击 `StarPocket Client.exe`。出现蓝色画面“Windows 已保护你的电脑”时，点 **“更多信息”**，确认“发布者:”中含有“StarPocket Games LLC”，再点 **“仍要运行”**（[详细说明](#safety-smartscreen)）。打不开，或出现智能应用控制的通知时，请看[这里](#safety-sac)。
 5. 在第一个画面阅读并回答使用条款、隐私政策和游戏规则。
 6. 如果显示“需要修复”，请按 **“修复”**（会换成 64 位的 BepInEx。游戏副本、设置和限制进入的记录保持不变）。
 7. 点 **“设置”→“添加桌面快捷方式”**（Client 只在你点击时才创建图标）。
@@ -82,12 +82,13 @@ Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launc
 
 ### 出现“Windows 已保护你的电脑”时
 
-第一次打开从网上下载的应用时，Windows 可能会显示这个蓝色画面。StarPocket Client（`StarPocket Client.exe`）和原来的启动器（`PocketRoles Launcher.cmd`）都会出现。
+第一次打开从网上下载的应用时，Windows 可能会显示这个蓝色画面。StarPocket Client（`StarPocket Client.exe`）和原来的启动器（`PocketRoles Launcher.cmd`）都可能出现。
 
-1. 先按下面的“[辨别真假文件](#safety-real)”，确认文件是从 GitHub 的官方页面下载的。
+1. 先按下面的“[辨别真假文件](#safety-real)”，确认文件是从官方页面下载的。
 2. 点画面上的“**更多信息**”。会出现“应用:”“发布者:”和“仍要运行”按钮。
-3. 如果“应用:”后面是你刚打开的文件名（`PocketRoles Launcher.cmd` 或 `StarPocket Client.exe`），“发布者:”是“未知发布者”，就点“**仍要运行**”。
-   - 现在（在作者开始签名之前），PocketRoles 和 StarPocket Client 都没有签名，所以作者发布的文件会显示“未知发布者”。如果“发布者:”显示了某个公司或个人的名字，那就不是 PocketRoles 的文件。请不要打开，直接删除。开始签名后，我们会修改这段说明，并在这里通知。
+3. 如果“应用:”后面是你刚打开的文件名（`StarPocket Client.exe` 或 `PocketRoles Launcher.cmd`），并且“发布者:”如下所示，就点“**仍要运行**”。
+   - **StarPocket Client（1.2.0 及以后）**：“发布者:”中含有“**StarPocket Games LLC**”（带有公司的签名。前面可能有“JP, Tokyo, …”这样的文字，也可能折行显示）。如果显示“未知发布者”，或者是不含“StarPocket Games LLC”的名称，就不是真正的 1.2.0。请不要打开，直接删除，并从官方页面重新下载。
+   - **原来的启动器（`PocketRoles Launcher.cmd`）**：没有签名，所以会显示“未知发布者”。
    - 根据 Windows 的版本，也可能出现其他样子的警告。
 
 这个画面的意思是“Windows 还不太了解这个应用”，并不表示发现了病毒。但是，**假冒的文件也会出现同样的画面**。所以请不要靠这个画面判断，而要看文件是从哪里下载的。
@@ -95,22 +96,23 @@ Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launc
 - 模组（PocketRoles）和 BepInEx 不会出现这个画面，因为它们是由 StarPocket Client 自己下载并安装的（[推荐 Client 的理由](#client-why)）。
 - StarPocket Client 换成新版本时（下载新的 zip 时），可能会再次出现。因为 Windows 是按版本分别记住的。
 
-**为什么没有签名？**
-有代码签名的话，Windows 就能确认“是谁做的”。但是个人申请签名证书时，证书上会写上真实姓名和居住地区（城市等），任何人都能看到，而且要花钱。作者不公开真实姓名，所以现在没有签名。
-我们于 2026-09-26 向面向开源项目、不需要公开真实姓名的免费签名（SignPath Foundation）提出了申请。2026-10-02 收到回复：这次没有通过。原因是这个项目还不够广为人知（对方说明这并不是对质量的评价）。等使用的人多了，我们会再次申请。即使有了签名，一开始也可能会出现这个画面（[代码签名政策](docs/CODE-SIGNING.zh-CN.md)）。
+**哪些有代码签名，哪些没有**
+有代码签名的话，Windows 就能确认“是谁做的”。StarPocket Client 从 1.2.0 起带有公司的签名（发布者：StarPocket Games LLC）。即使有签名，新版本刚发布时也可能会出现这个画面。
+原来的启动器（`PocketRoles Launcher.cmd`）和模组没有代码签名。作为代替，发布中所附 zip 的指纹列表（`SHA256SUMS.txt`）附有用作者密钥做的签名（`SHA256SUMS.txt.sig`）。这与 Windows 的“发布者”签名不同（[辨别真假文件](#safety-real)）。
 
 <a id="safety-real"></a>
 
 ### 辨别真假文件
 
-**1. 只从 GitHub 的官方发布页下载。**
+**1. 只从官方页面下载。**
 
 - PocketRoles：<https://github.com/wakayamachannel/PocketRoles/releases>
-- StarPocket Client：<https://github.com/wakayamachannel/StarPocketClient/releases>
-- 请看浏览器上方的地址是否以 `https://github.com/wakayamachannel/` 开头。
+- StarPocket Client：<https://github.com/StarPocketGames/starpocket-client-releases/releases>，或官方网站的 <https://starpocketgames.com/client.zh>
+- 请看浏览器上方的地址是否与上面 3 个中的某一个相同（请小心只差一个字的假冒地址）。
 - 作者只在这里放文件。其他网站、视频简介、私信、网盘里发的文件，请不要打开。
 - 文件名：
-  - StarPocket Client：`StarPocketClient-unsigned.zip`（unsigned 的意思是“没有签名”，作者发布的文件也带这个词）
+  - StarPocket Client（1.2.0 及以后）：`StarPocketClient.zip`、`StarPocketClient.zip.sha256.txt`（该 zip 的指纹）
+  - 名称中带有 `unsigned` 的 `StarPocketClient-unsigned.zip` 是加上签名之前的旧版本（1.1.3 及以前）。正在使用的人请看[请更新至 StarPocket Client 1.2.0](https://starpocketgames.com/news/client-1-2-0-reinstall-2026-12-08.zh)
   - PocketRoles：`PocketRoles-<版本>.zip`、`PocketRoles-Setup-<版本>.zip`、`SHA256SUMS.txt`（指纹列表）、`SHA256SUMS.txt.sig`（作者对该列表的签名）
   - 从 v0.5.6 起，还附有以 `Source-` 开头的 zip（BepInEx 等的源代码。按照许可证的规定一起放在这里。玩游戏的人不用下载）。最下面的“Source code (zip)”“Source code (tar.gz)”是 GitHub 自动加上的
 - 请不要把从别人那里拿到的 `PocketRoles-….zip` 放进 StarPocket Client 或原来的启动器的文件夹。连不上网时，应用会使用那个文件夹里的 zip。
@@ -123,6 +125,7 @@ Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launc
   - GitHub 发布页上**每个文件旁边**显示的 `sha256:` 的值。页面上只显示前面一部分。点旁边的**复制按钮**（两个方块重叠的图标），就能复制全部。
   - **请使用文件旁边的值，而不是发布说明（正文）里写的值。**
   - PocketRoles 还写在同一发布中的 `SHA256SUMS.txt` 里（附有作者密钥的签名 `SHA256SUMS.txt.sig`）
+  - StarPocket Client 还写在官方网站的 [StarPocket Client 页面](https://starpocketgames.com/client.zh)上
 - 算出自己文件的指纹（只需要输入一个词）：
   1. 在开始菜单搜索“PowerShell”并打开。
   2. 输入 `Get-FileHash`，再输入一个空格。
@@ -138,9 +141,9 @@ Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launc
 智能应用控制是 Windows 11 中很强的保护功能，会拦截既没有签名、也没有使用记录（信誉）的应用和组件。全新安装的 Windows 可能会自动开启它（据 Microsoft 说明，只限部分地区）。
 
 **在智能应用控制为开启状态的电脑上，现在的 PocketRoles 可能无法运行。**
-- StarPocket Client 和原来的启动器没有签名，可能打不开。
+- 原来的启动器没有签名，可能打不开。StarPocket Client 从 1.2.0 起带有公司的签名，但作者还没能在开启智能应用控制的电脑上测试。
 - 运行模组用的 BepInEx 会在第一次启动游戏时，在电脑里生成组件（DLL）。这些组件没有签名，所以可能游戏能启动，但只有模组被拦截（BepInEx 官方的问题报告 [#1223](https://github.com/BepInEx/BepInEx/issues/1223) 中，Among Us 的模组就发生过）。
-- 即使作者加上签名，BepInEx 的组件预计也不会因此解决。作者还没能在开启智能应用控制的电脑上测试。
+- 即使 Client 有签名，BepInEx 的组件预计也不会因此解决。
 
 **怎么判断**
 1. 出现了带有“智能应用控制”字样的通知（例如“智能应用控制已阻止此应用的一部分”）。
@@ -169,7 +172,7 @@ Among Us 从 2026.9.29 起变为 64 位。原来的启动器（PocketRoles Launc
 - 不要关闭杀毒软件。
 
 **确认是不是误报**（使用者没有能 100% 判断的方法）
-1. 是否是从 GitHub 官方页面下载的（[辨别真假文件](#safety-real) 的第 1 点）。
+1. 是否是从官方页面下载的（[辨别真假文件](#safety-real) 的第 1 点）。
 2. 指纹（SHA-256）是否与官方相同（同上第 2 点）。
 3. （熟悉电脑的人）在 VirusTotal（<https://www.virustotal.com>）的搜索栏里粘贴指纹，可以看到各家的判断。**请不要上传文件**（上传的文件会一直保留）。只有 1〜2 家拦截时，常常是误报（但仅凭这一点不能说是安全的）。
 
@@ -2323,7 +2326,7 @@ Harmony 补丁应用失败时（游戏内部变化较大时）模组也会自动
   - **管理员工具包**：`tools\make-admin-kit.ps1` 生成 `Aegis-管理人キット-<版本>.zip`（只有 `aegis\AegisBan.cmd`、`aegis\AegisBan.ps1`、`assets\Aegis.ico` 和 `管理人キットの使い方.txt`），并确认其中没有密钥、配置或证书文件，也没有疑似私钥的内容。请通过 Discord 等直接交给管理员（不放在 GitHub 的发布中）。管理员不要向任何人索要密钥或密码，别人发来也不要接收。管理员只使用直接从作者那里收到的管理员工具包，不要使用来自作者和官方 GitHub（wakayamachannel/PocketRoles）以外的工具包（小心假冒），也不要把密钥、密码或令牌告诉任何人。玩家的申诉发到 `pocketroles.report+help@gmail.com`，房主和管理员的报告 zip 与请求发到 `pocketroles.report+host@gmail.com`。
 - v0.5.5 起**投票点中提示**也会运行（未注册房间，与 `[AntiCheat] Callout` 同一个开关）。在伪装者还没有击杀、钻通风口、变形、消失的“没有线索的会议”中，存活船员如果多局投票给尚未行动的伪装者（命中 3 次以上、跨 2 局以上、未命中不超过命中的 3 分之 1），就只提示房主。不会移出。票从房主自己持有的投票记录读取，不计入的伪装者（房主、别人先说出名字的人、之前对局的伪装者等）与会议聊天的点中提示相同。房主是存活船员时，在房主死亡后或赛后显示。语音聊天里说出名字后投的票无法区分，误报多时可在定义文件中调高 `votecallout.lobby` 或设为 `level.VoteCallout = off`。用 `/ac test vote <名字>` 可以测试显示。
 - 游戏版本与支持版本不同时模组自动停用（第 24 章）。
-- 在智能应用控制（Windows 11）为开启状态的电脑上，Client、启动器以及 BepInEx 在电脑里生成的组件（都没有签名）可能会被拦截，导致模组无法运行。作者还没能在开启的电脑上测试（[详细说明](#safety-sac)）。
+- 在智能应用控制（Windows 11）为开启状态的电脑上，原来的启动器以及 BepInEx 在电脑里生成的组件（都没有签名）可能会被拦截，导致模组无法运行。作者还没能在开启的电脑上测试（[详细说明](#safety-sac)）。
 
 ---
 

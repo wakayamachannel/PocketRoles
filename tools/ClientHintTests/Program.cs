@@ -187,20 +187,42 @@ internal static class Program
             string game = Regex.Match(plugin, @"public const string SupportedGameVersion\s*=\s*""([^""]+)"";").Groups[1].Value;
             string aegis = File.ReadAllText(Path.Combine(repo, "aegis", "Aegis.ps1"), Encoding.UTF8);
             var onlyGame = Regex.Match(aegis, @"SupportedGames\s*=\s*Array\.AsReadOnly\(new\[\]\s*\{\s*""([^""]+)""\s*\}\);");
-            Check("星盾の対応版は MOD の対応版 1 つだけ", game.Length > 0 && onlyGame.Groups[1].Value == game);
+            Check("Aegis のトレイの対応版は MOD の対応版 1 つだけ", game.Length > 0 && onlyGame.Groups[1].Value == game);
             string rules = File.ReadAllText(Path.Combine(repo, "src", "Net", "AegisRules.cs"), Encoding.UTF8);
             var floor = Regex.Match(rules, @"const int MinDefinitionsVersion\s*=\s*(\d+);");
             Check("定義ファイルの下限は 7 以上", int.TryParse(floor.Groups[1].Value, out int minimum) && minimum >= 7);
 
-            foreach (string name in new[] { "README", Path.Combine("docs", "BUILDING") })
+            // 3 言語が同じ所を同じように直し忘れても落ちるように、対応版の数と、昔の版の説明の数を決めておく。
+            // 対応版を上げた時: 対応版の数はそのまま。昔の版の説明（64bit になった版など）を増やしたり減らしたりした時だけ、ここを直す。
+            foreach (var (name, supported, others) in new[]
             {
-                int[] counts = new[] { ".md", ".en.md", ".zh-CN.md" }.Select(suffix =>
-                {
-                    string text = File.ReadAllText(Path.Combine(repo, name + suffix), Encoding.UTF8);
-                    return Regex.Matches(text, @"(?<!\d)" + Regex.Escape(game) + @"(?!\d)").Count;
-                }).ToArray();
-                Check(name + " の対応版の数が 3 言語で一致", game.Length > 0 && counts[0] > 0 && counts.All(n => n == counts[0]),
-                    game + "（日・英・中）" + string.Join(" / ", counts));
+                ("README", 10, "2026.8.18×2 2026.9.1×1 2026.9.29×5"),
+                (Path.Combine("docs", "BUILDING"), 2, "2026.9.29×2"),
+            })
+            foreach (string suffix in new[] { ".md", ".en.md", ".zh-CN.md" })
+            {
+                string text = File.ReadAllText(Path.Combine(repo, name + suffix), Encoding.UTF8);
+                var found = Regex.Matches(text, @"(?<![\d.])20\d\d\.\d{1,2}\.\d{1,2}(?!\d)").Select(m => m.Value).ToArray();
+                int now = found.Count(v => v == game);
+                Check(name + suffix + " の対応版の数", game.Length > 0 && now == supported, $"{game} 期待 {supported} 件、実際 {now} 件");
+                string old = string.Join(" ", found.Where(v => v != game).GroupBy(v => v).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + "×" + g.Count()));
+                Check(name + suffix + " の昔の版の説明の数", old == others, $"期待 {others}、実際 {old}");
+            }
+            string[] log = File.ReadAllLines(Path.Combine(repo, "CHANGELOG.md"), Encoding.UTF8);
+            string intro = log.TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal)).FirstOrDefault(line => line.StartsWith("Among Us", StringComparison.Ordinal)) ?? "";
+            string newest = log.FirstOrDefault(line => line.StartsWith("## ", StringComparison.Ordinal)) ?? "";
+            Check("CHANGELOG の頭の対応版", game.Length > 0 && intro.StartsWith("Among Us **" + game + "**", StringComparison.Ordinal), intro);
+            Check("CHANGELOG の一番新しい節は今の版と対応版", newest.StartsWith("## v" + modVersion + " ", StringComparison.Ordinal) && newest.EndsWith("Among Us " + game, StringComparison.Ordinal), newest);
+
+            // StarPocket Client は 1.2.0 から会社の署名付きで、配る所も変わった。前の案内（署名なし・古い置き場）が戻ったら落とす。
+            foreach (string suffix in new[] { ".md", ".en.md", ".zh-CN.md" })
+            {
+                string text = File.ReadAllText(Path.Combine(repo, "README" + suffix), Encoding.UTF8);
+                Check("README" + suffix + " は Client の古い置き場へ案内しない", !text.Contains("github.com/wakayamachannel/StarPocketClient", StringComparison.OrdinalIgnoreCase));
+                int page = Regex.Matches(text, @"https://github\.com/StarPocketGames/starpocket-client-releases/releases").Count;
+                int site = Regex.Matches(text, @"https://starpocketgames\.com/client\.").Count;
+                int publisher = Regex.Matches(text, "StarPocket Games LLC").Count;
+                Check("README" + suffix + " の Client の配布ページと発行元", page == 2 && site == 3 && publisher == 5, $"配布ページ {page}（期待 2）・公式サイト {site}（期待 3）・発行元 {publisher}（期待 5）");
             }
 
             // 版の表示例を形ごとに数える。過去の (host) の例は同じ行にタイトルの版がない。

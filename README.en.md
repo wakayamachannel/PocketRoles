@@ -2,11 +2,11 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
-⚠️ **Among Us is 64-bit since 2026.9.29; PocketRoles supports it from v0.5.6.** With the old launcher, press "Check for updates" → "Yes" (if you download the zip yourself, do **not** extract it: put it in the launcher's folder and press "Install"). We now recommend the new launcher **StarPocket Client** → **[how to switch](#client)**
+⚠️ **Among Us 2026.12.1 is supported from PocketRoles v0.5.8.** v0.5.6 and earlier turn themselves off on this version of Among Us. With StarPocket Client, press "Check for updates" → "Update"; with the old launcher, press "Check for updates" → "Yes". If it says the Steam version was updated, press "Update & play" in the Client, or "Yes" in the old launcher, and the game copy used for the mod is refreshed too (the first start after that takes 1–2 minutes). If you download the zip yourself, do **not** extract it: put it in the launcher's folder and press "Install". We now recommend the new launcher **StarPocket Client** → **[how to switch](#client)**
 
 🚫 Removed from a room after an "[Aegis]" notice? → **[Restricted?](#restricted)** | 日本語: [入室制限された人へ](README.md#restricted) | 中文: [致被限制进入房间的人](README.zh-CN.md#restricted)
 
-🛡 Blue warning screen, antivirus or Smart App Control trouble → **[here](#safety)** (download files only from the official GitHub page)
+🛡 Blue warning screen, antivirus or Smart App Control trouble → **[here](#safety)** (download files only from the official pages)
 
 ▶ Videos: [Install (YouTube, Japanese subtitles, 1.5 min)](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [How to play (YouTube, 3.5 min)](https://www.youtube.com/watch?v=UyvmPzYSrRM) · Chinese: [Install (bilibili)](https://www.bilibili.com/video/BV17obV6CESH) / [How to play (bilibili)](https://www.bilibili.com/video/BV1qobV6kERQ)
 
@@ -50,20 +50,20 @@ To remove it later, see [How to uninstall (docs/UNINSTALL.en.md)](docs/UNINSTALL
 
 ## Moving to the new launcher, StarPocket Client
 
-Among Us is 64-bit since 2026.9.29. The old launcher (PocketRoles Launcher) keeps working: with v0.5.6 its "Check for updates" puts the 64-bit BepInEx in place. We now recommend the new launcher, **StarPocket Client**. **The order matters** (the Client takes over your settings once, the first time it opens, from the "PocketRoles Launcher" icon on the desktop; delete the old icon only after the Client has opened once).
+Among Us is 64-bit since 2026.9.29. The old launcher (PocketRoles Launcher) keeps working: its "Check for updates" to v0.5.6 or later puts the 64-bit BepInEx in place. We now recommend the new launcher, **StarPocket Client**. **The order matters** (the Client takes over your settings once, the first time it opens, from the "PocketRoles Launcher" icon on the desktop; delete the old icon only after the Client has opened once).
 
 <a id="client-why"></a>
 
 **Why we recommend StarPocket Client (safety)**
 - The warning screen appears only when you open the Client's exe. The Client downloads and installs the mod and BepInEx itself. Files the Client downloads do not get Windows's "came from the internet" mark, so no warning screen appears for them.
 - Instead, the Client checks what it downloads. For BepInEx, it checks that the fingerprint matches the one written in the app before unpacking.
-- The old launcher is a `.cmd` that runs PowerShell. Antivirus software tends to be suspicious of this kind of file, and on a PC with Smart App Control turned on it may not open (until it is signed, the Client may not open there either).
+- The old launcher is a `.cmd` that runs PowerShell. Antivirus software tends to be suspicious of this kind of file, and on a PC with Smart App Control turned on it may not open (the Client's exe has carried the company's signature, publisher StarPocket Games LLC, since 1.2.0).
 - The Client makes shortcuts only when you press the button, and it can be uninstalled ("Settings" → "Uninstall").
 
 1. Finish playing first. Close the old launcher and the Aegis icon in the system tray.
-2. Open <https://github.com/wakayamachannel/StarPocketClient/releases/latest> and download `StarPocketClient-unsigned.zip`. If the browser blocks it, choose "Keep". **Do not download it from anywhere else** ([is it the real file?](#safety-real)).
+2. Open <https://github.com/StarPocketGames/starpocket-client-releases/releases/latest> and download `StarPocketClient.zip` (the [StarPocket Client page](https://starpocketgames.com/client.en) on the official site gives you the same file). If the browser blocks it, choose "Keep". **Do not download it from anywhere other than these two pages** ([is it the real file?](#safety-real)).
 3. Right-click the zip → "Extract All". Put it in **a different folder from the old launcher** (for example `Documents\StarPocket Client`).
-4. Double-click `StarPocket Client.exe`. If a blue "Windows protected your PC" screen appears, click **"More info" → "Run anyway"** (it appears because the app is not signed; [details](#safety-smartscreen)). If it does not open, or a Smart App Control notification appears, see [here](#safety-sac).
+4. Double-click `StarPocket Client.exe`. If a blue "Windows protected your PC" screen appears, click **"More info"**, check that "Publisher:" includes "StarPocket Games LLC", then click **"Run anyway"** ([details](#safety-smartscreen)). If it does not open, or a Smart App Control notification appears, see [here](#safety-sac).
 5. On the first screen, read and answer the terms, the privacy notice and the play rules.
 6. If it says "Needs a repair", press **"Repair"** (this puts in the 64-bit BepInEx; your game copy, settings and room-restriction records stay).
 7. Press **"Settings" → "Add a desktop shortcut"** (the Client only makes the icon when you press this).
@@ -80,12 +80,13 @@ Among Us is 64-bit since 2026.9.29. The old launcher (PocketRoles Launcher) keep
 
 ### If "Windows protected your PC" appears
 
-The first time you open an app downloaded from the internet, Windows may show this blue screen. It appears for StarPocket Client (`StarPocket Client.exe`) and for the old launcher (`PocketRoles Launcher.cmd`).
+The first time you open an app downloaded from the internet, Windows may show this blue screen. It may appear for StarPocket Client (`StarPocket Client.exe`) and for the old launcher (`PocketRoles Launcher.cmd`).
 
-1. First, check that you downloaded the file from the official GitHub page ("[Is it the real file?](#safety-real)" below).
+1. First, check that you downloaded the file from an official page ("[Is it the real file?](#safety-real)" below).
 2. Click "**More info**". You will see "App:", "Publisher:" and a "Run anyway" button.
-3. If "App:" shows the name of the file you just opened (`PocketRoles Launcher.cmd` or `StarPocket Client.exe`) and "Publisher:" is "Unknown publisher", click "**Run anyway**".
-   - For now (until the author starts signing), PocketRoles and StarPocket Client are not signed, so the author's files show "Unknown publisher". If "Publisher:" shows the name of a company or a person, it is not a PocketRoles file. Do not open it; delete it. When signing starts, we will update this text and announce it here.
+3. If "App:" shows the name of the file you just opened (`StarPocket Client.exe` or `PocketRoles Launcher.cmd`) and "Publisher:" is as follows, click "**Run anyway**".
+   - **StarPocket Client (1.2.0 and later)**: "Publisher:" includes "**StarPocket Games LLC**" (it carries the company's signature; text such as "JP, Tokyo, …" may come before it, and it can wrap onto more than one line). If it shows "Unknown publisher", or a name that does not include "StarPocket Games LLC", it is not the real 1.2.0. Do not open it; delete it and download it again from an official page.
+   - **The old launcher (`PocketRoles Launcher.cmd`)**: it is not signed, so it shows "Unknown publisher".
    - Depending on your Windows version, a different kind of warning may appear instead.
 
 This screen means "Windows does not know this app well yet". It does not mean a virus was found. But **a fake file shows the same screen too**, so judge by where you downloaded the file, not by the screen.
@@ -93,22 +94,23 @@ This screen means "Windows does not know this app well yet". It does not mean a 
 - The mod (PocketRoles) and BepInEx do not show this screen, because StarPocket Client downloads and installs them itself ([why we recommend the Client](#client-why)).
 - When you move StarPocket Client to a new version (download a new zip), the screen may appear again, because Windows remembers each version separately.
 
-**Why isn't it signed?**
-A code signature lets Windows check who made an app. But when an individual gets a code-signing certificate, the certificate shows their legal name and where they live (city or prefecture), and anyone can read it. It also costs money. The author works without publishing their real name, so the files are not signed for now.
-On 2026-09-26 we applied to SignPath Foundation, which offers free signing for open-source projects without showing a personal name. On 2026-10-02 we were told it was not approved this time, because the project is not yet widely known (they said it was not a judgment of its quality). We will apply again when more people use it. Even after the files are signed, this screen may still appear at first ([code signing policy](docs/CODE-SIGNING.en.md)).
+**What is code-signed and what is not**
+A code signature lets Windows check who made an app. StarPocket Client has carried the company's signature (publisher: StarPocket Games LLC) since 1.2.0. Even with a signature, this screen may still appear for a while after a new version comes out.
+The old launcher (`PocketRoles Launcher.cmd`) and the mod are not code-signed. Instead, the list of fingerprints of the zips attached to a release (`SHA256SUMS.txt`) is signed with the author's key (`SHA256SUMS.txt.sig`). That is not the same thing as the "Publisher" signature in Windows ([is it the real file?](#safety-real)).
 
 <a id="safety-real"></a>
 
 ### Is it the real file?
 
-**1. Download only from the official GitHub releases pages.**
+**1. Download only from the official pages.**
 
 - PocketRoles: <https://github.com/wakayamachannel/PocketRoles/releases>
-- StarPocket Client: <https://github.com/wakayamachannel/StarPocketClient/releases>
-- Check that the address bar starts with `https://github.com/wakayamachannel/`.
+- StarPocket Client: <https://github.com/StarPocketGames/starpocket-client-releases/releases>, or <https://starpocketgames.com/client.en> on the official site
+- Check that the address bar shows one of the three addresses above (watch out for fakes that differ by one letter).
 - These are the only places where the author puts the files. Do not open files handed out on other sites, in video descriptions, in DMs or on file-sharing services.
 - File names:
-  - StarPocket Client: `StarPocketClient-unsigned.zip` ("unsigned" means "not code-signed"; the author's file has it too)
+  - StarPocket Client (1.2.0 and later): `StarPocketClient.zip`, `StarPocketClient.zip.sha256.txt` (the fingerprint of that zip)
+  - `StarPocketClient-unsigned.zip`, with "unsigned" in its name, is an old version from before the signature (up to 1.1.3). If you use it, see [Please update to StarPocket Client 1.2.0](https://starpocketgames.com/news/client-1-2-0-reinstall-2026-12-08.en)
   - PocketRoles: `PocketRoles-<version>.zip`, `PocketRoles-Setup-<version>.zip`, `SHA256SUMS.txt` (the list of fingerprints), `SHA256SUMS.txt.sig` (the author's signature over that list)
   - From v0.5.6 there are also zips whose names start with `Source-` (the source code of BepInEx and other parts, attached because their licences ask for it). Players do not need to download them. The two "Source code (zip)" and "Source code (tar.gz)" entries at the bottom are added by GitHub itself.
 - Do not put a `PocketRoles-….zip` you got from someone else into the folder of StarPocket Client or of the old launcher. When there is no internet connection, the app uses a zip from that folder.
@@ -121,6 +123,7 @@ The fingerprint is 64 letters and digits calculated from the file's contents. If
   - On the GitHub releases page, the `sha256:` value shown **next to each file**. The page shows only the beginning of it; the **copy button** next to it (two overlapping squares) copies the whole value.
   - **Use the value next to the file, not a value written in the release notes.**
   - For PocketRoles, also in `SHA256SUMS.txt` in the same release (signed with the author's key: `SHA256SUMS.txt.sig`)
+  - For StarPocket Client, also on the [StarPocket Client page](https://starpocketgames.com/client.en) of the official site
 - How to get your file's fingerprint (you type only one word):
   1. Search for "PowerShell" in the Start menu and open it.
   2. Type `Get-FileHash` and one space.
@@ -136,9 +139,9 @@ The fingerprint is 64 letters and digits calculated from the file's contents. If
 Smart App Control is a strong protection in Windows 11. It blocks apps and parts of apps that have neither a signature nor a track record (reputation). On a freshly installed Windows it may turn on by itself (according to Microsoft, only in some regions).
 
 **On a PC where Smart App Control is "On", the current PocketRoles may not work.**
-- StarPocket Client and the old launcher are not signed, so they may not open.
+- The old launcher is not signed, so it may not open. StarPocket Client has carried the company's signature since 1.2.0, but the author has not been able to test it on a PC with Smart App Control turned on.
 - BepInEx, which runs the mod, creates parts (DLLs) on your PC the first time the game starts. These parts are not signed, so the game may start while only the mod is blocked (this happened with an Among Us mod in BepInEx's official issue [#1223](https://github.com/BepInEx/BepInEx/issues/1223)).
-- Even if the author signs the files, that alone is not expected to fix the BepInEx parts. The author has not been able to test on a PC with Smart App Control turned on.
+- Even though the Client is signed, that alone is not expected to fix the BepInEx parts.
 
 **How to tell**
 1. A notification mentioning "Smart App Control" appeared (for example "Smart App Control has blocked part of this app").
@@ -167,7 +170,7 @@ Antivirus software sometimes blocks files of PocketRoles, BepInEx or StarPocket 
 - Do not turn off your antivirus.
 
 **Checking whether it is a false positive** (users have no way to be 100% sure)
-1. Did you download it from the official GitHub page? (point 1 of [Is it the real file?](#safety-real))
+1. Did you download it from an official page? (point 1 of [Is it the real file?](#safety-real))
 2. Does the fingerprint (SHA-256) match the official one? (point 2 of the same)
 3. (Advanced) Paste the fingerprint into the search box of VirusTotal (<https://www.virustotal.com>) to see what each vendor says. **Do not upload the file** (uploaded files stay there for good). When only one or two vendors flag it, it is often a false positive (but that alone does not prove it is safe).
 
@@ -2320,7 +2323,7 @@ Names are sent per client by the host. Right after a death / leave or after the 
   - **Admin kit**: `tools\make-admin-kit.ps1` makes `Aegis-管理人キット-<ver>.zip` (only `aegis\AegisBan.cmd`, `aegis\AegisBan.ps1`, `assets\Aegis.ico` and `管理人キットの使い方.txt`) and checks that no key, config or certificate file and nothing like a private key is in it. Give it to the admins directly (Discord); it is not a GitHub release asset. Admins never ask anyone for keys or passwords and never accept them. Admins use only an admin kit they received from the author directly and never one from anyone other than the author (or the official GitHub repository, wakayamachannel/PocketRoles) — beware of fakes — and never share keys, passwords or tokens. Players' appeals go to `pocketroles.report+help@gmail.com`; report zips and requests from hosts and admins go to `pocketroles.report+host@gmail.com`.
 - From v0.5.5 the **vote callout** runs as well (unregistered rooms; same switch as `[AntiCheat] Callout`). In a "clue-less meeting" — no impostor has killed, vented, shifted or vanished yet — a living crewmate who keeps voting for impostors that have done nothing, over several games (3 or more such votes, over 2 or more games, wrong votes at most a third of them), is reported to the host alone. Nobody is removed. The votes are read from the host's own vote record, and the impostors that do not count (the host, one somebody named first, recent impostors …) are the same as for the chat callout. While the host is a living crewmate the notice waits until the host dies or the game ends. Votes cast after a name came up in voice chat cannot be told apart, so with too many false alarms raise `votecallout.lobby` or set `level.VoteCallout = off` in the definitions file. `/ac test vote <name>` shows the notice.
 - A game version other than the supported one disables the mod (chapter 24).
-- On a PC where Smart App Control (Windows 11) is "On", the Client, the launcher and the parts BepInEx creates on the PC (none of them signed) may be blocked, so the mod may not run. The author has not been able to test on such a PC ([details](#safety-sac)).
+- On a PC where Smart App Control (Windows 11) is "On", the old launcher and the parts BepInEx creates on the PC (neither of them signed) may be blocked, so the mod may not run. The author has not been able to test on such a PC ([details](#safety-sac)).
 
 ---
 

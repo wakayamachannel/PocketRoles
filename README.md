@@ -2,11 +2,11 @@
 
 [日本語](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md)
 
-⚠️ **Among Us は 2026.9.29 から 64bit になりました。PocketRoles は v0.5.6 で対応しています。** 今までのランチャーの人は「更新を確認」→「はい」で直ります（zip を自分で落とす人は、**展開しないで** ランチャーのフォルダに置いて「インストール」）。これからは新しいランチャー **StarPocket Client** をおすすめします → **[乗り換えの手順](#client)**
+⚠️ **Among Us 2026.12.1 には、PocketRoles v0.5.8 で対応しています。** v0.5.6 以前は、この版の Among Us では自動で無効になります。StarPocket Client の人は「更新を確認」→「アップデート」、今までのランチャーの人は「更新を確認」→「はい」で更新してください。Steam 版の更新の知らせが出たら、Client では「更新してプレイ」、今までのランチャーでは「はい」を押すと、MOD 用のゲームのコピーも新しくなります（その後の最初の起動は 1〜2 分かかります）。zip を自分で落とす人は、**展開しないで** ランチャーのフォルダに置いて「インストール」を押してください。これからは新しいランチャー **StarPocket Client** をおすすめします → **[乗り換えの手順](#client)**
 
 🚫 部屋で「[Aegis] … 入室制限中 …」と出て、部屋から出された人は → **[入室制限された人へ](#restricted)** | English: [Restricted?](README.en.md#restricted) | 中文: [致被限制进入房间的人](README.zh-CN.md#restricted)
 
-🛡 青い警告の画面・ウイルス対策・スマート アプリ コントロールで困ったら → **[ここ](#safety)**（ファイルは GitHub の公式のページからだけ落としてください）
+🛡 青い警告の画面・ウイルス対策・スマート アプリ コントロールで困ったら → **[ここ](#safety)**（ファイルは公式のページからだけ落としてください）
 
 ▶ 動画: [導入編（YouTube・1 分半）](https://www.youtube.com/watch?v=Aogbzc_dUTU) / [遊び方編（YouTube・3 分半）](https://www.youtube.com/watch?v=UyvmPzYSrRM)　中文: [安装篇（bilibili）](https://www.bilibili.com/video/BV17obV6CESH) / [玩法篇（bilibili）](https://www.bilibili.com/video/BV1qobV6kERQ)
 
@@ -50,20 +50,20 @@
 
 ## 新しいランチャー StarPocket Client への乗り換え
 
-Among Us は 2026.9.29 から 64bit になりました。今までのランチャー（PocketRoles Launcher）でも、v0.5.6 の「更新を確認」で 64bit 用の BepInEx に入れ替わるので、そのまま遊べます。これからは新しいランチャー **StarPocket Client** をおすすめします。**順番が大事です**（Client は最初に開いた 1 回だけ、デスクトップの「PocketRoles Launcher」のアイコンから設定を引き継ぎます。古いアイコンを消すのは、Client を 1 回開いた後です）。
+Among Us は 2026.9.29 から 64bit になりました。今までのランチャー（PocketRoles Launcher）でも、v0.5.6 から後の版への「更新を確認」で 64bit 用の BepInEx に入れ替わるので、そのまま遊べます。これからは新しいランチャー **StarPocket Client** をおすすめします。**順番が大事です**（Client は最初に開いた 1 回だけ、デスクトップの「PocketRoles Launcher」のアイコンから設定を引き継ぎます。古いアイコンを消すのは、Client を 1 回開いた後です）。
 
 <a id="client-why"></a>
 
 **StarPocket Client をすすめる理由（安全の面）**
 - 警告の画面が出るのは、Client の exe を開く時だけです。MOD と BepInEx は、Client が自分で落として入れます。Client が落とした物には、「ネットから来た」という Windows の印が付かないので、警告の画面は出ません。
 - その代わり、Client が中身を確かめます。BepInEx は、書き留めてある指紋と同じかを、展開する前に確かめます。
-- 今までのランチャーは、PowerShell で動く `.cmd` です。この形は、ウイルス対策ソフトに怪しまれやすく、スマート アプリ コントロールがオンの PC では開けないことがあります（Client も、署名が付くまでは、開けないことがあります）。
+- 今までのランチャーは、PowerShell で動く `.cmd` です。この形は、ウイルス対策ソフトに怪しまれやすく、スマート アプリ コントロールがオンの PC では開けないことがあります（Client の exe には、1.2.0 から会社の署名〈発行元: StarPocket Games LLC〉が付いています）。
 - Client は、ショートカットをボタンを押した時だけ作ります。消し方（「設定」→「アンインストール」）もあります。
 
 1. 遊び終わってから始めます。今までのランチャーと、タスクトレイの Aegis を閉じます。
-2. <https://github.com/wakayamachannel/StarPocketClient/releases/latest> を開き、`StarPocketClient-unsigned.zip` をダウンロードします。ブラウザーが止めたら「保存」（または「保持する」）を選びます。 **このページ以外からは落とさないでください**（[本物の見分け方](#safety-real)）。
+2. <https://github.com/StarPocketGames/starpocket-client-releases/releases/latest> を開き、`StarPocketClient.zip` をダウンロードします（公式サイトの [StarPocket Client のページ](https://starpocketgames.com/client.ja) からでも同じです）。ブラウザーが止めたら「保存」（または「保持する」）を選びます。 **この 2 つのページ以外からは落とさないでください**（[本物の見分け方](#safety-real)）。
 3. zip を右クリック →「すべて展開」。**今までのランチャーとは別のフォルダ**に入れます（例: `ドキュメント\StarPocket Client`）。
-4. `StarPocket Client.exe` をダブルクリックします。青い画面「Windows によって PC が保護されました」が出たら、**「詳細情報」→「実行」**を押します（署名をしていないために出る画面です。[くわしく](#safety-smartscreen)）。開かない時や、スマート アプリ コントロールの知らせが出た時は [こちら](#safety-sac)。
+4. `StarPocket Client.exe` をダブルクリックします。青い画面「Windows によって PC が保護されました」が出たら、**「詳細情報」**を押し、「発行元:」に「StarPocket Games LLC」が入っているのを見てから **「実行」** を押します（[くわしく](#safety-smartscreen)）。開かない時や、スマート アプリ コントロールの知らせが出た時は [こちら](#safety-sac)。
 5. 最初の画面で、利用規約・プライバシー・遊び方のルールを読んで答えます。
 6. 「修復が必要です」と出たら **「修復」** を押します（64bit 用の BepInEx に入れ替わります。ゲームのコピー・設定・入室制限の記録はそのままです）。
 7. **「設定」→「デスクトップショートカットを追加」**を押します（Client は、押した時だけアイコンを作ります）。
@@ -80,12 +80,13 @@ Among Us は 2026.9.29 から 64bit になりました。今までのランチ�
 
 ### 「Windows によって PC が保護されました」と出たら
 
-ネットから落としたアプリを初めて開くと、Windows がこの青い画面を出すことがあります。StarPocket Client（`StarPocket Client.exe`）と、今までのランチャー（`PocketRoles Launcher.cmd`）で出ます。
+ネットから落としたアプリを初めて開くと、Windows がこの青い画面を出すことがあります。StarPocket Client（`StarPocket Client.exe`）と、今までのランチャー（`PocketRoles Launcher.cmd`）で出ることがあります。
 
-1. 先に、下の「[本物の見分け方](#safety-real)」で、GitHub の公式のページから落としたファイルか確かめます。
+1. 先に、下の「[本物の見分け方](#safety-real)」で、公式のページから落としたファイルか確かめます。
 2. 画面の「**詳細情報**」を押します。「アプリ:」「発行元:」と「実行」のボタンが出ます。
-3. 「アプリ:」の所が、いま開いたファイルの名前（`PocketRoles Launcher.cmd` や `StarPocket Client.exe`）で、「発行元:」が「不明な発行元」なら、「**実行**」を押します。
-   - 今は（作者が署名を始めるまでは）、PocketRoles と StarPocket Client に署名をしていないので、本物は「不明な発行元」と出ます。「発行元:」に会社や人の名前が出たら、PocketRoles のファイルではありません。開かずに消してください。署名を始めたら、この説明を直して、ここでお知らせします。
+3. 「アプリ:」の所が、いま開いたファイルの名前（`StarPocket Client.exe` や `PocketRoles Launcher.cmd`）で、「発行元:」が次のとおりなら、「**実行**」を押します。
+   - **StarPocket Client（1.2.0 から）**: 「発行元:」に「**StarPocket Games LLC**」が入っています（会社の署名を付けています。「JP, Tokyo, …」のような字が前に付いたり、途中で折り返したりすることがあります）。「不明な発行元」や、「StarPocket Games LLC」の入っていない名前が出たら、本物の 1.2.0 ではありません。開かずに消して、公式のページから落とし直してください。
+   - **今までのランチャー（`PocketRoles Launcher.cmd`）**: 署名をしていないので、「不明な発行元」と出ます。
    - Windows の版によっては、違う形の警告が出ることもあります。
 
 この画面は「Windows が、このアプリをまだよく知らない」という意味です。ウイルスが見つかった、という意味ではありません。ただし、**偽物でも同じ画面が出ます**。だから、画面ではなく「どこから落としたか」で見分けてください。
@@ -93,22 +94,23 @@ Among Us は 2026.9.29 から 64bit になりました。今までのランチ�
 - MOD（PocketRoles）と BepInEx には、この画面は出ません。StarPocket Client が自分で落として入れるからです（[Client をすすめる理由](#client-why)）。
 - StarPocket Client を新しい版にした時（新しい zip を落とした時）は、また出ることがあります。Windows は、版ごとに別々に覚えるからです。
 
-**なぜ署名していないの？**
-署名（コード署名）があると、Windows は「だれが作ったか」を確かめられます。でも、個人で署名の証明書を取ると、証明書に本名と住んでいる地域（都道府県や市区町村）が載り、だれでも見られます。お金もかかります。作者は本名を出さずに作っているので、今は署名していません。
-本名を出さずに使える、オープンソースのための無料の署名（SignPath Foundation）に、2026-09-26 に申し込みました。2026-10-02 に、今回は通らないという返事が来ました。理由は、このプロジェクトがまだ広く知られていないためです（作りの良し悪しの判断ではない、と書いてありました）。広く使われるようになったら、申し込み直します。署名が付いても、はじめのうちはこの画面が出ることがあります（[コード署名のポリシー](docs/CODE-SIGNING.md)）。
+**署名（コード署名）が付いている物と、付いていない物**
+署名があると、Windows は「だれが作ったか」を確かめられます。StarPocket Client には、1.2.0 から会社の署名（発行元: StarPocket Games LLC）を付けています。署名が付いていても、新しい版を出してすぐのうちは、この画面が出ることがあります。
+今までのランチャー（`PocketRoles Launcher.cmd`）と MOD には、コード署名を付けていません。その代わり、リリースに付けた zip の指紋の一覧（`SHA256SUMS.txt`）に、作者の鍵で署名（`SHA256SUMS.txt.sig`）を付けています。これは Windows の「発行元」の署名とは別の物です（[本物の見分け方](#safety-real)）。
 
 <a id="safety-real"></a>
 
 ### 本物の見分け方
 
-**1. 落とす場所は、GitHub の公式のリリースのページだけにします。**
+**1. 落とす場所は、公式のページだけにします。**
 
 - PocketRoles: <https://github.com/wakayamachannel/PocketRoles/releases>
-- StarPocket Client: <https://github.com/wakayamachannel/StarPocketClient/releases>
-- ブラウザーの上のアドレスが `https://github.com/wakayamachannel/` で始まるか見てください。
+- StarPocket Client: <https://github.com/StarPocketGames/starpocket-client-releases/releases> か、公式サイトの <https://starpocketgames.com/client.ja>
+- ブラウザーの上のアドレスが、上の 3 つのどれかと同じか見てください（1 文字ちがいの偽物に気をつけてください）。
 - 作者がファイルを置いているのは、ここだけです。ほかのサイト・動画の説明欄・DM・ファイルの共有サービスで配られた物は、開かないでください。
 - ファイルの名前:
-  - StarPocket Client: `StarPocketClient-unsigned.zip`（unsigned は「署名なし」の意味で、本物にも付いています）
+  - StarPocket Client（1.2.0 から）: `StarPocketClient.zip`、`StarPocketClient.zip.sha256.txt`（その zip の指紋）
+  - 名前に `unsigned` が付く `StarPocketClient-unsigned.zip` は、署名を付ける前の古い版（1.1.3 まで）です。使っている人は、[1.2.0 への更新のお願い](https://starpocketgames.com/news/client-1-2-0-reinstall-2026-12-08.ja) を見てください
   - PocketRoles: `PocketRoles-<版>.zip`、`PocketRoles-Setup-<版>.zip`、`SHA256SUMS.txt`（指紋の一覧）、`SHA256SUMS.txt.sig`（その一覧への作者の署名）
   - v0.5.6 から、`Source-` で始まる zip も付いています（BepInEx などのソースです。ライセンスの決まりで一緒に置いています。遊ぶ人は落とさなくて大丈夫です）。いちばん下の「Source code (zip)」「Source code (tar.gz)」は、GitHub が自動で付ける物です
 - ほかの人からもらった `PocketRoles-….zip` を、StarPocket Client や今までのランチャーのフォルダーに置かないでください。ネットにつながらない時、アプリはそのフォルダーの zip を使います。
@@ -121,6 +123,7 @@ Among Us は 2026.9.29 から 64bit になりました。今までのランチ�
   - GitHub のリリースのページの、**各ファイルの横**に出る `sha256:` の値。画面では途中までしか出ません。横の**コピーのボタン**（四角が 2 つ重なった印）を押すと、全部を写せます。
   - **リリースの本文（説明の文）に書いてある値ではなく、ファイルの横の値を使ってください。**
   - PocketRoles は、同じリリースの `SHA256SUMS.txt` にも（作者の鍵の署名 `SHA256SUMS.txt.sig` が付いています）
+  - StarPocket Client は、公式サイトの [StarPocket Client のページ](https://starpocketgames.com/client.ja) にも
 - 自分のファイルの指紋の出し方（打つのは 1 語だけです）:
   1. スタートメニューで「PowerShell」と検索して開きます。
   2. `Get-FileHash` と打って、空白を 1 つ入れます。
@@ -136,9 +139,9 @@ Among Us は 2026.9.29 から 64bit になりました。今までのランチ�
 スマート アプリ コントロールは、Windows 11 の強い守りです。署名も、使われてきた実績も無いアプリや部品を止めます。新しく入れた Windows では、自動でオンになることがあります（Microsoft によると、一部の地域だけ）。
 
 **スマート アプリ コントロールが「オン」の PC では、今の PocketRoles は動かないことがあります。**
-- StarPocket Client と今までのランチャーは、署名が無いので、開けないことがあります。
+- 今までのランチャーは、署名が無いので、開けないことがあります。StarPocket Client には 1.2.0 から会社の署名が付いていますが、作者はオンの PC で試せていません。
 - MOD を動かす BepInEx は、ゲームを初めて起動した時に、PC の中で部品（DLL）を作ります。この部品には署名がありません。そのため、ゲームは起動しても、MOD だけが止まることがあります（BepInEx の公式の報告 [#1223](https://github.com/BepInEx/BepInEx/issues/1223) で、Among Us の MOD で起きています）。
-- 作者が署名をしても、BepInEx の部品は、それだけでは直らない見込みです。作者は、スマート アプリ コントロールがオンの PC では試せていません。
+- Client に署名が付いていても、BepInEx の部品は、それだけでは直らない見込みです。
 
 **見分け方**
 1. 「スマート アプリ コントロール」という言葉の入った知らせが出た（例:「スマート アプリ コントロールがこのアプリの一部をブロックしました」）。
@@ -167,7 +170,7 @@ Among Us は 2026.9.29 から 64bit になりました。今までのランチ�
 - ウイルス対策ソフトを止めないでください。
 
 **誤検知かどうかの確かめ方**（使う人が 100% 見分ける方法はありません）
-1. GitHub の公式のページから落としたファイルか（[本物の見分け方](#safety-real) の 1）。
+1. 公式のページから落としたファイルか（[本物の見分け方](#safety-real) の 1）。
 2. 指紋（SHA-256）が公式と同じか（同じ所の 2）。
 3. （くわしい人向け）VirusTotal（<https://www.virustotal.com>）の検索の欄に指紋を貼ると、各社の判定が見られます。**ファイルは上げないでください**（上げたファイルは、ずっと残ります）。止めたのが 1〜2 社だけなら、誤検知のこともよくあります（それだけで安全とは言えません）。
 
@@ -2323,7 +2326,7 @@ Harmony のパッチ適用に失敗した場合（ゲームの内部が大きく
   - **管理人キット**: `tools\make-admin-kit.ps1` が `Aegis-管理人キット-<版>.zip`（`aegis\AegisBan.cmd`・`aegis\AegisBan.ps1`・`assets\Aegis.ico`・`管理人キットの使い方.txt` の 4 つだけ）を作り、鍵・設定・証明書のファイルや秘密鍵らしい中身が入っていないことを確かめます。管理人には Discord などで直接渡します（GitHub のリリースには載せません）。管理人は、鍵やパスワードをだれにも頼まず、送られてきても受け取らないでください。管理人キットは作者から直接受け取ったものだけを使い、GitHub（公式の wakayamachannel/PocketRoles だけ）と作者以外から来たものは使わないでください（偽物に注意）。鍵・パスワード・トークンはだれにも教えないでください。窓口は、プレイヤーの異議申し立てが `pocketroles.report+help@gmail.com`、ホスト・管理人からの報告 zip や依頼が `pocketroles.report+host@gmail.com` です。
 - v0.5.5 からは **投票の言い当て通知** も動きます（登録オフの部屋。`[AntiCheat] Callout` と同じスイッチ）。インポスターがまだキル・ベント・変身・透明化のどれもしていない「手がかりのない会議」で、生きているクルーがまだ何もしていないインポスターに何試合も投票していたら（当たり 3 回以上・2 試合以上・外れが当たりの 3 分の 1 以下）、ホストの画面にだけ知らせます。退出はさせません。票はホスト自身が持つ投票の記録から読み、数えないインポスター（ホスト、先に名前が出た人、前の試合のインポスターなど）は会議チャットの言い当て通知と同じです。ホストが生きているクルーの間は、死んだ後か試合後に出します。ボイスチャットで名前が出てからの票は見分けられないので、誤検知が多ければ定義ファイルで `votecallout.lobby` を上げるか `level.VoteCallout = off` にします。`/ac test vote <名前>` で表示を試せます。
 - ゲームのバージョンが対応版と違うと MOD は自動で無効になります（第 24 章）。
-- スマート アプリ コントロール（Windows 11）が「オン」の PC では、Client・ランチャー・BepInEx が PC の中で作る部品（どれも署名なし）が止められ、MOD が動かないことがあります。作者はオンの PC で試せていません（[くわしく](#safety-sac)）。
+- スマート アプリ コントロール（Windows 11）が「オン」の PC では、今までのランチャーと、BepInEx が PC の中で作る部品（どちらも署名なし）が止められ、MOD が動かないことがあります。作者はオンの PC で試せていません（[くわしく](#safety-sac)）。
 
 ---
 
