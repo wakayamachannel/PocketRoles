@@ -21,7 +21,7 @@
 桌面上会生成 `Among Us PocketRoles`（装有 BepInEx 的游戏副本）。
 然后启动 Steam，在启动器里按“启动”，让游戏打开一次（第一次到标题画面需要 1〜2 分钟）。
 在源代码文件夹里打开启动器时会进入开发模式，没有“安装”按钮。
-> 更改支持的 Among Us 版本时，请同时更新星盾（`aegis\Aegis.ps1` 中的支持版本列表）和模组（`src\PocketRolesPlugin.cs` 中的 `SupportedGameVersion`），然后运行 `ClientHintTests` 和 `tools\test-aegis-game-version.ps1`。
+> 更改支持的 Among Us 版本时，请同时更新 Aegis 托盘程序（`aegis\Aegis.ps1` 中的支持版本列表）和模组（`src\PocketRolesPlugin.cs` 中的 `SupportedGameVersion`），然后运行 `ClientHintTests` 和 `tools\test-aegis-game-version.ps1`。
 
 如果电脑的桌面由 OneDrive 备份，副本会生成在 `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles`。
 这时构建请加上 `-p:GameDir="%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles"`。
@@ -161,7 +161,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZip
 按顺序执行下面的步骤，任何一步不通过就会停止。
 
 1. 读取 `PocketRoles.csproj` 的 `<Version>`。
-2. 确认 `-GameDir` 的文件夹里有 `BepInEx\core` 和 `BepInEx\interop`。
+2. 确认 `-GameDir` 的文件夹里有 `BepInEx\core` 和 `BepInEx\interop`，游戏的版本（`Among Us_Data\globalgamemanagers`）与 `SupportedGameVersion` 相同，并且 `BepInEx\interop` 是在游戏本体（`GameAssembly.dll`）之后生成的；然后运行 `tools\test-aegis-game-version.ps1`（因为即使传入旧版本的副本，构建和 64 位检查也会通过）。
 3. 准备 BepInEx（win-x64）的 zip，确认大小和 SHA-256 与上面的表相同。
 4. 确认 `src\Net\SelfScan.cs` 的 `DoorstopSha256` 里有 x64 的 `winhttp.dll`（Doorstop 4.3.0）的指纹（没有的话，MOD 会拒绝和它一起装进去的 `winhttp.dll`）。
 5. 确认 `PocketRolesLauncher.ps1` 里 BepInEx 的值全部是 win-x64（免得 Setup zip 里的启动器装上 32 位的）。
@@ -206,7 +206,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZip
 - `tools\sign-definitions.ps1 -Verify`：确认定义文件的签名（不使用私钥）。
 - `tools\make-admin-kit.ps1`：在 `dist\` 里生成交给管理员的 `Aegis-管理人キット-<版本>.zip`（管理员工具包）。
 
-PowerShell 脚本不做成 `.exe`，按原样发布。把启动器和托盘程序（Aegis）合为一体的 `.exe` 是 StarPocket Client，由另一个公开仓库（[StarPocketClient](https://github.com/wakayamachannel/StarPocketClient)）里公开的 GitHub Actions 构建（[代码签名政策](CODE-SIGNING.zh-CN.md)）。Aegis BAN 管理仍然是 PowerShell 脚本。
+PowerShell 脚本不做成 `.exe`，按原样发布。把启动器和托盘程序（Aegis）合为一体的 `.exe` 是 StarPocket Client，从 1.2.0 起带有公司的签名，在[分发页面](https://github.com/StarPocketGames/starpocket-client-releases/releases)和官方网站分发（不在本仓库中）。Aegis BAN 管理仍然是 PowerShell 脚本。
 
 ## 4. ReportFetcher（只有作者使用的工具）
 

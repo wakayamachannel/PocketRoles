@@ -11,6 +11,7 @@
 #   最後に SHA256SUMS.txt への署名で、鍵のパスワードを 1 回聞きます (-NoSign で省けますが、その dist は公開できません)。
 #   -GameDir (v0.5.6): ビルドと 64bit の検査 (tools\PatchAbiCheck) が読むゲームのフォルダ (BepInEx\core と BepInEx\interop)。
 #       既定はリポジトリの隣の「Among Us PocketRoles」。読むだけで、何も書きません。
+#       v0.5.8 から: ゲームの版が SupportedGameVersion と違う時と、interop がゲーム本体より古い時は止まります。
 #   -BepZip (v0.5.6): 同梱する BepInEx の zip (BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.735+5fef357.zip)。
 #       省くと <OutDir>\_cache・%TEMP%\PocketRolesLauncher の順に探し、無ければ配布元から落とします。
 #       どれでも、大きさと SHA-256 が下の固定値と合わなければ止まります。
@@ -106,6 +107,38 @@ $GameDir = [IO.Path]::GetFullPath($GameDir)
 foreach ($need in @('BepInEx\core', 'BepInEx\interop')) {
     if (-not (Test-Path (Join-Path $GameDir $need))) { throw ('見つかりません: ' + (Join-Path $GameDir $need) + '（-GameDir に、BepInEx を 1 回起動したゲームのフォルダを渡してください）') }
 }
+
+# ---- v0.5.8: the game folder must be the version this mod supports ----
+#   前の版のゲームの写しを -GameDir に渡しても、ビルドと 64bit の検査 (tools\PatchAbiCheck) は通ってしまいます (比べる相手も古いため)。
+#   公開する DLL を古い版の interop から作らないように、ここで止めます (-NoSign の試しのビルドでも同じ)。見るのは 2 つ:
+#   (1) Among Us_Data\globalgamemanagers の版が、src\PocketRolesPlugin.cs の SupportedGameVersion と同じか (読めない時も止める)
+#   (2) BepInEx\interop が、ゲーム本体 (GameAssembly.dll) より後に作られた物か (本体だけ新しくして、起動せずに渡した時のため)
+#   版の読み方は aegis\Aegis.ps1 の Scanner.GameVersion と同じです (2022. で始まる Unity の版は飛ばす)。
+function Get-GameDirVersion([string]$dir) {
+    $f = Join-Path $dir 'Among Us_Data\globalgamemanagers'
+    if (-not (Test-Path -LiteralPath $f)) { return $null }
+    $text = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($f))
+    foreach ($m in [regex]::Matches($text, '20\d\d\.\d{1,2}\.\d{1,2}(?![\dfa-z])')) { if (-not $m.Value.StartsWith('2022.')) { return $m.Value } }
+    return $null
+}
+$supMatch = [regex]::Match([IO.File]::ReadAllText((Join-Path $root 'src\PocketRolesPlugin.cs'), [Text.Encoding]::UTF8), 'const string SupportedGameVersion\s*=\s*"([^"]+)"')
+if (-not $supMatch.Success) { throw 'src\PocketRolesPlugin.cs に SupportedGameVersion がありません' }
+$supGame = $supMatch.Groups[1].Value
+$dirGame = Get-GameDirVersion $GameDir
+if (-not $dirGame) { throw ('ゲームの版が読めません: ' + $GameDir + '（Among Us_Data\globalgamemanagers があるか見てください）。何も作っていません') }
+if ($dirGame -cne $supGame) { throw ('ゲームのコピーの版が違います: ' + $dirGame + '（この MOD の対応版は ' + $supGame + '）: ' + $GameDir + '。' + $supGame + ' のコピーで BepInEx を 1 回起動してから、-GameDir に渡してください。何も作っていません') }
+$interopDll = Join-Path $GameDir 'BepInEx\interop\Assembly-CSharp.dll'
+$gameDll = Join-Path $GameDir 'GameAssembly.dll'
+foreach ($need in @($interopDll, $gameDll)) { if (-not (Test-Path -LiteralPath $need)) { throw ('見つかりません: ' + $need + '（BepInEx を 1 回起動したゲームのフォルダを渡してください）') } }
+if ((Get-Item -LiteralPath $interopDll).LastWriteTimeUtc -lt (Get-Item -LiteralPath $gameDll).LastWriteTimeUtc) {
+    throw ('BepInEx\interop がゲーム本体 (GameAssembly.dll) より古いです。前の版のゲームから作った物かもしれません: ' + $GameDir + '。BepInEx\interop と BepInEx\cache を消して、ゲームを 1 回起動してから、もう一度実行してください。何も作っていません')
+}
+Write-Host ('ゲームのコピー: ' + $GameDir + '（版 ' + $dirGame + ' = 対応版・interop はゲーム本体より新しい）')
+#   Aegis のトレイの、ゲームの版の判定の試験 (Setup の zip に入る aegis\Aegis.ps1 が、この版を対応版と言うか)
+$gameVerTest = Join-Path $root 'tools\test-aegis-game-version.ps1'
+if (-not (Test-Path -LiteralPath $gameVerTest)) { throw "見つかりません: $gameVerTest" }
+& (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $gameVerTest | Where-Object { $_ -match '^(NG|ok) ' } | ForEach-Object { Write-Host ('Aegis の版の判定: ' + $_) }
+if ($LASTEXITCODE -ne 0) { throw 'tools\test-aegis-game-version.ps1 に失敗しました（上の NG の行）' }
 
 # ---- v0.5.6 (owner decision Q1 / Q2, 2026-10-01 「案 B」): the win-x64 BepInEx goes INSIDE PocketRoles-<ver>.zip ----
 #   Among Us は 2026.9.29 から 64bit。今までのランチャー（PocketRolesLauncher.ps1）は MOD の zip を丸ごと上書き展開するので、

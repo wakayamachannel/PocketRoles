@@ -161,7 +161,7 @@ A signed build (without `-NoSign`) always needs it; without it the script stops 
 It does these steps in order and stops at the first one that fails.
 
 1. Reads `<Version>` from `PocketRoles.csproj`.
-2. Checks that the `-GameDir` folder has `BepInEx\core` and `BepInEx\interop`.
+2. Checks that the `-GameDir` folder has `BepInEx\core` and `BepInEx\interop`, that the game version (`Among Us_Data\globalgamemanagers`) equals `SupportedGameVersion`, and that `BepInEx\interop` was made after the game itself (`GameAssembly.dll`); then runs `tools\test-aegis-game-version.ps1` (with a copy of an older version, the build and the 64-bit check would still pass).
 3. Gets the BepInEx (win-x64) zip and checks that its size and SHA-256 match the table above.
 4. Checks that `DoorstopSha256` in `src\Net\SelfScan.cs` holds the fingerprint of the x64 `winhttp.dll` (Doorstop 4.3.0); without it the mod would refuse the `winhttp.dll` that comes with it.
 5. Checks that every BepInEx value in `PocketRolesLauncher.ps1` is win-x64 (so the launcher in the Setup zip does not install the 32-bit one).
@@ -206,7 +206,7 @@ Useful for testing:
 - `tools\sign-definitions.ps1 -Verify`: checks the definitions file's signature (no private key is used).
 - `tools\make-admin-kit.ps1`: makes `Aegis-管理人キット-<version>.zip` (the admin kit) in `dist\`.
 
-The PowerShell scripts are shipped as plain script files, not as `.exe` files. The `.exe` that combines the launcher and the tray app (Aegis) is StarPocket Client; it is built by public GitHub Actions in a separate public repository ([StarPocketClient](https://github.com/wakayamachannel/StarPocketClient)) ([Code signing policy](CODE-SIGNING.en.md)). Aegis BAN 管理 (the ban console) stays a PowerShell script.
+The PowerShell scripts are shipped as plain script files, not as `.exe` files. The `.exe` that combines the launcher and the tray app (Aegis) is StarPocket Client; since 1.2.0 it carries the company's signature and is distributed from its [download page](https://github.com/StarPocketGames/starpocket-client-releases/releases) and the official site (it is not in this repository). Aegis BAN 管理 (the ban console) stays a PowerShell script.
 
 ## 4. ReportFetcher (a tool only the author uses)
 

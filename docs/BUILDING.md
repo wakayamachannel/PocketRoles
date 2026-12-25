@@ -21,7 +21,7 @@
 デスクトップに `Among Us PocketRoles`（BepInEx 入りのゲームのコピー）ができます。
 そのあと Steam を起動して、ランチャーの「起動」を押し、ゲームを 1 回開いてください（はじめはタイトル画面まで 1〜2 分かかります）。
 ソースのフォルダの中でランチャーを開くと開発モードになり、「インストール」のボタンはありません。
-> Among Us の対応版を変える時は、星盾（`aegis\Aegis.ps1` の対応版の一覧）と MOD（`src\PocketRolesPlugin.cs` の `SupportedGameVersion`）の両方を直し、`ClientHintTests` と `tools\test-aegis-game-version.ps1` を実行してください。
+> Among Us の対応版を変える時は、Aegis のトレイ（`aegis\Aegis.ps1` の対応版の一覧）と MOD（`src\PocketRolesPlugin.cs` の `SupportedGameVersion`）の両方を直し、`ClientHintTests` と `tools\test-aegis-game-version.ps1` を実行してください。
 
 デスクトップが OneDrive でバックアップされている PC では、コピーは `%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles` にできます。
 このときは、ビルドに `-p:GameDir="%LOCALAPPDATA%\PocketRoles\Among Us PocketRoles"` を付けてください。
@@ -161,7 +161,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZip
 順番にこうします。どこかで合わないと、そこで止まります。
 
 1. `PocketRoles.csproj` の `<Version>` を読みます。
-2. `-GameDir` のフォルダに `BepInEx\core` と `BepInEx\interop` があるか確かめます。
+2. `-GameDir` のフォルダに `BepInEx\core` と `BepInEx\interop` があるか、ゲームの版（`Among Us_Data\globalgamemanagers`）が `SupportedGameVersion` と同じか、`BepInEx\interop` がゲーム本体（`GameAssembly.dll`）より後に作られた物かを確かめ、`tools\test-aegis-game-version.ps1` を回します（古い版の写しを渡しても、ビルドと 64bit の検査は通ってしまうため）。
 3. BepInEx（win-x64）の zip を用意して、大きさと SHA-256 が上の表と同じか確かめます。
 4. `src\Net\SelfScan.cs` の `DoorstopSha256` に、x64 の `winhttp.dll`（Doorstop 4.3.0）の指紋があるか確かめます（無いと、MOD が自分と一緒に入った `winhttp.dll` を断ります）。
 5. `PocketRolesLauncher.ps1` の BepInEx の値が、どれも win-x64 か確かめます（Setup の zip のランチャーが 32bit の物を入れないため）。
@@ -206,7 +206,7 @@ GitHub のリリースには、`dist\` の 7 つ（zip 2 つ・ソースの zip 
 - `tools\sign-definitions.ps1 -Verify`: 定義ファイルの署名を確かめます（秘密鍵は使いません）。
 - `tools\make-admin-kit.ps1`: 管理人に渡す `Aegis-管理人キット-<版>.zip` を `dist\` に作ります。
 
-PowerShell のスクリプトは、`.exe` にしないで、そのままの形で配っています。ランチャーとトレイアプリ（Aegis）を 1 つにした `.exe` は StarPocket Client で、別の公開リポジトリ（[StarPocketClient](https://github.com/wakayamachannel/StarPocketClient)）で公開の GitHub Actions がビルドしています（[コード署名のポリシー](CODE-SIGNING.md)）。Aegis BAN 管理は PowerShell のままです。
+PowerShell のスクリプトは、`.exe` にしないで、そのままの形で配っています。ランチャーとトレイアプリ（Aegis）を 1 つにした `.exe` は StarPocket Client で、1.2.0 からは会社の署名を付けて、[配布用のページ](https://github.com/StarPocketGames/starpocket-client-releases/releases)と公式サイトで配っています（このリポジトリには入っていません）。Aegis BAN 管理は PowerShell のままです。
 
 ## 4. ReportFetcher（作者だけが使う道具）
 
