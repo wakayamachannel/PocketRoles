@@ -35,7 +35,7 @@ namespace PocketRoles.UI
             }
         }
 
-        internal static bool HasWarning => MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing);
+        internal static bool HasWarning => MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing, Lang.HasLoadWarning);
 
         internal static string BuildText()
         {
@@ -45,7 +45,7 @@ namespace PocketRoles.UI
             string update = !Net.UpdateFloor.Blocking ? "" : Lang.T("menu.status.update", "PocketRoles のアップデートが必要です（ランチャーの「更新を確認」）", "PocketRoles update required (check for updates in the launcher)", "需要更新 PocketRoles（在启动器中检查更新）");
             string refusing = !Net.SelfScan.Refusing ? "" : Lang.T("menu.status.refusing", "PocketRoles: この PC では部屋を作れません（理由は部屋を作る時の窓）", "PocketRoles: This PC cannot create a room (see the dialog when creating one)", "PocketRoles：此电脑无法创建房间（原因见创建房间时的窗口）");
             return MenuStatusCore.BuildText(MenuPanel.Visible, Options.ShowCredits, PocketRolesPlugin.Version, DateTime.Now.Year,
-                Options.CreditAuthor, Url, Core.Game.VersionMismatch, mismatch, Net.UpdateFloor.Blocking, update, Net.SelfScan.Refusing, refusing);
+                Options.CreditAuthor, Url, Core.Game.VersionMismatch, mismatch, Net.UpdateFloor.Blocking, update, Net.SelfScan.Refusing, refusing, Lang.LoadNotice);
         }
 
         /// <summary>The vanilla version label (VersionShower) or any TMP under the menu; null when nothing usable exists.</summary>
@@ -213,7 +213,7 @@ namespace PocketRoles.UI
             // the main-menu info panel (MenuPanel) replaces this line while it is visible
             if (Root != null)
             {
-                bool show = MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing);
+                bool show = MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing, Lang.HasLoadWarning);
                 if (Root.gameObject.activeSelf != show) Root.gameObject.SetActive(show);
                 if (!show) return;
             }

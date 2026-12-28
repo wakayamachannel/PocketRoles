@@ -351,10 +351,12 @@ namespace PocketRoles.UI
                 new Vector3(textLeft, contentTop - 1.02f * s, zText), colW, sortingLayer, order, parentScale) == null)
                 throw new InvalidOperationException("MenuPanel: version line could not be created");
             float y = contentTop - 1.50f * s;
+            // v0.5.8: small Latin text must be bold here: the black outline swallows the thin strokes of the regular face
+            // (the "BY" of this line was black on the title screen of 2026.12.1; Japanese glyphs come from a fallback font).
             string author = AuthorLine();
             if (author.Length > 0)
             {
-                AddText(root.transform, template, "Author", author, baseSize * 0.9f, new Color(0.87f, 0.87f, 0.9f, 1f), false,
+                AddText(root.transform, template, "Author", author, baseSize * 0.9f, new Color(0.87f, 0.87f, 0.9f, 1f), true,
                     new Vector3(textLeft, y, zText), colW, sortingLayer, order, parentScale);
                 y -= 0.42f * s;
             }
@@ -364,17 +366,17 @@ namespace PocketRoles.UI
                 string git = GitHubLine();
                 if (git.Length > 0)
                 {
-                    _gitHubText = AddText(root.transform, template, "GitHub", "<u>" + git + "</u>", baseSize * 0.9f, _gitHubColor, false,
+                    _gitHubText = AddText(root.transform, template, "GitHub", "<u>" + git + "</u>", baseSize * 0.9f, _gitHubColor, true,
                         new Vector3(textLeft, y, zText), colW, sortingLayer, order, parentScale);
                     if (_gitHubText != null) MakeClickable(_gitHubText);
                     y -= 0.42f * s;
                 }
             }
             y -= 0.08f * s;
-            AddText(root.transform, template, "Desc1", Desc1(), baseSize * 0.85f, Color.white, false,
+            AddText(root.transform, template, "Desc1", Desc1(), baseSize * 0.85f, Color.white, true,
                 new Vector3(textLeft, y, zText), colW, sortingLayer, order, parentScale);
             y -= 0.38f * s;
-            AddText(root.transform, template, "Desc2", Desc2(), baseSize * 0.85f, Color.white, false,
+            AddText(root.transform, template, "Desc2", Desc2(), baseSize * 0.85f, Color.white, true,
                 new Vector3(textLeft, y, zText), colW, sortingLayer, order, parentScale);
             // v0.5.6 (Q5): 「新しいランチャー StarPocket Client があります」, only when the Client did not install this DLL.
             // Its own try: a failure here must not cost the panel (the panel is still marked as built below).
@@ -457,19 +459,19 @@ namespace PocketRoles.UI
                 try { tmp.sortingLayerID = sortingLayer; tmp.sortingOrder = sortingOrder; } catch (Exception) { }
                 tmp.SetText(text);
                 go.transform.position = worldPos;
+                go.SetActive(true); // 非表示のひな形でも、表示を有効にしてから幅を測る。
                 // fit: shrink the font until the rendered line fits the column
                 try
                 {
                     for (int i = 0; i < 6; i++)
                     {
-                        tmp.ForceMeshUpdate(false, false);
+                        tmp.ForceMeshUpdate(true, false);
                         float width = tmp.bounds.size.x * ts.x;
                         if (width <= maxWidth || width <= 0f) break;
                         tmp.fontSize = tmp.fontSize * Mathf.Max(0.5f, maxWidth / width) * 0.98f;
                     }
                 }
                 catch (Exception) { }
-                go.SetActive(true);
                 Texts.Add(tmp);
                 return tmp;
             }
@@ -686,7 +688,7 @@ namespace PocketRoles.UI
                 try
                 {
                     var creditRoot = Credits.Root;
-                    if (MenuStatusCore.HidesLine(Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing) && creditRoot != null && creditRoot.gameObject.activeSelf) creditRoot.gameObject.SetActive(false);
+                    if (MenuStatusCore.HidesLine(Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing, Lang.HasLoadWarning) && creditRoot != null && creditRoot.gameObject.activeSelf) creditRoot.gameObject.SetActive(false);
                 }
                 catch (Exception) { }
             }
@@ -733,7 +735,7 @@ namespace PocketRoles.UI
         /// </summary>
         internal static void AvoidCreditOverlap()
         {
-            if (MenuStatusCore.HidesLine(Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)) return;
+            if (MenuStatusCore.HidesLine(Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing, Lang.HasLoadWarning)) return;
             var root = Credits.Root; var label = Credits.Label;
             if (root == null || label == null || !root.gameObject.activeInHierarchy) return;
             Rect mine;

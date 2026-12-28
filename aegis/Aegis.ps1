@@ -777,7 +777,7 @@ namespace AegisApp
             { "game.ok",    new[] { "{0}（対応版）", "{0}（支持的版本）", "{0} (supported)" } },
             { "game.other", new[] { "{0}（対応版は {1}）", "{0}（支持的版本为 {1}）", "{0} (supported: {1})" } },
             { "game.none",  new[] { "MOD 用のゲームフォルダが見つかりません", "找不到 MOD 用的游戏文件夹", "Modded game folder not found" } },
-            { "game.nover", new[] { "Among Us.exe を確認", "已确认 Among Us.exe", "Among Us.exe found" } },
+            { "game.nover", new[] { "ゲームのバージョンを確認できませんでした。", "无法确认游戏版本。", "Could not verify the game version." } },
             { "bep",        new[] { "BepInEx", "BepInEx", "BepInEx" } },
             { "bep.ok",     new[] { "BepInEx 6（IL2CPP）を確認", "已确认 BepInEx 6（IL2CPP）", "BepInEx 6 (IL2CPP) found" } },
             { "bep.none",   new[] { "BepInEx が見つかりません", "找不到 BepInEx", "BepInEx not found" } },
@@ -1665,7 +1665,7 @@ namespace AegisApp
         {
             if (!File.Exists(Path.Combine(gameDir, "Among Us.exe"))) { c.Detail = S.Get("game.none"); return false; }
             string v = GameVersion(gameDir);
-            if (v == null) { c.Detail = S.Get("game.nover"); return true; }
+            if (v == null) { c.Detail = S.Get("game.nover"); return false; }
             foreach (string supported in SupportedGames)
                 if (v == supported) { c.Detail = S.Get("game.ok", v); return true; }
             c.Detail = S.Get("game.other", v, string.Join(" / ", SupportedGames)); return false;
@@ -1964,8 +1964,9 @@ namespace AegisApp
                 string f = Path.Combine(dir, "Among Us_Data", "globalgamemanagers");
                 if (!File.Exists(f)) return null;
                 string text = Encoding.GetEncoding(28591).GetString(File.ReadAllBytes(f));
-                foreach (Match m in Regex.Matches(text, @"20\d\d\.\d{1,2}\.\d{1,2}(?![\dfa-z])"))
-                    if (!m.Value.StartsWith("2022.")) return m.Value;
+                // MOD と同じく末尾の英字 1 文字と .0 を許す。Unity の版（例 2022.3.44f1）は拾わない。
+                foreach (Match m in Regex.Matches(text, @"(?<![0-9])(20[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2})(?:[A-Za-z]|\.0)?(?![A-Za-z0-9]|\.[0-9])"))
+                    if (!m.Value.StartsWith("2022.")) return m.Groups[1].Value;
             }
             catch (Exception) { }
             return null;

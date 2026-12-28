@@ -12,10 +12,10 @@ namespace PocketRoles.Net
 {
     /// <summary>
     /// Investigation aid ([Diagnostics] WireLog): every packet this client hands to the connection
-    /// (InnerNetClient.SendOrDisconnect) and every root message it receives (InnerNetClient.HandleMessage), decoded one
-    /// level deep (GameData / GameDataTo → Data / RPC / Spawn / SceneChange / Ready …), and every disconnect
-    /// (HandleDisconnect) with the last unreliable packets. One "Wire:" line per packet; unreliable Data-only
-    /// packets (movement) are only counted. Nothing here changes behaviour; off by default.
+    /// (InnerNetClient.SendOrDisconnect) and every root message it receives (InnerNetClient.HandleMessage).
+    /// Log timing, message types and sizes only. Never copy payloads or log packet contents, player details,
+    /// disconnect text or exception messages. Unreliable Data-only packets (movement) are counted instead;
+    /// the last few summaries are logged on disconnect. Nothing here changes behaviour; off by default.
     /// v0.5.5: the send / receive hooks below also feed <see cref="LagLog"/> (wire RTT, server line, lag log), which
     /// runs whatever WireLog says.
     /// </summary>
@@ -43,7 +43,7 @@ namespace PocketRoles.Net
                     try { RootTags[(byte)p.GetValue(null)] = p.Name; } catch (Exception) { }
                 }
             }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"WireLog: Tags: {e.Message}"); }
+            catch (Exception) { PocketRolesPlugin.Logger.LogWarning("WireLog: Tags unavailable"); }
         }
 
         /// <summary>"HH:mm:ss.fff 123.456s" (wall clock + realtimeSinceStartup); also used by LagLog and the hotkey log lines.</summary>
@@ -66,16 +66,6 @@ namespace PocketRoles.Net
             }
         }
 
-        private static byte[] Copy(Il2CppStructArray<byte> arr, int off, int len)
-        {
-            if (arr == null || len <= 0) return new byte[0];
-            int n = Math.Min(len, arr.Length - off);
-            if (n <= 0) return new byte[0];
-            var b = new byte[n];
-            for (int i = 0; i < n; i++) b[i] = arr[off + i];
-            return b;
-        }
-
         // ------------------------------------------------------------------ hooks
 
         /// <summary>SendOrDisconnect prefix: the writer holds the Hazel header and 1..n root messages.</summary>
@@ -83,28 +73,27 @@ namespace PocketRoles.Net
         {
             if (!Enabled || msg == null) return;
             Load();
-            byte[] b = Copy(msg.Buffer, 0, msg.Length);
-            if (b.Length == 0) { Log($"{Stamp()} SEND empty"); return; }
+            var b = msg.Buffer;
+            int size = b == null ? 0 : Math.Min(msg.Length, b.Length);
+            if (size <= 0) { Log($"{Stamp()} SEND empty"); return; }
             int pos;
             string kind;
-            if (b[0] == 1 && b.Length >= 3) { kind = "R"; pos = 3; }
+            if (b[0] == 1 && size >= 3) { kind = "R"; pos = 3; }
             else if (b[0] == 0) { kind = "U"; pos = 1; }
-            else { kind = "H" + b[0]; pos = 1; }
+            else { Log($"{Stamp()} SEND other len={size}"); return; }
             var sb = new StringBuilder();
             bool dataOnly = true;
-            int roots = 0;
-            while (pos + 3 <= b.Length)
+            while (size - pos >= 3)
             {
                 int len = b[pos] | (b[pos + 1] << 8);
                 byte tag = b[pos + 2];
                 int body = pos + 3;
-                int end = Math.Min(b.Length, body + len);
-                if (roots > 0) sb.Append(" || ");
-                sb.Append(DescribeRoot(tag, b, body, end, ref dataOnly));
-                roots++;
-                pos = end;
+                if (len > size - body) { dataOnly = false; break; }
+                if (sb.Length > 0) sb.Append(" || ");
+                sb.Append(DescribeRoot(tag, b, body, body + len, ref dataOnly));
+                pos = body + len;
             }
-            string line = $"{Stamp()} SEND {kind} len={b.Length} {sb}";
+            string line = $"{Stamp()} SEND {kind} len={size} {sb}";
             if (kind == "U" && dataOnly)
             {
                 _unreliableSends++;
@@ -112,7 +101,7 @@ namespace PocketRoles.Net
                 Summary();
                 return;
             }
-            Log(line + (b.Length <= 200 ? " hex=" + Hex(b, 0, b.Length) : " hex(0..120)=" + Hex(b, 0, 120)));
+            Log(line);
         }
 
         /// <summary>HandleMessage prefix: one root message (reader.Tag) whose body is Buffer[Offset..Offset+Length).</summary>
@@ -121,11 +110,14 @@ namespace PocketRoles.Net
             if (!Enabled || reader == null) return;
             Load();
             byte tag = reader.Tag;
-            int off = reader.Offset, len = reader.Length;
-            byte[] b = Copy(reader.Buffer, off, len);
+            var b = reader.Buffer;
+            int off = reader.Offset;
+            if (b == null || off < 0 || off > b.Length) return;
+            int len = Math.Min(reader.Length, b.Length - off);
+            if (len < 0) return;
             bool dataOnly = true;
-            string desc = DescribeRoot(tag, b, 0, b.Length, ref dataOnly);
-            string line = $"{Stamp()} RECV {(option == SendOption.Reliable ? "R" : "U")} len={b.Length} {desc}";
+            string desc = DescribeRoot(tag, b, off, off + len, ref dataOnly);
+            string line = $"{Stamp()} RECV {(option == SendOption.Reliable ? "R" : "U")} len={len} {desc}";
             if (option != SendOption.Reliable && dataOnly)
             {
                 _unreliableRecvs++;
@@ -133,13 +125,13 @@ namespace PocketRoles.Net
                 Summary();
                 return;
             }
-            Log(line + (b.Length <= 160 ? " hex=" + Hex(b, 0, b.Length) : " hex(0..96)=" + Hex(b, 0, 96)));
+            Log(line);
         }
 
-        internal static void OnDisconnect(DisconnectReasons reason, string stringReason)
+        internal static void OnDisconnect(DisconnectReasons reason)
         {
             if (!Enabled) return;
-            Log($"{Stamp()} DISCONNECT reason={reason}({(int)reason}) text='{stringReason ?? "null"}' (unreliable so far: sent {_unreliableSends}, received {_unreliableRecvs})");
+            Log($"{Stamp()} DISCONNECT reason={reason}");
             string[] last;
             lock (_unreliable) last = _unreliable.ToArray();
             foreach (var l in last) Log("  last unreliable | " + l);
@@ -148,9 +140,7 @@ namespace PocketRoles.Net
         internal static void OnPlayerJoined(AmongUsClient client, ClientData data)
         {
             if (!Enabled || client == null || data == null) return;
-            string name = "?";
-            try { name = data.PlayerName; } catch (Exception) { }
-            Log($"{Stamp()} OnPlayerJoined client={data.Id} name='{name}' inScene={data.InScene} state={client.GameState} amHost={client.AmHost} players={client.allClients?.Count}");
+            Log($"{Stamp()} OnPlayerJoined");
         }
 
         private static void Summary()
@@ -168,180 +158,43 @@ namespace PocketRoles.Net
             return RootTags.TryGetValue(tag, out var n) ? n : ("Tag" + tag);
         }
 
-        private static string DescribeRoot(byte tag, byte[] b, int pos, int end, ref bool dataOnly)
+        private static string DescribeRoot(byte tag, Il2CppStructArray<byte> b, int pos, int end, ref bool dataOnly)
         {
+            string name = RootName(tag);
             var sb = new StringBuilder();
-            sb.Append(RootName(tag)).Append('(').Append(tag).Append(')');
-            try
+            sb.Append(name).Append('(').Append(tag).Append(") len=").Append(end - pos);
+            if ((name != "GameData" && name != "GameDataTo" && name != "PackedGameDataTo") || end - pos < 4)
             {
-                string name = RootName(tag);
-                if (name == "GameData" || name == "GameDataTo" || name == "PackedGameDataTo")
+                dataOnly = false;
+                return sb.ToString();
+            }
+
+            // Skip the game ID and optional packed recipient. Only inspect inner framing.
+            pos += 4;
+            if (name != "GameData")
+            {
+                int bytes = 0;
+                while (true)
                 {
-                    if (pos + 4 <= end)
-                    {
-                        int gameId = b[pos] | (b[pos + 1] << 8) | (b[pos + 2] << 16) | (b[pos + 3] << 24);
-                        pos += 4;
-                        sb.Append(" game=").Append(gameId);
-                    }
-                    if (name != "GameData")
-                    {
-                        int target = ReadPacked(b, ref pos, end);
-                        sb.Append(" to=").Append(target);
-                    }
-                    sb.Append(" [");
-                    int n = 0;
-                    while (pos + 3 <= end)
-                    {
-                        int len = b[pos] | (b[pos + 1] << 8);
-                        byte itag = b[pos + 2];
-                        int body = pos + 3;
-                        int iend = Math.Min(end, body + len);
-                        if (n++ > 0) sb.Append("; ");
-                        sb.Append(DescribeInner(itag, b, body, iend));
-                        if (itag != 1) dataOnly = false;
-                        pos = iend;
-                    }
-                    sb.Append(']');
-                }
-                else
-                {
-                    dataOnly = false;
-                    sb.Append(" body=").Append(end - pos).Append('B');
-                    if (name == "JoinGame" || name == "JoinedGame" || name == "RemovePlayer" || name == "KickPlayer" || name == "AlterGame" || name == "StartGame" || name == "EndGame")
-                        sb.Append(' ').Append(Hex(b, pos, Math.Min(end - pos, 48)));
+                    if (pos >= end || bytes++ >= 5) { dataOnly = false; return sb.ToString(); }
+                    if ((b[pos++] & 0x80) == 0) break;
                 }
             }
-            catch (Exception e)
+            sb.Append(" [");
+            int count = 0;
+            while (end - pos >= 3)
             {
-                sb.Append(" decode-error ").Append(e.Message);
+                int len = b[pos] | (b[pos + 1] << 8);
+                byte inner = b[pos + 2];
+                pos += 3;
+                if (len > end - pos) { dataOnly = false; break; }
+                if (count++ > 0) sb.Append("; ");
+                sb.Append(inner < InnerTags.Length ? InnerTags[inner] : "?").Append('(').Append(inner).Append(") len=").Append(len);
+                if (inner != 1) dataOnly = false;
+                pos += len;
             }
-            return sb.ToString();
-        }
-
-        private static string DescribeInner(byte tag, byte[] b, int pos, int end)
-        {
-            string name = tag < InnerTags.Length ? InnerTags[tag] : "?";
-            var sb = new StringBuilder();
-            sb.Append(name).Append('(').Append(tag).Append(')');
-            int start = pos;
-            switch (tag)
-            {
-                case 1: // Data
-                {
-                    int net = ReadPacked(b, ref pos, end);
-                    sb.Append(" net=").Append(net).Append(Owner(net)).Append(' ').Append(end - pos).Append('B');
-                    break;
-                }
-                case 2: // RPC
-                {
-                    int net = ReadPacked(b, ref pos, end);
-                    int call = pos < end ? b[pos++] : -1;
-                    string rpcName;
-                    try { rpcName = ((RpcCalls)call).ToString(); } catch (Exception) { rpcName = "?"; }
-                    sb.Append(" net=").Append(net).Append(Owner(net)).Append(" call=").Append(call).Append('/').Append(rpcName).Append(' ').Append(end - pos).Append('B');
-                    if (call == (int)RpcCalls.SendChat || call == (int)RpcCalls.SetName || call == (int)RpcCalls.CheckName)
-                        sb.Append(" '").Append(ReadString(b, ref pos, end)).Append('\'');
-                    else if (call == (int)RpcCalls.SetRole || call == (int)RpcCalls.SetColor || call == (int)RpcCalls.CheckColor || call == (int)RpcCalls.SetLevel)
-                        sb.Append(' ').Append(Hex(b, pos, Math.Min(end - pos, 8)));
-                    break;
-                }
-                case 4: // Spawn
-                {
-                    int spawnId = ReadPacked(b, ref pos, end);
-                    int owner = ReadPacked(b, ref pos, end);
-                    int flags = pos < end ? b[pos++] : -1;
-                    int count = ReadPacked(b, ref pos, end);
-                    sb.Append(" prefab=").Append(spawnId).Append('/').Append(PrefabName(spawnId)).Append(" owner=").Append(owner).Append(" flags=").Append(flags).Append(" comps=").Append(count).Append('{');
-                    for (int i = 0; i < count && pos < end; i++)
-                    {
-                        int net = ReadPacked(b, ref pos, end);
-                        int len = pos + 2 <= end ? (b[pos] | (b[pos + 1] << 8)) : 0;
-                        int ctag = pos + 2 < end ? b[pos + 2] : -1;
-                        int body = pos + 3;
-                        if (i > 0) sb.Append(", ");
-                        sb.Append("net ").Append(net).Append(':').Append(len).Append('B');
-                        if (ctag != 1) sb.Append("(tag ").Append(ctag).Append(')');
-                        pos = Math.Min(end, body + len);
-                    }
-                    sb.Append('}');
-                    break;
-                }
-                case 5: // Despawn
-                {
-                    int net = ReadPacked(b, ref pos, end);
-                    sb.Append(" net=").Append(net);
-                    break;
-                }
-                case 6: // SceneChange
-                {
-                    int cid = ReadPacked(b, ref pos, end);
-                    sb.Append(" client=").Append(cid).Append(" scene='").Append(ReadString(b, ref pos, end)).Append('\'');
-                    break;
-                }
-                case 7: // Ready
-                {
-                    int cid = ReadPacked(b, ref pos, end);
-                    sb.Append(" client=").Append(cid);
-                    break;
-                }
-                default:
-                    sb.Append(' ').Append(end - pos).Append("B ").Append(Hex(b, pos, Math.Min(end - pos, 24)));
-                    break;
-            }
-            return sb.ToString();
-        }
-
-        private static string Owner(int netId)
-        {
-            try
-            {
-                var client = AmongUsClient.Instance;
-                if (client == null) return "";
-                var obj = client.FindObjectByNetId<InnerNetObject>((uint)netId);
-                if (obj == null) return "";
-                var pc = obj.TryCast<PlayerControl>();
-                if (pc != null) return $"(PC#{pc.PlayerId}/c{pc.OwnerId})";
-                return "(" + obj.GetIl2CppType().Name + "/c" + obj.OwnerId + ")";
-            }
-            catch (Exception) { return ""; }
-        }
-
-        private static readonly string[] Prefabs = { "ShipStatus", "MeetingHud", "LobbyBehaviour", "GameData", "PlayerControl", "MiraShip", "PolusShip", "DleksShip", "Airship", "Fungle" };
-
-        private static string PrefabName(int spawnId)
-        {
-            return spawnId >= 0 && spawnId < Prefabs.Length ? Prefabs[spawnId] : "?";
-        }
-
-        private static int ReadPacked(byte[] b, ref int pos, int end)
-        {
-            int result = 0, shift = 0;
-            while (pos < end && shift < 35)
-            {
-                byte v = b[pos++];
-                result |= (v & 0x7F) << shift;
-                shift += 7;
-                if ((v & 0x80) == 0) break;
-            }
-            return result;
-        }
-
-        private static string ReadString(byte[] b, ref int pos, int end)
-        {
-            int len = ReadPacked(b, ref pos, end);
-            int n = Math.Max(0, Math.Min(len, end - pos));
-            string s;
-            try { s = Encoding.UTF8.GetString(b, pos, n); } catch (Exception) { s = "?"; }
-            pos += n;
-            if (s.Length > 60) s = s.Substring(0, 60) + "…";
-            return s.Replace('\n', '⏎');
-        }
-
-        private static string Hex(byte[] b, int pos, int n)
-        {
-            var sb = new StringBuilder(n * 2);
-            for (int i = 0; i < n && pos + i < b.Length; i++) sb.Append(b[pos + i].ToString("x2"));
-            return sb.ToString();
+            if (count == 0 || pos != end) dataOnly = false;
+            return sb.Append(']').ToString();
         }
     }
 
@@ -352,7 +205,7 @@ namespace PocketRoles.Net
         {
             LagLog.OnSend(msg);   // always on, catches its own errors
             try { WireLog.OnSend(msg); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"WireLog send: {e.Message}"); }
+            catch (Exception) { PocketRolesPlugin.Logger.LogWarning("WireLog send: unavailable"); }
         }
     }
 
@@ -363,17 +216,17 @@ namespace PocketRoles.Net
         {
             LagLog.OnRecv(reader, sendOption);   // always on, catches its own errors
             try { WireLog.OnRecv(reader, sendOption); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"WireLog recv: {e.Message}"); }
+            catch (Exception) { PocketRolesPlugin.Logger.LogWarning("WireLog recv: unavailable"); }
         }
     }
 
     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.HandleDisconnect))]
     internal static class WireLog_HandleDisconnectPatch
     {
-        private static void Prefix(DisconnectReasons reason, string stringReason)
+        private static void Prefix(DisconnectReasons reason)
         {
-            try { WireLog.OnDisconnect(reason, stringReason); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"WireLog disconnect: {e.Message}"); }
+            try { WireLog.OnDisconnect(reason); }
+            catch (Exception) { PocketRolesPlugin.Logger.LogWarning("WireLog disconnect: unavailable"); }
         }
     }
 
@@ -383,7 +236,7 @@ namespace PocketRoles.Net
         private static void Prefix(AmongUsClient __instance, ClientData data)
         {
             try { WireLog.OnPlayerJoined(__instance, data); }
-            catch (Exception e) { PocketRolesPlugin.Logger.LogWarning($"WireLog join: {e.Message}"); }
+            catch (Exception) { PocketRolesPlugin.Logger.LogWarning("WireLog join: unavailable"); }
         }
     }
 }

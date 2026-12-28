@@ -299,7 +299,12 @@ namespace PocketRoles.Chat
                     case "lang": case "language": case "言語":
                         if (!isHost && !PassCooldown(sender.PlayerId)) return true;
                         if (arg1 != null && arg1.ToLowerInvariant() == "default" && isHost) { Reply(sender, SetDefaultLang(arg2)); return true; }
-                        if (arg1 != null && arg1.ToLowerInvariant() == "reload" && isHost) { Lang.Load(); Reply(sender, Lang.T("cmd.lang.reloaded", "言語ファイルを再読み込みしました。", "Language files reloaded.")); return true; }
+                        if (arg1 != null && arg1.ToLowerInvariant() == "reload" && isHost)
+                        {
+                            Lang.Load();
+                            Reply(sender, Lang.HasLoadWarning ? Lang.LoadNotice : Lang.T("cmd.lang.reloaded", "言語ファイルを再読み込みしました。", "Language files reloaded."));
+                            return true;
+                        }
                         // The reply about the NEW language must be built in that language: SetPlayerLang changes what
                         // Lang.PlayerLang returns, but the current scope was opened before the change.
                         string reply = SetPlayerLang(sender, arg1, isHost);

@@ -143,6 +143,10 @@ $script:Strings = @{
     al_ok_dev = '最新です。「mod 付きで起動」で遊べます'
     al_notinstalled = '未インストールです。「インストール」を押してください'
     al_gameupdated = 'Steam 版が更新されています ({0} → {1})。「起動」を押すとコピーを更新します'
+    al_gameunknown = 'ゲームの版を確認できません。「インストール」を押すとコピーを作り直します'
+    al_gameunknown_dev = 'ゲームのバージョンを確認できません。Steam 版と mod 用コピーを確認してください'
+    al_copypending = 'コピーが途中で止まりました。「インストール」を押すと、もう一度コピーします'
+    sync_retry_q = 'コピーが途中で止まりました。もう一度コピーしますか？'
     al_ok = '準備 OK。Steam を起動してから「起動」を押してください'
     log_mode = 'モード: {0}'
     mode_dev = '開発 (ソース: {0})'
@@ -184,7 +188,7 @@ $script:Strings = @{
     in_mod_localdir = 'ランチャーと同じフォルダに展開済みの PocketRoles を使います: {0}'
     in_mod_norelease = 'GitHub にまだリリースが公開されていません。公開されたら「更新を確認」を押してください。'
     in_mod_fail = 'PocketRoles を取得できませんでした。後で「更新を確認」を押すと続きから入れられます。'
-    la_mod_repair_friend = 'MOD の展開が途中で止まりました。手元の PocketRoles-<版>.zip をランチャーと同じフォルダに置き、「インストール」を押して入れ直してください。オフラインでもできます。'
+    la_mod_repair_friend = 'MOD の展開が途中で止まりました。手元の PocketRoles-<版>.zip をランチャーと同じフォルダに置き、「インストール」を押して入れ直してください。オフラインでもできます。通信できる時は「更新を確認」でも直せます。'
     la_mod_repair_dev = 'MOD の展開が途中で止まりました。手元の PocketRoles-<版>.zip をランチャーと同じフォルダに置き、「GitHub の更新を確認」を押して入れ直してください。オフラインでもできます。'
     v_mod_repair = 'MOD の入れ直しが必要'
     in_mod_invalid = 'PocketRoles.dll が壊れているか版が違います。「{0}」で入れ直してください。'
@@ -332,6 +336,10 @@ $script:Strings = @{
     al_ok_dev = '已是最新。点击“带 mod 启动”开始游戏'
     al_notinstalled = '尚未安装。请点击“安装”'
     al_gameupdated = 'Steam 版已更新 ({0} → {1})。点击“启动”时会更新副本'
+    al_gameunknown = '无法确认游戏版本。点击“安装”可重新创建游戏副本'
+    al_gameunknown_dev = '无法确认游戏版本。请检查 Steam 版和 mod 副本'
+    al_copypending = '上次复制中断了。点击“安装”会重新复制游戏'
+    sync_retry_q = '上次复制中断了。要重新复制游戏吗？'
     al_ok = '准备就绪。请先启动 Steam，再点击“启动”'
     log_mode = '模式: {0}'
     mode_dev = '开发 (源码: {0})'
@@ -373,7 +381,7 @@ $script:Strings = @{
     in_mod_localdir = '使用启动器同目录下已解压的 PocketRoles: {0}'
     in_mod_norelease = 'GitHub 上尚未发布版本。发布后请点击“检查更新”。'
     in_mod_fail = '无法获取 PocketRoles。稍后点击“检查更新”即可继续安装。'
-    la_mod_repair_friend = 'MOD 解压未完成。请将本地 PocketRoles-<版本>.zip 放在启动器同一文件夹，点击“安装”重新安装；离线也可以。'
+    la_mod_repair_friend = 'MOD 解压未完成。请将本地 PocketRoles-<版本>.zip 放在启动器同一文件夹，点击“安装”重新安装；离线也可以。联网时也可以点击“检查更新”修复。'
     la_mod_repair_dev = 'MOD 解压未完成。请将本地 PocketRoles-<版本>.zip 放在启动器同一文件夹，点击“检查 GitHub 更新”重新安装；离线也可以。'
     v_mod_repair = '需要重新安装 MOD'
     in_mod_invalid = 'PocketRoles.dll 已损坏或版本不符。请点击“{0}”重新安装。'
@@ -521,6 +529,10 @@ $script:Strings = @{
     al_ok_dev = 'Up to date. Press "Launch with mod" to play'
     al_notinstalled = 'Not installed yet. Press "Install"'
     al_gameupdated = 'Steam version updated ({0} → {1}). "Launch" will refresh the copy'
+    al_gameunknown = 'Game version unknown. Press “Install” to recreate the game copy.'
+    al_gameunknown_dev = 'Could not verify the game version. Check the Steam installation and the modded copy.'
+    al_copypending = 'The game copy was interrupted. Press "Install" to copy it again.'
+    sync_retry_q = 'The game copy was interrupted. Copy the game again?'
     al_ok = 'Ready. Start Steam, then press "Launch"'
     log_mode = 'Mode: {0}'
     mode_dev = 'developer (source: {0})'
@@ -562,7 +574,7 @@ $script:Strings = @{
     in_mod_localdir = 'Using the PocketRoles files extracted next to the launcher: {0}'
     in_mod_norelease = 'No release published on GitHub yet. Press "Check for updates" once it is out.'
     in_mod_fail = 'Could not fetch PocketRoles. Press "Check for updates" later to finish the install.'
-    la_mod_repair_friend = 'MOD extraction was interrupted. Put a local PocketRoles-<version>.zip next to the launcher and press “Install” to reinstall, even offline.'
+    la_mod_repair_friend = 'MOD extraction was interrupted. Put a local PocketRoles-<version>.zip next to the launcher and press “Install” to reinstall, even offline. If you are online, “Check for updates” can also repair it.'
     la_mod_repair_dev = 'MOD extraction was interrupted. Put a local PocketRoles-<version>.zip next to the launcher and press “Check GitHub release” to reinstall, even offline.'
     v_mod_repair = 'MOD needs reinstalling'
     in_mod_invalid = 'PocketRoles.dll is damaged or has the wrong version. Press “{0}” to reinstall it.'
@@ -716,13 +728,14 @@ function Pad([string]$s, [int]$w) {
 
 function Get-GameVersion([string]$dir) {
     if (-not $dir) { return $null }
-    $f = Join-Path $dir 'Among Us_Data\globalgamemanagers'
-    if (-not (Test-Path $f)) { return $null }
     try {
+        $f = Join-Path $dir 'Among Us_Data\globalgamemanagers'
+        if (-not [IO.File]::Exists($f)) { return $null }
         $bytes = [IO.File]::ReadAllBytes($f)
         $text = [Text.Encoding]::GetEncoding(28591).GetString($bytes)
-        $ms = [regex]::Matches($text, '20\d\d\.\d{1,2}\.\d{1,2}(?![\dfa-z])')
-        foreach ($m in $ms) { if ($m.Value -notmatch '^2022\.') { return $m.Value } }
+        # 星盾と同じく末尾の英字 1 文字と .0 は比較から外し、Unity の版は拾わない。
+        $ms = [regex]::Matches($text, '(?<![0-9])(20[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2})(?:[A-Za-z]|\.0)?(?![A-Za-z0-9]|\.[0-9])')
+        foreach ($m in $ms) { if ($m.Value -notmatch '^2022\.') { return $m.Groups[1].Value } }
     } catch { }
     return $null
 }
@@ -1019,11 +1032,12 @@ function Expand-ZipOver([string]$zip, [string]$dest, [string[]]$skip, [string]$o
             $rel = $e.FullName -replace '/', '\'
             if ($rel.EndsWith('\') -or [string]::IsNullOrEmpty($e.Name)) { continue }
             if ($only -and $rel -ine $only) { continue }
-            $isSkip = $false
-            foreach ($s in $skip) { if ($s -and $rel.StartsWith($s, [StringComparison]::OrdinalIgnoreCase)) { $isSkip = $true; break } }
-            if ($isSkip) { continue }
             $full = [IO.Path]::GetFullPath((Join-Path $destFull $rel))
             if (-not $full.StartsWith($destFull, [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid zip entry path' }
+            $relativePath = $full.Substring($destFull.Length)
+            $isSkip = $false
+            foreach ($s in $skip) { if ($s -and $relativePath.StartsWith($s, [StringComparison]::OrdinalIgnoreCase)) { $isSkip = $true; break } }
+            if ($isSkip) { continue }
             if ($protectedPath -and $full -ieq $protectedPath) { throw 'ZIP contains the MOD extraction marker' }
             if ($full -ieq (Join-Path $destFull 'doorstop_config.ini')) {
                 $iniState = Test-DoorstopIni $full $zip
@@ -1147,7 +1161,7 @@ function Install-ModZip([string]$zip, [string]$expected = '') {
         Ensure-Dir $script:Modded
         [IO.File]::WriteAllText($marker, 'MOD extraction in progress', [Text.Encoding]::ASCII)
         if ($hasBep) { Clear-BepMarker }
-        $n = Expand-ZipOver $zip $script:Modded @('BepInEx\config\', 'BepInEx\pocketroles-bep-complete.txt') '' $marker
+        $n = Expand-ZipOver $zip $script:Modded @('BepInEx\config\', 'BepInEx\PocketRoles\lang\', 'BepInEx\pocketroles-bep-complete.txt') '' $marker
         if ($hasBep -and -not (Complete-BepExtraction 0)) { Log (T 'la_bep_repair'); return $false }
         if (-not (Test-ModZipContents $zip $script:DllPath)) { Log (Get-ModInvalidMessage); return $false }
         if (-not (Finish-ModInstall $expected)) { return $false }
@@ -1159,19 +1173,13 @@ function Install-ModZip([string]$zip, [string]$expected = '') {
     return $true
 }
 
-# extracted mod folder next to the launcher → modded copy (same layout as the zip: plugins\PocketRoles.dll + PocketRoles\lang\*.json)
+# 展開済みの旧版を使う場合も DLL だけを写す。編集用の lang は MOD が作成・補完する。
 function Install-ModDir([string]$dll) {
     if (Test-ModExtractionPending) { Log (Get-ModRepairMessage); return $false }
     Log (T 'in_mod_localdir' $script:Here)
     try {
         Ensure-Dir (Join-Path $script:Modded 'BepInEx\plugins')
         Copy-Item $dll $script:DllPath -Force -ErrorAction Stop
-        $langSrc = Join-Path $script:Here 'BepInEx\PocketRoles\lang'
-        if (Test-Path $langSrc) {
-            $langDst = Join-Path $script:Modded 'BepInEx\PocketRoles\lang'
-            Ensure-Dir $langDst
-            Copy-Item (Join-Path $langSrc '*.json') $langDst -Force -ErrorAction Stop
-        }
     } catch { Log (T 'err' $_.Exception.Message); return $false }
     if (-not (Finish-ModInstall)) { return $false }
     Log (T 'in_mod_done' (Get-DllVersionString $script:DllPath))
@@ -1233,7 +1241,30 @@ function Install-ModRelease($rel) {
 }
 
 # ---------- game copy ----------
+function Get-GameCopyMarkerPath { return (Join-Path (Split-Path -Parent $script:StateFile) 'pocketroles-game-copying.txt') }
+function Test-GameCopyPending([string]$modVer, $state) {
+    if (Test-Path -LiteralPath (Get-GameCopyMarkerPath)) { return $true }
+    return [bool]($modVer -and $state -and $state.copiedGameVersion -and $state.copiedGameVersion -ne $modVer)
+}
+
 function Copy-GameFiles([string]$src, [string]$dst) {
+    # 版のファイルだけ先に更新されても、照合が済むまで別の窓から起動させない。
+    $marker = Get-GameCopyMarkerPath
+    try {
+        $lock = [IO.File]::Open($marker, 'OpenOrCreate', 'Write', 'None')
+        try {
+            if (-not (Invoke-GameCopyPasses $src $dst)) { return $false }
+            Update-State @{ copiedGameVersion = (Get-GameVersion $dst) }
+        } finally { $lock.Dispose() }
+        [IO.File]::Delete($marker)
+        return $true
+    } catch {
+        Log (T 'err' $_.Exception.Message)
+        return $false
+    }
+}
+
+function Invoke-GameCopyPasses([string]$src, [string]$dst) {
     Ensure-Dir $dst
     Log (T 'in_copying' $src $dst)
     # no /XO: a file left half-written by an interrupted copy has a NEWER timestamp than the source and would never be repaired
@@ -1244,9 +1275,8 @@ function Copy-GameFiles([string]$src, [string]$dst) {
     # a killed robocopy also exits with a code < 8: verify with a list-only pass (bit 1 set = files still to copy) before recording completion
     $chk = Start-Process -FilePath 'robocopy.exe' -ArgumentList ($rcArgs + '/L') -WindowStyle Hidden -PassThru
     [void](Wait-Proc $chk)
-    if ($chk.ExitCode -ge 8 -or ($chk.ExitCode -band 1)) { Log (T 'in_copy_fail' ('incomplete ' + $chk.ExitCode)); return $false }
+    if ($chk.ExitCode -notin 0, 2, 4, 6) { Log (T 'in_copy_fail' ('incomplete ' + $chk.ExitCode)); return $false }
     Log (T 'in_copy_done' $p.ExitCode)
-    Update-State @{ copiedGameVersion = (Get-GameVersion $dst) }   # Step-CopyGame skips the copy only when this matches
     return $true
 }
 
@@ -1305,12 +1335,13 @@ function Get-BepStatusKey([bool]$hasDll, [string]$dllArch, [bool]$hasIni, [strin
     if ($version -notlike ('*' + $script:BepVer + '*') -or -not $doorstopMatch) { return 'la_doorstop_diff' }
     return ''
 }
-function Get-StatusAlertKey([string]$bepKey, [bool]$needsModUpdate, [string]$installWarning, [bool]$needsUpdate) {
+function Get-StatusAlertKey([string]$bepKey, [bool]$needsModUpdate, [string]$installWarning, [bool]$needsUpdate, [bool]$versionsKnown) {
     if ($bepKey -and $bepKey -ne 'la_doorstop_diff') { return $bepKey }
     if ($needsModUpdate) { return 'rq_alert' }
     if ($bepKey) { return $bepKey }
     if ($installWarning) { return $installWarning }
     if ($needsUpdate) { return 'al_gameupdated' }
+    if (-not $versionsKnown) { return 'al_gameunknown' }
     return 'al_ok'
 }
 function Test-BepExtractionComplete([bool]$marker, [int]$failures, [string]$decision) {
@@ -1361,7 +1392,7 @@ function Step-CopyGame {
     $mv = Get-GameVersion $script:Modded
     # globalgamemanagers is written early in the copy, so also require the completion marker recorded by Copy-GameFiles (interrupted copy = re-run; robocopy only copies what differs)
     $st = Load-State
-    if ((Test-Path (Join-Path $script:Modded 'Among Us.exe')) -and $sv -and $mv -and ($sv -eq $mv) -and $st -and ($st.copiedGameVersion -eq $mv)) { Log (T 'in_copy_skip' $mv); return $true }
+    if ((Test-Path (Join-Path $script:Modded 'Among Us.exe')) -and $sv -and $mv -and ($sv -eq $mv) -and $st -and ($st.copiedGameVersion -eq $mv) -and -not (Test-GameCopyPending $mv $st)) { Log (T 'in_copy_skip' $mv); return $true }
     if (-not (Copy-GameFiles $script:Steam $script:Modded)) { return $false }
     if (-not (Test-Path (Join-Path $script:Modded 'Among Us.exe'))) { Log (T 'in_copy_fail' 'no exe'); return $false }
     return $true
@@ -2031,17 +2062,21 @@ function Read-TextCapped([string]$path, [long]$max) {
         }
         $headLen = [int][Math]::Min(1MB, [Math]::Floor($max / 4))
         $tailLen = [int]($max - $headLen)
-        $buf = New-Object byte[] $tailLen
+        $buf = New-Object byte[] ($tailLen + 1)
         $got = 0
         while ($got -lt $headLen) { $r = $fs.Read($buf, $got, $headLen - $got); if ($r -le 0) { break }; $got += $r }
         $head = [Text.Encoding]::UTF8.GetString($buf, 0, $got).TrimStart([char]0xFEFF)
         $i = $head.LastIndexOf("`n"); if ($i -ge 0) { $head = $head.Substring(0, $i + 1) }
-        [void]$fs.Seek($len - $tailLen, [IO.SeekOrigin]::Begin)
+        # 切れ目が行頭かを判定するため直前の 1 バイトも読む。
+        [void]$fs.Seek($len - $tailLen - 1, [IO.SeekOrigin]::Begin)
         $got = 0
-        while ($got -lt $tailLen) { $r = $fs.Read($buf, $got, $tailLen - $got); if ($r -le 0) { break }; $got += $r }
+        while ($got -lt $buf.Length) { $r = $fs.Read($buf, $got, $buf.Length - $got); if ($r -le 0) { break }; $got += $r }
         $tail = [Text.Encoding]::UTF8.GetString($buf, 0, $got)
-        $i = $tail.IndexOf("`n"); if ($i -ge 0) { $tail = $tail.Substring($i + 1) }
-        return $head + "`r`n[... launcher: " + (Format-Size ($len - $headLen - $tailLen)) + ' of this ' + (Format-Size $len) + ' log left out of the report (' + (Format-Size $max) + " per past log) ...]`r`n`r`n" + $tail
+        # 旧版の Wire: が切れても診断の続きが残らないよう、次のログ見出しから残す。
+        $header = [regex]::Match($tail, '(?i)\n\[(?:Fatal|Error|Warning|Message|Info|Debug|All)[ \t]*:[^\]\r\n]+\]')
+        $tail = if ($header.Success) { $tail.Substring($header.Index + 1) } else { '' }
+        $omitted = $len - [Text.Encoding]::UTF8.GetByteCount($head) - [Text.Encoding]::UTF8.GetByteCount($tail)
+        return $head + "`r`n[... launcher: " + (Format-Size $omitted) + ' of this ' + (Format-Size $len) + ' log left out of the report (' + (Format-Size $max) + " per past log) ...]`r`n`r`n" + $tail
     } finally { $fs.Dispose() }
 }
 
@@ -2133,10 +2168,14 @@ function Mask-ShortHashes([string]$text) {
 # v0.5.5 review (privacy): identities in the logs of the report zip. /ban without days and the permission lists
 # (Banlist.txt / VIP.txt / Moderator.txt / Admin.txt) log a PUID (32 hex digits) or a friend code (name#1234) as it is;
 # both are masked, and so are the short hashes. v0.5.5: an erase code (16 of the letters BDFGHJKMNPRSTVXZ, maybe in
-# groups of 4; the mod never logs one, a [Debug] WireLog session logs the /id reply like every chat line) is masked too.
+# groups of 4; old WireLog sessions could include /id replies) is masked too.
 # Not for the evidence records (their 64-digit hashes and erase code must stay whole).
 function Mask-Identities([string]$text) {
     if (-not $text) { return $text }
+    # 旧版は発言・名前・生データも記録した。改行を含む診断は次のログ見出しまで除く。
+    if ($text -match '(?i)\bWire(?:Log)?[: ]') {
+        $text = [regex]::Replace($text, '(?im)^[^\n]*?\bWire(?:Log(?:[ \t]+(?:send|recv|disconnect|join))?)?:[^\n]*(?:\n(?!\[(?:Fatal|Error|Warning|Message|Info|Debug|All)[ \t]*:)[^\n]*)*(?:\n|\z)', '')
+    }
     $text = [regex]::Replace($text, '(?<![0-9A-Za-z])[0-9a-fA-F]{32}(?![0-9A-Za-z])', '<puid-masked>')
     $text = [regex]::Replace($text, '(?<![0-9A-Za-z_#])[A-Za-z][A-Za-z0-9]{1,24}[#' + [char]0xFF03 + '][0-9]{4}(?![0-9])', '<friend-code-masked>')
     $text = [regex]::Replace($text, '(?<![0-9A-Za-z])[BDFGHJKMNPRSTVXZ]{4}([ -]?[BDFGHJKMNPRSTVXZ]{4}){3}(?![0-9A-Za-z])', '<erase-code-masked>', [Text.RegularExpressions.RegexOptions]::None)
@@ -2905,11 +2944,13 @@ function Get-StatusLines {
     $steamRun = Steam-Running
     $script:SteamVer = $steamVer; $script:ModVer = $modVer
     $script:Installed = ($info.exe -and $info.bep -and $info.dll -and -not (Test-ModExtractionPending))
-    $script:NeedsUpdate = [bool]($steamVer -and $modVer -and ($steamVer -ne $modVer))
+    $script:GameVersionsKnown = [bool]($steamVer -and $modVer)
+    $state = Load-State
+    $script:CopyPending = Test-GameCopyPending $modVer $state
+    $script:NeedsUpdate = [bool]($script:CopyPending -or ($script:GameVersionsKnown -and ($steamVer -ne $modVer)))
     $unk = T 'v_unknown'
     $L = @()
     if ($script:DevMode) {
-        $state = Load-State
         $builtFor = if ($state) { $state.lastBuiltGameVersion } else { $null }
         $sdkOk = Test-Path $script:Dotnet
         $script:NeedsRebuild = [bool](($modVer -and ($builtFor -ne $modVer)) -or (-not $info.dll))
@@ -2946,9 +2987,11 @@ function Refresh-Status {
     if (-not $script:StatusLabel) { return }
     $script:StatusLabel.Text = ($lines -join [Environment]::NewLine)
     if (Test-ModExtractionPending) { $script:AlertLabel.Text = (T 'v_mod_repair'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
+    elseif ($script:CopyPending) { $script:AlertLabel.Text = (T 'al_copypending'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
     elseif ($script:DevMode) {
         if ($script:NeedsUpdate) { $script:AlertLabel.Text = (T 'al_update' $script:ModVer $script:SteamVer); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
         elseif ($script:NeedsRebuild) { $script:AlertLabel.Text = (T 'al_rebuild'); $script:AlertLabel.ForeColor = [Drawing.Color]::DarkOrange }
+        elseif (-not $script:GameVersionsKnown) { $script:AlertLabel.Text = (T 'al_gameunknown_dev'); $script:AlertLabel.ForeColor = [Drawing.Color]::DarkOrange }
         else { $script:AlertLabel.Text = (T 'al_ok_dev'); $script:AlertLabel.ForeColor = [Drawing.Color]::ForestGreen }
     } else {
         if (-not $script:Installed) { $script:AlertLabel.Text = (T 'al_notinstalled'); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
@@ -2956,7 +2999,7 @@ function Refresh-Status {
             $dll = Join-Path $script:Modded 'winhttp.dll'
             $core = Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll'
             $key = Get-BepStatusKey ([IO.File]::Exists($dll)) (Get-PeArch $dll) ([IO.File]::Exists((Join-Path $script:Modded 'doorstop_config.ini'))) (Get-PeArch (Join-Path $script:Modded 'Among Us.exe')) (Get-ProductVer $core) (Test-FileFingerprint $dll $script:DoorstopBytes $script:DoorstopSha256)
-            $key = Get-StatusAlertKey $key $script:NeedsModUpdate $script:InstallWarning $script:NeedsUpdate
+            $key = Get-StatusAlertKey $key $script:NeedsModUpdate $script:InstallWarning $script:NeedsUpdate $script:GameVersionsKnown
             if ($key -eq 'rq_alert') { $script:AlertLabel.Text = (T $key (Get-DllVersionString $script:DllPath) $script:UpdFloor.floor); $script:AlertLabel.ForeColor = [Drawing.Color]::Firebrick }
             elseif ($key -eq 'la_doorstop_diff') { $script:AlertLabel.Text = (T $key); $script:AlertLabel.ForeColor = [Drawing.Color]::DarkOrange }
             elseif ($key -eq $script:InstallWarning -and $script:InstallWarning) { $script:AlertLabel.Text = (T $key $script:Here (T 'btn_check')); $script:AlertLabel.ForeColor = [Drawing.Color]::DarkOrange }
@@ -3008,6 +3051,7 @@ function Invoke-Update {
     Log '[3/4] ゲームを起動して interop を生成します (1〜3 分。自動で閉じます)...'
     # keep the previous session before the log is removed (v0.5.5 review: a log that could not be archived is moved aside, never deleted)
     if (Save-GameLog) { Remove-FileQuiet $script:LogPath } else { Move-GameLogAside }
+    if (Test-GameCopyPending (Get-GameVersion $script:Modded) (Load-State)) { Log (T 'al_copypending'); return $false }
     $game = Start-Process -FilePath (Join-Path $script:Modded 'Among Us.exe') -WorkingDirectory $script:Modded -PassThru
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $done = $false
@@ -3250,6 +3294,13 @@ function Invoke-Launch {
     if (-not $script:DevMode -and -not $script:Installed) { $msg = T 'la_notinstalled'; $old = Load-State; if (-not [IO.File]::Exists($script:DllPath) -and (($old -and $old.installedVersion) -or [IO.File]::Exists((Join-Path $script:Modded 'BepInEx\core\BepInEx.Core.dll')))) { $msg += ' ' + (T 'la_missing_mod') }; Show-Info $msg; return }
     if (-not $script:DevMode -and -not (Test-InstalledModDll)) { Show-Info (Get-ModInvalidMessage); return }
     if (-not (Steam-Running)) { Show-Info (T 'la_steam'); return }
+    if ($script:CopyPending) {
+        # 通常の版違いと違い、「いいえ」で混在したコピーを起動することはできない。
+        if (Ask-YesNo (T 'sync_retry_q')) {
+            if ($script:DevMode) { [void](Invoke-Update) } else { [void](Sync-GameCopy) }
+        }
+        return
+    }
     if ($script:DevMode) {
         if ($script:NeedsUpdate) {
             $r = [System.Windows.Forms.MessageBox]::Show((T 'la_update_q'), 'PocketRoles Launcher', 'YesNoCancel', 'Question')
@@ -3286,6 +3337,7 @@ function Invoke-Launch {
         return
     }
     [void](Save-GameLog)   # v0.5.5: BepInEx overwrites LogOutput.log when the game starts; keep the previous session first
+    if (Test-GameCopyPending (Get-GameVersion $script:Modded) (Load-State)) { Show-Info (T 'al_copypending'); return }
     Log (T 'la_start')
     if ($Windowed) {
         # Unity の起動引数: フルスクリーン解除 + サイズ指定 (前回の設定に関係なくウィンドウで開く)
@@ -4202,10 +4254,32 @@ function Invoke-LauncherSelfTest {
         & $check ($llog.Contains('evidence export: ') -and $llog.Contains('searched by code') -and -not $llog.Contains($codeA)) 'launcher.log: one line per export, without the typed key'
 
         # ---- the report zip: 90 days, with the backing file
+        # 旧版の通信診断は現在・過去の両ログから取り除き、前後の通常行は残す。
+        $pastWire = Get-LogArchiveName $now.AddDays(-1)
+        $wireLines = @(
+            '[Info   :PocketRoles] keep-before',
+            "[Info   :PocketRoles] Wire: SEND 仮の発言`r続き hex=616263",
+            '[Info   :PocketRoles] Wire:   last unreliable | RECV hex=646566',
+            '[Info   :PocketRoles] Wire: OnPlayerJoined 仮の表示名',
+            '[Warning:PocketRoles] WireLog recv: 仮の例外',
+            '[続き] 任意の文字',
+            '[Info   :PocketRoles] keep-after'
+        )
+        [IO.File]::AppendAllText($script:LogPath, "`r`n" + ($wireLines -join "`r`n"), $utf8)
+        [IO.File]::WriteAllText((Join-Path $script:LogArchiveDir $pastWire), ($wireLines -join "`n") + "`nWireLog: Tags: 末尾", $utf8)
         $rz = Invoke-Report
         if ($rz -and [IO.File]::Exists($rz)) {
             $za = [IO.Compression.ZipFile]::OpenRead($rz)
             try {
+                foreach ($entryName in @('LogOutput.log', $pastWire)) {
+                    $entry = $za.GetEntry($entryName)
+                    & $check ($null -ne $entry) "報告に通常のログがある $entryName"
+                    if (!$entry) { continue }
+                    $sr = [IO.StreamReader]::new($entry.Open(), [Text.Encoding]::UTF8)
+                    try { $body = $sr.ReadToEnd() } finally { $sr.Dispose() }
+                    & $check ($body.Contains('keep-before') -and $body.Contains('keep-after')) "通常行を保持 $entryName"
+                    & $check ($body -notmatch 'Wire|仮の|続き|任意の文字|616263|646566|末尾') "旧版の診断行を除外 $entryName"
+                }
                 $names = @($za.Entries | Where-Object { $_.FullName -like 'evidence/*' } | ForEach-Object { $_.Name } | Sort-Object)
                 & $check (($names -join ',') -eq 'AEG-AAAA0.json,AEG-AAAA0.log,AEG-AAAA1.json,AEG-AAAA1.log,AEG-AAAA2.json,AEG-AAAA3.json,AEG-BBBB1.json,AEG-CCCC1.json,AEG-CCCC2.json') ('report zip: the last 90 days (80 in, 95 and 200 out) with their backing files, and no backing file for the blanked record: ' + ($names -join ','))
                 $e = $za.GetEntry('evidence/AEG-AAAA1.log')
@@ -4319,7 +4393,13 @@ function Add-Button([string]$key, [scriptblock]$action, [int]$width = 140) {
 
 if ($script:DevMode) {
     Add-Button 'btn_launch_dev' { Invoke-Launch } 150
-    Add-Button 'btn_update_dev' { Refresh-Status; if ($script:NeedsUpdate) { [void](Invoke-Update) } else { Log 'ゲームは最新です (Steam 版と同じバージョン)。'; if ($script:NeedsRebuild) { [void](Invoke-Build) } } } 150
+    Add-Button 'btn_update_dev' {
+        Refresh-Status
+        if ($script:NeedsUpdate) { [void](Invoke-Update) } else {
+            if ($script:GameVersionsKnown) { Log 'ゲームは最新です (Steam 版と同じバージョン)。' } else { Log (T 'al_gameunknown_dev') }
+            if ($script:NeedsRebuild) { [void](Invoke-Build) }
+        }
+    } 150
     Add-Button 'btn_rebuild' { [void](Invoke-Build) } 120
     Add-Button 'btn_ghcheck' { [void](Invoke-RepairButton $true) } 150
     Add-Button 'btn_vanilla' { Start-Process 'steam://rungameid/945360' | Out-Null; Log (T 'la_vanilla') } 170
@@ -4332,7 +4412,14 @@ if ($script:DevMode) {
     Add-Button 'btn_logdir' { Open-LogArchiveDir } 150
 } else {
     Add-Button 'btn_install' { [void](Invoke-RepairButton $false) } 150
-    Add-Button 'btn_check' { $r = Invoke-CheckUpdate; Refresh-Status; if ($script:Installed -and $script:NeedsUpdate) { if (Ask-YesNo (T 'sync_q' $script:ModVer $script:SteamVer)) { [void](Sync-GameCopy) } } } 150
+    Add-Button 'btn_check' {
+        $r = Invoke-CheckUpdate
+        Refresh-Status
+        if ($script:Installed -and $script:NeedsUpdate) {
+            $question = if ($script:CopyPending) { T 'sync_retry_q' } else { T 'sync_q' $script:ModVer $script:SteamVer }
+            if (Ask-YesNo $question) { [void](Sync-GameCopy) }
+        }
+    } 150
     Add-Button 'btn_launch' { Invoke-Launch } 150
     # v0.5.5 (「バニラを遊びたくなったらどうするの？」): plain Among Us from Steam, always one click away
     Add-Button 'btn_vanilla_friend' { Start-Process ('steam://rungameid/' + $script:SteamAppId) | Out-Null; Log (T 'la_vanilla') } 170
@@ -4477,7 +4564,8 @@ $form.Add_Shown({
     try { Remove-ExpiredLocalData; [void](Save-GameLog); Compress-OldGameLogs } finally { $script:Busy = $false }
     Update-LogSizeLabel -Announce
     if ($AutoLaunch) { Log (T 'auto_launch'); Set-Busy $true; try { Invoke-Launch } finally { Set-Busy $false; Refresh-Status } }
-    if ($script:DevMode -and $script:NeedsUpdate) { Log (T 'al_update' $script:ModVer $script:SteamVer) }
+    if ($script:CopyPending) { Log (T 'al_copypending') }
+    elseif ($script:DevMode -and $script:NeedsUpdate) { Log (T 'al_update' $script:ModVer $script:SteamVer) }
     if (Test-ModExtractionPending) { Log (Get-ModRepairMessage) }
     elseif (-not $script:DevMode -and -not $script:Installed) { Log (T 'al_notinstalled') }
 })

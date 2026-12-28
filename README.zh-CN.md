@@ -320,7 +320,7 @@ Aegis 以外还有：聊天翻译（**默认关闭**。只有房主在设置标�
 
 **Aegis 的记录（限制进入名单 `aegis-bans.json`、证据记录、共享限制进入名单）中不会写入好友编号和 PUID（账号编号）本身。** 而是保存转换后的值（哈希），以便认出是同一个人。**不记录 IP 地址**（在官方服务器的房间里，通信经过服务器，房主也拿不到玩家的 IP 地址）。
 
-但有一个例外：房主用不带天数的 `/ban`，或用 `/vip`、`/mod`、`/admin` 的 add 登记的人，为了下次进入时能认出，其 PUID（没有时为好友编号）会原样写入该房主电脑上的 `BepInEx\PocketRoles\Banlist.txt`、`VIP.txt`、`Moderator.txt`、`Admin.txt`。v0.5.5 起，模组日志中既不写 PUID 也不写好友编号，只写名字和 `puid-hash 1a2b3c4d`（PUID 哈希的前 8 个十六进制字符，无法还原成 PUID；不使用好友编号的哈希）。为了此前版本的日志，生成报告 zip 时，日志中的 PUID 和好友编号形式的文字也会被隐去。只有打开调查用的 `[Diagnostics] WireLog`（默认关闭）时，通信内容会以十六进制原样写入日志，其中可能有无法隐去的标识信息（平时请保持关闭）。
+但有一个例外：房主用不带天数的 `/ban`，或用 `/vip`、`/mod`、`/admin` 的 add 登记的人，为了下次进入时能认出，其 PUID（没有时为好友编号）会原样写入该房主电脑上的 `BepInEx\PocketRoles\Banlist.txt`、`VIP.txt`、`Moderator.txt`、`Admin.txt`。v0.5.5 起，模组日志中既不写 PUID 也不写好友编号，只写名字和 `puid-hash 1a2b3c4d`（PUID 哈希的前 8 个十六进制字符，无法还原成 PUID；不使用好友编号的哈希）。为了此前版本的日志，生成报告 zip 时，日志中的 PUID 和好友编号形式的文字也会被隐去。从 v0.5.8 起，即使开启诊断用的 `[Diagnostics] WireLog`（默认关闭），也不会记录聊天内容、玩家姓名或通信正文。新启动器生成报告 zip 时会排除通信诊断日志行，包括旧版本留下的记录。
 
 模组自检日志中，两个字符及以下的 Windows 用户名只在看起来是路径的一部分时隐去。
 
@@ -705,7 +705,7 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 1. 把 `C:\Program Files (x86)\Steam\steamapps\common\Among Us` 整个复制到另一个文件夹（例如 `桌面\Among Us PocketRoles`）。
 2. 把上面的 BepInEx zip 解压到复制的文件夹中（`Among Us.exe` 同级目录下应有 `winhttp.dll`、`doorstop_config.ini` 和 `BepInEx\` 文件夹）。
 3. **在 Steam 已启动的状态下**，把复制出来的 `Among Us.exe` **运行一次**。首次运行时 BepInEx 会生成 `BepInEx\interop`，出现标题画面需要 **1〜3 分钟**。出现标题画面后可以关闭。
-4. 把 GitHub Releases 的 `PocketRoles-<ver>.zip` 解压到复制的文件夹中（包含 `BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README、LICENSE 和 NOTICE。从 v0.5.6 起还包含与第 2 步相同的整套 64 位 BepInEx、`licenses` 文件夹和 `!README-64bit.txt`，覆盖即可）。
+4. 把 GitHub Releases 的 `PocketRoles-<ver>.zip` 解压到复制的文件夹中（包含 `BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang-defaults\*.json`、README、LICENSE 和 NOTICE。从 v0.5.6 起还包含与第 2 步相同的整套 64 位 BepInEx、`licenses` 文件夹和 `!README-64bit.txt`，覆盖即可）。
 5. 运行复制出来的 `Among Us.exe`（不要从 Steam 库启动，而是直接运行复制目录中的 exe，同时保持 Steam 运行）。屏幕左上角出现 `PocketRoles v0.5.8`、标题画面右侧窗口出现 PocketRoles 面板即表示模组已加载。也可以通过 `BepInEx\LogOutput.log` 中的 `PocketRoles v0.5.8 loaded` 来确认。
 
 首次启动时会生成 `BepInEx\config\jp.pocketroles.mod.cfg`（配置）、`BepInEx\PocketRoles\lang\`（语言文件）、`BepInEx\PocketRoles\{hats,visors,nameplates,music,images}\` 和 `README.txt`（外观自定义用）。权限文件 `Admin.txt` / `Moderator.txt` / `VIP.txt` / `Banlist.txt` 会在第一次创建房间时生成在 `BepInEx\PocketRoles\` 中。使用 DeepL 时的 `deepl-key.txt` 需要自己创建（[第 13 章](#13-语言日本語--中文--english)）。
@@ -727,7 +727,9 @@ PocketRoles 免费、非营利。请不要利用本模组或模组房间盈利�
 
 ### 6.1 PocketRoles Launcher 的两种模式
 
-通过桌面上的 **“PocketRoles Launcher”** 快捷方式（实体是 `PocketRoles Launcher.cmd` → `PocketRolesLauncher.ps1`）启动的小型图形界面（PowerShell 5.1 / WinForms，不需要管理员权限，启动器 v0.4.0）。启动时会自动进入两种模式之一。
+通过桌面上的 **“PocketRoles Launcher”** 快捷方式（实体是 `PocketRoles Launcher.cmd` → `PocketRolesLauncher.ps1`）启动的小型图形界面（PowerShell 5.1 / WinForms，不需要管理员权限，启动器 v0.4.2）。启动时会自动进入两种模式之一。
+
+如果复制游戏时中途失败，点击“安装”即可重新复制（磁盘空间不足，或者 Steam、安全软件正在使用文件时可能会发生）。
 
 | 模式 | 何时 | 功能 |
 |---|---|---|
@@ -1576,10 +1578,11 @@ v0.5.5 起，中文和日文的文字都使用游戏官方翻译的用语（中�
 - 是“键”→“文字”的扁平 JSON（UTF-8，不允许注释）。对照三个文件就能看出每个键的含义。
 - `{0}` `{1}` 之类的占位符请 **原样保留**（会被替换为数字或名字）。
 - 职业名用 `role.<职业键>.name`、说明用 `role.<职业键>.desc` 修改（职业键：`sheriff`、`mayor`、`snitch`、`lighter`、`speedbooster`、`bait`、`madmate`、`vampire`、`mafia`、`jester`、`opportunist`、`terrorist`、`jackal`）。设置标签页的标题、项目名是 `opt.section.*` / `opt.name.*`，齿轮面板是 `ui.gear.*`。
-- 缺少键时使用模组内置的文字。JSON 损坏时会忽略该文件、回退到内置文字，并在日志中记录错误。
+- 缺少键时使用模组内置的文字。如果文件无法读取、编码不是 UTF-8 或 JSON 已损坏，模组会使用内置文字，保留原文件不变。屏幕和日志中会显示相应的文件名。
 - 编辑后用 `/lang reload`（房主）或重启游戏生效。
 - 更新后新增了键时，启动时会 **只把缺少的键** 用内置文字追加进去（自己编辑过的文字保持不变）。想获得新的默认文件，请删除文件后再启动。
-- v0.5.5 起，**自己没有改过的文字会换成新版本的文字**（例如 Impostor 的中文译名换成官方的“伪装者”）。只处理与以前版本内置文字（也包括 GitHub PR #1 中文文件的文字）一字不差的行，自己改写过的文字不会被覆盖（但自己改回以前版本文字的行，在该文件第一次处理时也会被换成新文字 1 次）。处理到哪个版本记录在同一文件夹的 `defaults-applied.txt` 里，每个新版本只处理 1 次（换成新文字后又自己改回旧说法的行会保持原样）。用启动器或发布的 zip 重新安装时，`lang` 的 json 仍会像以前一样整个被覆盖（自己改写的文字也会消失，请先备份）。
+- v0.5.5 起，**自己没有改过的文字会换成新版本的文字**（例如 Impostor 的中文译名换成官方的“伪装者”）。只处理与以前版本内置文字（也包括 GitHub PR #1 中文文件的文字）一字不差的行，自己改写过的文字不会被覆盖（但自己改回以前版本文字的行，在该文件第一次处理时也会被换成新文字 1 次）。处理到哪个版本记录在同一文件夹的 `defaults-applied.txt` 里，每个新版本只处理 1 次（换成新文字后又自己改回旧说法的行会保持原样）。
+- 用 v0.5.8 的发布包（ZIP）更新或重新安装时，`lang` 中的修改会保留。即使用旧版 ZIP 安装，v0.5.8 的启动器也不会覆盖 `lang`。如果要手动解压旧版 ZIP 覆盖现有文件，或用旧版启动器安装旧版 ZIP，请先把 `lang` 文件夹复制到其他位置。
 
 职业名的指定（`/set`、`/assign`、`/cmd r`）与语言无关，英文名、日文名、中文名、缩写都可以。
 
@@ -2382,7 +2385,7 @@ build.cmd
 - `lang\*.json` 和 `assets\PocketRoles-256.png`（标题画面的图标）作为嵌入资源包含在 DLL 中，语言文件在首次启动时写出到 `BepInEx\PocketRoles\lang\`。想修改文本时不必重新构建 DLL，编辑写出的文件即可。
 - 运行确认：启动模组副本中的 `Among Us.exe`，确认 `BepInEx\LogOutput.log` 中有 `PocketRoles v0.5.8 loaded` 且没有 Harmony 补丁错误。
 
-生成发布 zip：`powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <文件夹>`（`-SkipBuild` 跳过构建）。会生成 `dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、3 种 README、LICENSE、NOTICE。从 v0.5.6 起还会放入确认过大小和 SHA-256 的 BepInEx 6.0.0-be.735 win-x64 zip 的内容（`changelog.txt` 除外）、`licenses\` 和 `!README-64bit.txt`，并且 `BepInEx/plugins/PocketRoles.dll` 一定是最后一项。BepInEx 的 zip 用 `-BepZip` 指定，没有的话脚本会从发布处下载；构建读取的游戏文件夹用 `-GameDir` 指定）、`dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis 托盘程序 `aegis\Aegis.ps1` / `Aegis.cmd` 和定义文件 `aegis\definitions.txt` / `definitions.txt.sig`；开发者用的封禁管理不包含在内）、3 个源代码 zip（`Source-BepInEx-6.0.0-be.735-5fef357.zip`、`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`、`Source-UnityDoorstop-4.3.0.zip`；从 v0.5.6 起。是 LGPL 组件 BepInEx、Il2CppInterop、Unity Doorstop 的源代码，从 `-SourceZipDir` 指定的文件夹复制过来；名称、大小或 SHA-256 与脚本里写的值不同就会停止）、`SHA256SUMS.txt`（上面 5 个 zip 的 SHA-256，共 5 行）和 `SHA256SUMS.txt.sig`。版本取自 `PocketRoles.csproj` 的 `<Version>`。从 v0.5.5 起，脚本最后会为 `SHA256SUMS.txt` 签名，并询问一次签名密钥的密码（`-NoSign` 可以跳过，但那样的 `dist` 不能发布）。要签名的构建（不加 `-NoSign`）必须加上 `-SourceZipDir <只放了 3 个源代码 zip 的文件夹>`，忘了加的话脚本会在一开始就停止，什么也不生成（只有加 `-NoSign` 的试做构建可以省略；那时的列表只有 2 个 zip 的 2 行，那样的 `dist` 以后也不要签名）。**请把 7 个文件全部附加到 GitHub Releases**（2 个 zip、3 个源代码 zip、`SHA256SUMS.txt`、`SHA256SUMS.txt.sig`）；启动器的“检查更新”“安装”就能获取最新版本（会查找名为 `PocketRoles-<ver>.zip` 的资源）。步骤见 `support/RELEASE-SIGNING.md`。
+生成发布 zip：`powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <文件夹>`（`-SkipBuild` 跳过构建）。会生成 `dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang-defaults\*.json`、3 种 README、LICENSE、NOTICE。从 v0.5.6 起还会放入确认过大小和 SHA-256 的 BepInEx 6.0.0-be.735 win-x64 zip 的内容（`changelog.txt` 除外）、`licenses\` 和 `!README-64bit.txt`，并且 `BepInEx/plugins/PocketRoles.dll` 一定是最后一项。BepInEx 的 zip 用 `-BepZip` 指定，没有的话脚本会从发布处下载；构建读取的游戏文件夹用 `-GameDir` 指定）、`dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis 托盘程序 `aegis\Aegis.ps1` / `Aegis.cmd` 和定义文件 `aegis\definitions.txt` / `definitions.txt.sig`；开发者用的封禁管理不包含在内）、3 个源代码 zip（`Source-BepInEx-6.0.0-be.735-5fef357.zip`、`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`、`Source-UnityDoorstop-4.3.0.zip`；从 v0.5.6 起。是 LGPL 组件 BepInEx、Il2CppInterop、Unity Doorstop 的源代码，从 `-SourceZipDir` 指定的文件夹复制过来；名称、大小或 SHA-256 与脚本里写的值不同就会停止）、`SHA256SUMS.txt`（上面 5 个 zip 的 SHA-256，共 5 行）和 `SHA256SUMS.txt.sig`。版本取自 `PocketRoles.csproj` 的 `<Version>`。从 v0.5.5 起，脚本最后会为 `SHA256SUMS.txt` 签名，并询问一次签名密钥的密码（`-NoSign` 可以跳过，但那样的 `dist` 不能发布）。要签名的构建（不加 `-NoSign`）必须加上 `-SourceZipDir <只放了 3 个源代码 zip 的文件夹>`，忘了加的话脚本会在一开始就停止，什么也不生成（只有加 `-NoSign` 的试做构建可以省略；那时的列表只有 2 个 zip 的 2 行，那样的 `dist` 以后也不要签名）。**请把 7 个文件全部附加到 GitHub Releases**（2 个 zip、3 个源代码 zip、`SHA256SUMS.txt`、`SHA256SUMS.txt.sig`）；启动器的“检查更新”“安装”就能获取最新版本（会查找名为 `PocketRoles-<ver>.zip` 的资源）。步骤见 `support/RELEASE-SIGNING.md`。
 
 生成管理员工具包（v0.5.5，作者用）：`powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-admin-kit.ps1 [-OutDir <文件夹>]`。会生成 `Aegis-管理人キット-<ver>.zip`（`aegis\AegisBan.cmd`、`aegis\AegisBan.ps1`、`assets\Aegis.ico`、`管理人キットの使い方.txt`）；如果其中有这 4 个以外的文件、密钥、配置、证书类文件（`*.prkey`、`*.xml`、`*.cfg` 等）或疑似私钥的内容，就删除 zip 并停止。版本同样取自 `PocketRoles.csproj` 的 `<Version>`。不签名、不构建，也不打开密钥文件夹。没有放进 `build-release.ps1`（发布资源名不能用日文，而且工具包是在 Discord 上直接交给管理员的）。
 

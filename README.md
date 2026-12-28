@@ -319,7 +319,7 @@ Aegis とは別に、チャット翻訳（**既定でオフ**。ホストが設�
 
 **Aegis の記録（BAN の一覧 `aegis-bans.json`・証拠の記録・共有 BAN の一覧）には、フレンドコードと PUID（アカウントの番号）そのものは入れません。** 代わりに、同じ人だと分かるように変換した値（ハッシュ）を残します。**IP アドレスは記録しません**（公式サーバーの部屋では通信がサーバーを通るので、ホストにも参加者の IP アドレスは届きません）。
 
-ただし例外があります。ホストが日数なしの `/ban` や、`/vip`・`/mod`・`/admin` の add で登録した人は、次に入ってきた時に見分けるため、そのホストの PC の `BepInEx\PocketRoles\Banlist.txt`・`VIP.txt`・`Moderator.txt`・`Admin.txt` に PUID（ない時はフレンドコード）がそのまま書かれます。MOD のログには、v0.5.5 からは PUID もフレンドコードも書かず、名前と `puid-hash 1a2b3c4d`（PUID のハッシュの頭 8 桁。PUID には戻せません。フレンドコードのハッシュは使いません）だけを書きます。それより前の版のログのために、報告 zip を作る時は、ログの中の PUID とフレンドコードの形の文字も伏せます。調査用の `[Diagnostics] WireLog`（既定オフ）をオンにした時だけは、通信の中身が 16 進数のままログに入るので、伏せられない識別情報が入ることがあります（ふだんはオフのままにしてください）。
+ただし例外があります。ホストが日数なしの `/ban` や、`/vip`・`/mod`・`/admin` の add で登録した人は、次に入ってきた時に見分けるため、そのホストの PC の `BepInEx\PocketRoles\Banlist.txt`・`VIP.txt`・`Moderator.txt`・`Admin.txt` に PUID（ない時はフレンドコード）がそのまま書かれます。MOD のログには、v0.5.5 からは PUID もフレンドコードも書かず、名前と `puid-hash 1a2b3c4d`（PUID のハッシュの頭 8 桁。PUID には戻せません。フレンドコードのハッシュは使いません）だけを書きます。それより前の版のログのために、報告 zip を作る時は、ログの中の PUID とフレンドコードの形の文字も伏せます。v0.5.8 からは調査用の `[Diagnostics] WireLog`（既定オフ）を有効にしても、発言、名前、通信の中身は記録しません。新しいランチャーで報告 zip を作る際は、旧版を含む通信診断の行を除きます。
 
 MOD の自己検査のログでは、2 文字以下の Windows の利用者名は、道の形の所だけ伏せます。
 
@@ -705,7 +705,7 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 1. `C:\Program Files (x86)\Steam\steamapps\common\Among Us` を丸ごと別フォルダにコピーします（例: `デスクトップ\Among Us PocketRoles`）。
 2. 上の BepInEx の zip をそのコピー先に展開します（`Among Us.exe` と同じ階層に `winhttp.dll`、`doorstop_config.ini`、`BepInEx\` フォルダが並ぶ状態）。
 3. **Steam を起動した状態で**、コピー先の `Among Us.exe` を **1 回起動** します。初回は BepInEx が `BepInEx\interop` を生成するため、タイトル画面が出るまで **1〜3 分** かかります。タイトルまで出たら閉じて構いません。
-4. GitHub Releases の `PocketRoles-<ver>.zip` をコピー先に展開します（`BepInEx\plugins\PocketRoles.dll` と `BepInEx\PocketRoles\lang\*.json`、README、LICENSE、NOTICE が入っています。v0.5.6 からは手順 2 と同じ 64bit 用の BepInEx 一式・`licenses` フォルダ・`!README-64bit.txt` も入っていて、上書きしてかまいません）。
+4. GitHub Releases の `PocketRoles-<ver>.zip` をコピー先に展開します（`BepInEx\plugins\PocketRoles.dll` と `BepInEx\PocketRoles\lang-defaults\*.json`、README、LICENSE、NOTICE が入っています。v0.5.6 からは手順 2 と同じ 64bit 用の BepInEx 一式・`licenses` フォルダ・`!README-64bit.txt` も入っていて、上書きしてかまいません）。
 5. コピー先の `Among Us.exe` を起動します（Steam ライブラリからではなく、コピー先の exe を直接。Steam は起動しておく）。画面左上に `PocketRoles v0.5.8`、タイトル画面の右側の窓に PocketRoles のパネルが出れば MOD が読み込まれています。`BepInEx\LogOutput.log` に `PocketRoles v0.5.8 loaded` と出ていることでも確認できます。
 
 初回起動時に `BepInEx\config\jp.pocketroles.mod.cfg`（設定）、`BepInEx\PocketRoles\lang\`（言語ファイル）、`BepInEx\PocketRoles\{hats,visors,nameplates,music,images}\` と `README.txt`（見た目カスタマイズ用）が生成されます。権限ファイル `Admin.txt` / `Moderator.txt` / `VIP.txt` / `Banlist.txt` は最初に部屋を作った時に `BepInEx\PocketRoles\` に作られます。DeepL を使う場合の `deepl-key.txt` は自分で作ります（[13 章](#13-言語日本語--中文--english)）。
@@ -727,7 +727,9 @@ PocketRoles は無償・非営利です。この MOD や MOD 部屋を使った�
 
 ### 6.1 PocketRoles Launcher の 2 つのモード
 
-デスクトップの **「PocketRoles Launcher」** ショートカット（実体は `PocketRoles Launcher.cmd` → `PocketRolesLauncher.ps1`）で起動する小さな GUI です（PowerShell 5.1 / WinForms、管理者権限不要、ランチャー v0.4.0）。起動時に自動で 2 つのモードのどちらかになります。
+デスクトップの **「PocketRoles Launcher」** ショートカット（実体は `PocketRoles Launcher.cmd` → `PocketRolesLauncher.ps1`）で起動する小さな GUI です（PowerShell 5.1 / WinForms、管理者権限不要、ランチャー v0.4.2）。起動時に自動で 2 つのモードのどちらかになります。
+
+ゲームのコピーが途中で失敗したときは、「インストール」を押すとコピーをやり直せます（空き容量が足りないときや、Steam・セキュリティソフトがファイルを使っているときに起こります）。
 
 | モード | いつ | できること |
 |---|---|---|
@@ -1576,10 +1578,11 @@ v0.5.5 から、中国語と日本語の文章はゲームの公式の翻訳の�
 - 「キー」→「文章」の平坦な JSON です（UTF-8、コメント不可）。キーの意味は 3 つのファイルを見比べれば分かります。
 - `{0}` `{1}` のような差し込みは **そのまま残して** ください（数や名前が入ります）。
 - 役職名は `role.<役職キー>.name`、説明は `role.<役職キー>.desc` で変更できます（役職キー: `sheriff`、`mayor`、`snitch`、`lighter`、`speedbooster`、`bait`、`madmate`、`vampire`、`mafia`、`jester`、`opportunist`、`terrorist`、`jackal`）。設定タブの見出し・項目名は `opt.section.*` / `opt.name.*`、歯車パネルは `ui.gear.*`。
-- キーが無い場合は MOD 内蔵の文章が使われます。JSON が壊れている場合はそのファイルを無視して内蔵の文章に戻り、ログにエラーが出ます。
+- キーが無い場合は MOD 内蔵の文章が使われます。ファイルが読めない、UTF-8 でない、または JSON が壊れている場合は、原本を変更せずに内蔵の文章を使います。対象のファイル名は画面とログで確認できます。
 - 編集後は `/lang reload`（ホスト）かゲームの再起動で反映されます。
 - アップデートで新しいキーが増えた場合、起動時に **不足しているキーだけ** が内蔵の文章で追記されます（自分で編集した文章はそのまま残ります）。新しい既定ファイルを得たい時はファイルを削除して起動してください。
-- v0.5.5 から、**自分で変えていない文章は新しい版の文章に置き換わります**（例: 中国語の Impostor の訳が公式の「伪装者」に）。以前の版が内蔵していた文章（GitHub の PR #1 の中国語ファイルの文章も含みます）と一字一句同じ行だけが対象で、自分で書き換えた文章には触れません（ただし、前の版の文章に自分で戻していた行も、そのファイルで初めて反映する時は 1 回だけ新しい文章になります）。どこまで反映したかは同じフォルダの `defaults-applied.txt` に書かれ、新しい版ごとに 1 回だけ行います（置き換わった後に自分で前の言い方へ戻した行は、そのまま残ります）。ランチャーやリリースの zip で入れ直した時は、これまでどおり `lang` の json ごと上書きされます（自分で書き換えた文章も消えるので、先に写しを取ってください）。
+- v0.5.5 から、**自分で変えていない文章は新しい版の文章に置き換わります**（例: 中国語の Impostor の訳が公式の「伪装者」に）。以前の版が内蔵していた文章（GitHub の PR #1 の中国語ファイルの文章も含みます）と一字一句同じ行だけが対象で、自分で書き換えた文章には触れません（ただし、前の版の文章に自分で戻していた行も、そのファイルで初めて反映する時は 1 回だけ新しい文章になります）。どこまで反映したかは同じフォルダの `defaults-applied.txt` に書かれ、新しい版ごとに 1 回だけ行います（置き換わった後に自分で前の言い方へ戻した行は、そのまま残ります）。
+- v0.5.8 の配布 ZIP で更新や再インストールをしても、`lang` の編集内容は残ります。v0.5.8 のランチャーは旧版の ZIP を使う場合も `lang` を上書きしません。旧版の ZIP を手動で上書き展開する場合や、旧ランチャーで旧版の ZIP を使う場合は、先に `lang` フォルダを別の場所にコピーしてください。
 
 役職名の指定（`/set`、`/assign`、`/cmd r`）は言語に関係なく、英語名・日本語名・中国語名・短縮形のどれでも通ります。
 
@@ -2382,7 +2385,7 @@ build.cmd
 - `lang\*.json` と `assets\PocketRoles-256.png`（タイトル画面のアイコン）は埋め込みリソースとして DLL に含まれ、言語ファイルは初回起動時に `BepInEx\PocketRoles\lang\` へ書き出されます。文言を変えたい時は DLL を作り直さなくても書き出されたファイルを編集すれば済みます。
 - 動作確認: MOD 用コピーの `Among Us.exe` を起動し、`BepInEx\LogOutput.log` に `PocketRoles v0.5.8 loaded` が出ていること、Harmony のパッチエラーが無いことを確認します。
 
-配布用 zip の作成: `powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <フォルダ>`（`-SkipBuild` でビルドを省略）。`dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README 3 種、LICENSE、NOTICE。v0.5.6 からは、大きさと SHA-256 を確かめた BepInEx 6.0.0-be.735 win-x64 の zip の中身（`changelog.txt` を除く）・`licenses\`・`!README-64bit.txt` も入れ、`BepInEx/plugins/PocketRoles.dll` を必ず最後の項目にします。BepInEx の zip は `-BepZip` で渡すか、無ければ配布元から取ります。ビルドが読むゲームのフォルダは `-GameDir`）と `dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis のトレイアプリ `aegis\Aegis.ps1` / `Aegis.cmd` と定義ファイル `aegis\definitions.txt` / `definitions.txt.sig`。開発者用の BAN 管理は入りません）、ソースの zip 3 つ（`Source-BepInEx-6.0.0-be.735-5fef357.zip`・`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`・`Source-UnityDoorstop-4.3.0.zip`。v0.5.6 から。LGPL の部品 BepInEx・Il2CppInterop・Unity Doorstop のソースで、`-SourceZipDir` で渡したフォルダから写します。名前・大きさ・SHA-256 がスクリプトに書いた値と違えば止まります）、`SHA256SUMS.txt`（上の zip 5 つの SHA-256。5 行）、`SHA256SUMS.txt.sig` ができます。バージョンは `PocketRoles.csproj` の `<Version>` から取ります。v0.5.5 から、最後に `SHA256SUMS.txt` への署名で鍵のパスワードを 1 回聞きます（`-NoSign` で省けますが、その `dist` は公開できません）。署名するビルド（`-NoSign` なし）には `-SourceZipDir <ソースの zip 3 つだけが入ったフォルダ>` が必ず要り、付け忘れると何も作らずに最初に止まります（省けるのは `-NoSign` の試しのビルドだけで、その一覧は zip 2 つの 2 行です。その `dist` には後からも署名しません）。**GitHub Releases には 7 つとも添付してください**（zip 2 つ・ソースの zip 3 つ・`SHA256SUMS.txt`・`SHA256SUMS.txt.sig`）。ランチャーの「更新を確認」「インストール」は最新版を取得できます（リリースの資産名 `PocketRoles-<ver>.zip` を探します）。手順は `support/RELEASE-SIGNING.md`。
+配布用 zip の作成: `powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZipDir <フォルダ>`（`-SkipBuild` でビルドを省略）。`dist\PocketRoles-<ver>.zip`（`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang-defaults\*.json`、README 3 種、LICENSE、NOTICE。v0.5.6 からは、大きさと SHA-256 を確かめた BepInEx 6.0.0-be.735 win-x64 の zip の中身（`changelog.txt` を除く）・`licenses\`・`!README-64bit.txt` も入れ、`BepInEx/plugins/PocketRoles.dll` を必ず最後の項目にします。BepInEx の zip は `-BepZip` で渡すか、無ければ配布元から取ります。ビルドが読むゲームのフォルダは `-GameDir`）と `dist\PocketRoles-Setup-<ver>.zip`（`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、`はじめに.txt`、Aegis のトレイアプリ `aegis\Aegis.ps1` / `Aegis.cmd` と定義ファイル `aegis\definitions.txt` / `definitions.txt.sig`。開発者用の BAN 管理は入りません）、ソースの zip 3 つ（`Source-BepInEx-6.0.0-be.735-5fef357.zip`・`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`・`Source-UnityDoorstop-4.3.0.zip`。v0.5.6 から。LGPL の部品 BepInEx・Il2CppInterop・Unity Doorstop のソースで、`-SourceZipDir` で渡したフォルダから写します。名前・大きさ・SHA-256 がスクリプトに書いた値と違えば止まります）、`SHA256SUMS.txt`（上の zip 5 つの SHA-256。5 行）、`SHA256SUMS.txt.sig` ができます。バージョンは `PocketRoles.csproj` の `<Version>` から取ります。v0.5.5 から、最後に `SHA256SUMS.txt` への署名で鍵のパスワードを 1 回聞きます（`-NoSign` で省けますが、その `dist` は公開できません）。署名するビルド（`-NoSign` なし）には `-SourceZipDir <ソースの zip 3 つだけが入ったフォルダ>` が必ず要り、付け忘れると何も作らずに最初に止まります（省けるのは `-NoSign` の試しのビルドだけで、その一覧は zip 2 つの 2 行です。その `dist` には後からも署名しません）。**GitHub Releases には 7 つとも添付してください**（zip 2 つ・ソースの zip 3 つ・`SHA256SUMS.txt`・`SHA256SUMS.txt.sig`）。ランチャーの「更新を確認」「インストール」は最新版を取得できます（リリースの資産名 `PocketRoles-<ver>.zip` を探します）。手順は `support/RELEASE-SIGNING.md`。
 
 管理人キットの作成（v0.5.5、作者用）: `powershell -NoProfile -ExecutionPolicy Bypass -File tools\make-admin-kit.ps1 [-OutDir <フォルダ>]`。`Aegis-管理人キット-<ver>.zip`（`aegis\AegisBan.cmd`・`aegis\AegisBan.ps1`・`assets\Aegis.ico`・`管理人キットの使い方.txt`）ができ、決めた 4 つ以外のファイルや、鍵・設定・証明書のファイル（`*.prkey` `*.xml` `*.cfg` など）、秘密鍵らしい中身があれば zip を消して止まります。バージョンは同じく `PocketRoles.csproj` の `<Version>` から。署名もビルドもせず、鍵のフォルダも開きません。`build-release.ps1` には入れていません（リリースの資産名に日本語を使えないことと、管理人には Discord で直接渡すため）。
 

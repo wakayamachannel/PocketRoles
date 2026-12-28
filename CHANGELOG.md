@@ -2,13 +2,36 @@
 
 Among Us **2026.12.1**（Steam / Windows）向けのホスト専用役職 MOD。日付は日本時間。詳しい説明は `README.md`（日本語）/ `README.zh-CN.md` / `README.en.md`。
 
-## v0.5.8 — 2026-12-?? — Among Us 2026.12.1
+## v0.5.8 — 2026-12-29 — Among Us 2026.12.1
 
 - **Among Us 2026.12.1 に対応**。PocketRoles の版を 0.5.8 に更新しました。
 - **Aegis のトレイアプリの対応版を MOD と統一**。どちらも Among Us 2026.12.1 だけに対応します。
 - **Aegis の定義ファイルの下限を 7 に**。定義ファイル v7 は MOD の公開と同時に配布します。
+- **言語ファイルの編集内容を保持**。更新や再インストールで `lang` の文章が消える問題を修正しました。初回は MOD がファイルを作り、更新時は不足する項目を補います。
+- **通信診断の記録を見直し**。`WireLog` は発言、名前、通信の中身を記録しません。新しいランチャーは旧版の通信診断の行も報告 zip から除きます。
+- **ゲームの版の確認**。`2026.12.1S` や `2026.12.1.0` も対応版として扱います。版を読み取れないときは、確認できなかったことをお知らせします。
+- タイトル画面では、文字を表示してから幅を測るようにしました。
 - **README 3 言語の StarPocket Client の案内を、1.2.0（会社の署名付き・新しい配布ページ）に合わせました**。「発行元に会社の名前が出たら偽物」という古い説明を消しました。
 - **公開用の zip を作る時に、ゲームのコピーの版を確かめる**ようにしました（対応版と違う時や、`BepInEx\interop` がゲーム本体より古い時は止まります）。
+- 対応版の案内を統一し、公開する試験台本と報告から作業者の利用者名を含むパスを除きました。
+
+**简体中文**
+
+- PocketRoles 更新至 0.5.8，模组和 Aegis 托盘程序仅支持 Among Us 2026.12.1。Aegis 定义文件的最低版本为 7，v7 将与模组一同发布。
+- 更新或重新安装时会保留 `lang` 中编辑过的文本。模组会在首次启动时创建文件，并在更新后补齐缺少的条目。
+- `WireLog` 不再记录聊天内容、玩家姓名或通信正文。新启动器会从报告 zip 中排除通信诊断日志行，包括旧版的记录。
+- `2026.12.1S` 和 `2026.12.1.0` 也视为支持的版本。无法读取版本时会单独提示。
+- 三种语言的 README 已更新 StarPocket Client 的说明，对应 1.2.0（带公司签名，新的下载页面）。
+- 标题画面会在显示文字后测量宽度。统一了支持版本的说明，并从公开的测试脚本和报告中移除了包含开发者用户名的路径。
+
+**English**
+
+- PocketRoles 0.5.8 and Aegis support Among Us 2026.12.1 only. Aegis requires definitions v7 or later. Version 7 will ship with the mod.
+- Updates and reinstalls preserve edited text in `lang`. The mod creates the files on first launch and adds missing entries after an update.
+- `WireLog` omits chat, player names and packet contents. The new launcher excludes these diagnostic lines from report zips, including lines from older versions.
+- `2026.12.1S` and `2026.12.1.0` also count as supported. A separate message appears if the game version cannot be verified.
+- The StarPocket Client section of all three READMEs now describes version 1.2.0, which carries the company signature and has a new download page.
+- The title screen measures text width after enabling the text. We also corrected the supported version in the instructions and removed paths containing the developer’s username from public tests and reports.
 
 ## v0.5.7 — 単独では公開せず、v0.5.8 に含めました — Among Us 2026.9.29
 

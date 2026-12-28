@@ -171,9 +171,12 @@ internal static class Program
             string project = File.ReadAllText(Path.Combine(repo, "PocketRoles.csproj"), Encoding.UTF8);
             Check("版の行が新しい名前付きの鍵と実際の版を使う", menu.Contains("menu.panel.version.named") && menu.Contains("PocketRolesPlugin.Version, PocketRolesPlugin.SupportedGameVersion"));
             Check("パネルの版行に失敗したら代わりの表示へ", menu.Contains("version line could not be created"));
-            Check("Refresh と重なり回避で共通の非表示判定を使う", Regex.Matches(menu, @"MenuStatusCore\.HidesLine\(Visible, Core\.Game\.VersionMismatch, Net\.UpdateFloor\.Blocking, Net\.SelfScan\.Refusing\)").Count == 2);
-            Check("LateTick が共通の表示判定を使う", credits.Contains("MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)"));
-            Check("警告に SelfScan を含める", credits.Contains("MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing)") && credits.Contains("Net.SelfScan.Refusing, refusing"));
+            Check("Refresh と重なり回避で共通の非表示判定を使う", Regex.Matches(menu, @"MenuStatusCore\.HidesLine\(Visible, Core\.Game\.VersionMismatch, Net\.UpdateFloor\.Blocking, Net\.SelfScan\.Refusing, Lang\.HasLoadWarning\)").Count == 2);
+            Check("LateTick が共通の表示判定を使う", credits.Contains("MenuStatusCore.ShowLine(MenuPanel.Visible, Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing, Lang.HasLoadWarning)"));
+            Check("警告に SelfScan と言語ファイルを含める", credits.Contains("MenuStatusCore.HasWarning(Core.Game.VersionMismatch, Net.UpdateFloor.Blocking, Net.SelfScan.Refusing, Lang.HasLoadWarning)") && credits.Contains("Net.SelfScan.Refusing, refusing, Lang.LoadNotice"));
+            Check("パネル表示中も言語の案内を隠さない", MenuStatusCore.ShowLine(true, false, false, false, true) && !MenuStatusCore.HidesLine(true, false, false, false, true));
+            Check("署名が無効でも言語の案内を表示", MenuStatusCore.BuildText(true, false, "", 0, "", "", false, "", false, "", false, "", "ja.json") == "<color=#ffc04a>ja.json</color>");
+            Check("再読み込み時の案内", File.ReadAllText(Path.Combine(repo, "src", "Chat", "Commands.cs")).Contains("Reply(sender, Lang.HasLoadWarning ? Lang.LoadNotice"));
             int startPatch = credits.IndexOf("class UI_CreditsMainMenuStartPatch", StringComparison.Ordinal);
             int latePatch = credits.IndexOf("class UI_CreditsMainMenuLateUpdatePatch", StringComparison.Ordinal);
             string startBody = startPatch >= 0 && latePatch > startPatch ? credits.Substring(startPatch, latePatch - startPatch) : "";

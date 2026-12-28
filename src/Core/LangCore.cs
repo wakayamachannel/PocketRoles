@@ -152,11 +152,15 @@ namespace PocketRoles.Core
             public int ValueEnd;   // exclusive
         }
 
-        /// <summary>Parses <c>{ "key": "text", … }</c>. Non-string values are skipped; comments are not allowed. Later duplicates win.</summary>
-        public static Dictionary<string, string> ParseFlatJson(string json)
+        /// <summary>Only string pairs. For user files and historical snapshots the last occurrence wins.</summary>
+        public static Dictionary<string, string> ParseFlatJson(string json, bool rejectDuplicates = false)
         {
             var result = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var e in ParseEntries(json)) result[e.Key] = e.Value;
+            foreach (var e in ParseEntries(json))
+            {
+                if (rejectDuplicates && result.ContainsKey(e.Key)) throw new FormatException("duplicate key");
+                result[e.Key] = e.Value;
+            }
             return result;
         }
 
@@ -164,8 +168,8 @@ namespace PocketRoles.Core
         public static List<Entry> ParseEntries(string json)
         {
             var list = new List<Entry>();
-            if (json == null) throw new FormatException("no text");
-            int i = 0;
+            if (json == null || json.IndexOf('\0') >= 0) throw new FormatException("invalid text");
+            int i = json.Length > 0 && json[0] == '\uFEFF' ? 1 : 0;
             SkipWs(json, ref i);
             if (i >= json.Length || json[i] != '{') throw new FormatException("expected '{'");
             i++;
@@ -174,25 +178,25 @@ namespace PocketRoles.Core
                 SkipWs(json, ref i);
                 if (i >= json.Length) throw new FormatException("unexpected end");
                 if (json[i] == '}') { i++; break; }
-                if (json[i] == ',') { i++; continue; }
+                if (list.Count > 0)
+                {
+                    if (json[i++] != ',') throw new FormatException("expected ','");
+                    SkipWs(json, ref i);
+                    if (i >= json.Length) throw new FormatException("unexpected end");
+                }
                 if (json[i] != '"') throw new FormatException($"expected '\"' at {i}");
                 string key = ReadString(json, ref i);
                 SkipWs(json, ref i);
                 if (i >= json.Length || json[i] != ':') throw new FormatException($"expected ':' at {i}");
                 i++;
                 SkipWs(json, ref i);
-                if (i >= json.Length) throw new FormatException("unexpected end");
-                if (json[i] == '"')
-                {
-                    int start = i;
-                    string value = ReadString(json, ref i);
-                    list.Add(new Entry { Key = key, Value = value, ValueStart = start, ValueEnd = i });
-                }
-                else
-                {
-                    SkipValue(json, ref i);
-                }
+                if (i >= json.Length || json[i] != '"') throw new FormatException($"expected string at {i}");
+                int start = i;
+                string value = ReadString(json, ref i);
+                list.Add(new Entry { Key = key, Value = value, ValueStart = start, ValueEnd = i });
             }
+            SkipWs(json, ref i);
+            if (i != json.Length) throw new FormatException($"unexpected text at {i}");
             return list;
         }
 
@@ -201,7 +205,7 @@ namespace PocketRoles.Core
             while (i < s.Length)
             {
                 char c = s[i];
-                if (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '﻿') i++;
+                if (c == ' ' || c == '\t' || c == '\r' || c == '\n') i++;
                 else break;
             }
         }
@@ -214,7 +218,18 @@ namespace PocketRoles.Core
             while (i < s.Length)
             {
                 char c = s[i++];
-                if (c == '"') return sb.ToString();
+                if (c == '"')
+                {
+                    string text = sb.ToString();
+                    for (int j = 0; j < text.Length; j++)
+                    {
+                        if (!char.IsSurrogate(text[j])) continue;
+                        if (!char.IsSurrogatePair(text, j)) throw new FormatException("unpaired surrogate");
+                        j++;
+                    }
+                    return text;
+                }
+                if (c < ' ') throw new FormatException("unescaped control character");
                 if (c != '\\') { sb.Append(c); continue; }
                 if (i >= s.Length) break;
                 char e = s[i++];
@@ -229,41 +244,15 @@ namespace PocketRoles.Core
                     case 'r': sb.Append('\r'); break;
                     case 't': sb.Append('\t'); break;
                     case 'u':
-                        if (i + 4 > s.Length) throw new FormatException("bad \\u escape");
-                        sb.Append((char)Convert.ToInt32(s.Substring(i, 4), 16));
+                        if (i + 4 > s.Length || !int.TryParse(s.Substring(i, 4), System.Globalization.NumberStyles.AllowHexSpecifier,
+                            System.Globalization.CultureInfo.InvariantCulture, out int code)) throw new FormatException("bad \\u escape");
+                        sb.Append((char)code);
                         i += 4;
                         break;
-                    default: sb.Append(e); break;
+                    default: throw new FormatException("unknown escape");
                 }
             }
             throw new FormatException("unterminated string");
-        }
-
-        /// <summary>Skips a non-string JSON value (number, literal, nested object/array).</summary>
-        private static void SkipValue(string s, ref int i)
-        {
-            int depth = 0;
-            bool inStr = false;
-            while (i < s.Length)
-            {
-                char c = s[i];
-                if (inStr)
-                {
-                    if (c == '\\') { i += 2; continue; }
-                    if (c == '"') inStr = false;
-                    i++;
-                    continue;
-                }
-                if (c == '"') { inStr = true; i++; continue; }
-                if (c == '{' || c == '[') { depth++; i++; continue; }
-                if (c == '}' || c == ']')
-                {
-                    if (depth == 0) return;
-                    depth--; i++; continue;
-                }
-                if (depth == 0 && c == ',') return;
-                i++;
-            }
         }
 
         /// <summary>Escapes a string for a JSON literal (used when writing tables).</summary>
@@ -302,7 +291,6 @@ namespace PocketRoles.Core
                 char c = head[i];
                 if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
                 if (c == '{') break;
-                if (c == ',') { head = head.Substring(0, i); } // a trailing comma is not valid JSON; take it over
                 hasEntries = true;
                 break;
             }
@@ -413,14 +401,22 @@ namespace PocketRoles.Core
         public static Dictionary<string, int> ParseApplied(string text)
         {
             var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            if (string.IsNullOrEmpty(text)) return d;
-            foreach (string raw in text.Split('\n'))
+            if (string.IsNullOrEmpty(text)) throw new FormatException("empty history");
+            if (text[0] == '\uFEFF') text = text.Substring(1);
+            // FormatApplied always terminates each row. Ignore a partial last number, keeping earlier rows.
+            string[] lines = text.Split('\n');
+            for (int i = 0; i < lines.Length - 1; i++)
             {
-                string line = raw.Trim();
-                if (line.Length == 0 || line[0] == '#') continue;
+                string line = lines[i].TrimEnd('\r');
+                if (line.Length == 0 || line[0] == '#' || line.IndexOf('\0') >= 0) continue;
                 string[] f = line.Split('\t');
-                if (f.Length == 2 && int.TryParse(f[1].Trim(), out int g)) d[f[0].Trim()] = g;
+                if (f.Length != 2 || (f[0] != "ja.json" && f[0] != "zh-CN.json" && f[0] != "en.json") ||
+                    !int.TryParse(f[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int g) ||
+                    g <= 0) continue;
+                // Never reapply an older generation over a host's edits.
+                if (!d.TryGetValue(f[0], out int previous) || g > previous) d[f[0]] = g;
             }
+            if (d.Count == 0) throw new FormatException("empty history");
             return d;
         }
 

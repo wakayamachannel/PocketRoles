@@ -176,7 +176,7 @@ It does these steps in order and stops at the first one that fails.
 14. Checks the definitions file's signature with `tools\sign-definitions.ps1 -Verify` (no private key is used).
 15. Checks that the AegisHash copies embedded in the tray (`aegis\Aegis.ps1`) and the BAN console (`aegis\AegisBan.ps1`) equal `src\Net\AegisHash.cs`, and that they match `tests\aegis-hash-vectors.txt`.
 16. Makes these in `dist\`. While making the MOD zip it also checks that `winhttp.dll` matches the x64 Doorstop 4.3.0 fingerprint and is 64-bit, that the BepInEx files equal those in the original zip, and the order inside the zip (`winhttp.dll` second to last and `PocketRoles.dll` last, so an install that stops halfway is never left half done):
-    - `PocketRoles-<version>.zip`: `BepInEx\plugins\PocketRoles.dll`, `BepInEx\PocketRoles\lang\*.json`, the README (3 languages), `LICENSE`, `NOTICE` (since v0.5.6 also the checked BepInEx 6.0.0-be.735 win-x64 contents, `licenses\` and `!README-64bit.txt`)
+    - `PocketRoles-<version>.zip`: `BepInEx\plugins\PocketRoles.dll`, `BepInEx\PocketRoles\lang-defaults\*.json`, the README (3 languages), `LICENSE`, `NOTICE` (since v0.5.6 also the checked BepInEx 6.0.0-be.735 win-x64 contents, `licenses\` and `!README-64bit.txt`)
     - `PocketRoles-Setup-<version>.zip`: `PocketRolesLauncher.ps1`, `PocketRoles Launcher.cmd`, `assets\PocketRoles.ico`,
       `aegis\Aegis.ps1`, `Aegis.cmd`, `definitions.txt`, `definitions.txt.sig`, `はじめに.txt` (getting started)
     - `Source-BepInEx-6.0.0-be.735-5fef357.zip`, `Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`, `Source-UnityDoorstop-4.3.0.zip`: the source zips copied from `-SourceZipDir` (the GitHub zips, unchanged)

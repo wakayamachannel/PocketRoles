@@ -421,7 +421,13 @@ namespace PocketRoles.Tools
             Eq(LangCore.Hash("内鬼"), LangCore.Hash("内鬼"), "hash is stable");   // terms-ok
             Check(LangCore.Hash("内鬼") != LangCore.Hash("伪装者"), "different texts, different hashes");   // terms-ok
 
-            string json = "{\r\n  \"a\": \"x\\n\\\"y\\\"\",\r\n  \"n\": 5,\r\n  \"b\": \"中文\",\r\n  \"a\": \"last\"\r\n}\r\n";
+            string json = "{\r\n  \"a\": \"x\\n\\\"y\\\"\",\r\n  \"b\": \"中文\",\r\n  \"a\": \"last\"\r\n}\r\n";
+            foreach (string invalid in new[] { "{\"n\":5}", "{\"a\":null}", "{}extra", "{\"k\":\"a\",}", "{\"k\":\"\\z\"}" })
+            {
+                bool rejected = false;
+                try { LangCore.ParseEntries(invalid); } catch (FormatException) { rejected = true; }
+                Check(rejected, "不正な辞書を拒否 " + invalid);
+            }
             var entries = LangCore.ParseEntries(json);
             Check(entries.Count == 3, "ParseEntries: string entries only, duplicates kept", entries.Count.ToString());
             Eq("x\n\"y\"", entries[0].Value, "ParseEntries decodes escapes");
@@ -591,14 +597,25 @@ namespace PocketRoles.Tools
                 string merge = Program.Git(repo, "log", "--merges", "--format=%H %P", "HEAD").Split('\n')
                     .Select(l => l.Trim().Split(' ')).Where(p => p.Length >= 3 && p[2] == Pr1)
                     .Select(p => p[0]).FirstOrDefault();
-                Check(merge != null, "PR #1 merged (a merge commit whose second parent is " + Pr1.Substring(0, 7) + ")");
-                if (merge != null)
-                    Check(tested.Contains(Program.Git(repo, "rev-parse", merge + "^1").Trim()), "the v0.5.5 draft before PR #1 is among the builds tested");
-                Check(tested.Contains(Pr1), "PR #1's own commit is among the files tested (its texts count as old defaults)");
-
-                // PR #1's own file: a host who copied it gets today's wording, also where the merge did not take the PR's text
-                // (the owner's choice, 2026-09-23), and the v0.5.4 texts in it (keys the PR did not touch) get today's too
-                string prFile = Program.Git(repo, "show", Pr1 + ":lang/zh-CN.json");
+                string prFile;
+                const string publicV055 = "95d73e76365a9b2b69462214fcc94c4d383216a5";
+                if (merge == null && !tested.Contains(Pr1) && tested.Contains(publicV055))
+                {
+                    // 公開履歴では v0.5.5 が一つの記録。変更履歴にある PR #1 の旧訳を v0.5.4 に入れて試す。
+                    Console.WriteLine("公開履歴のため PR #1 は旧訳2件の見本で確認します。");
+                    Check(h.SupersededIn("zh-CN.json", "vrole.ph", "幻术师") == 5, "PR #1 幻术师 の更新世代");   // terms-ok
+                    Check(h.SupersededIn("zh-CN.json", "perm.level.mod", "主持") == 5, "PR #1 主持 の更新世代");   // terms-ok
+                    prFile = v054.Replace("\"vrole.ph\": \"幻影\"", "\"vrole.ph\": \"幻术师\"")   // terms-ok
+                                 .Replace("\"perm.level.mod\": \"版主\"", "\"perm.level.mod\": \"主持\"");   // terms-ok
+                }
+                else
+                {
+                    Check(merge != null, "PR #1 merged (a merge commit whose second parent is " + Pr1.Substring(0, 7) + ")");
+                    if (merge != null)
+                        Check(tested.Contains(Program.Git(repo, "rev-parse", merge + "^1").Trim()), "the v0.5.5 draft before PR #1 is among the builds tested");
+                    Check(tested.Contains(Pr1), "PR #1's own commit is among the files tested (its texts count as old defaults)");
+                    prFile = Program.Git(repo, "show", Pr1 + ":lang/zh-CN.json");
+                }
                 var pr = LangCore.ParseFlatJson(prFile);
                 var tp = LangCore.ParseFlatJson(LangCore.UpdateOldDefaults(prFile, "zh-CN.json", current, h, 0, out _));
                 Check(pr["vrole.ph"] != current["vrole.ph"] && pr["perm.level.mod"] != current["perm.level.mod"]
@@ -606,8 +623,8 @@ namespace PocketRoles.Tools
                 Eq(current["vrole.ph"], tp["vrole.ph"], "PR #1's file: its own Phantom name updated (幻象师)");
                 Eq(current["perm.level.mod"], tp["perm.level.mod"], "PR #1's file: its own moderator word updated (版主)");
                 Eq(current["cmd.haison.game"], tp["cmd.haison.game"], "PR #1's file: a v0.5.4 text it did not touch gets today's (废局)");
-                // a PR text that the merge shipped as a default and a later commit changed (kill.slash) is an old default like any other
-                Eq(current["kill.slash"], tp["kill.slash"], "PR #1's file: a PR text a build shipped and later changed gets today's (kill.slash)");
+                // kill.slash は元の履歴では PR #1 の文、公開履歴の見本では v0.5.4 の文を確認する。
+                Eq(current["kill.slash"], tp["kill.slash"], "kill.slash の旧文を現行の文に更新");
 
                 // a host who copied PR #1's file and then ran one of the builds above, which kept the PR's own texts: at the
                 // next start, today's history from that build's generation brings the rest

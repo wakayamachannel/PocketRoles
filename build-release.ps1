@@ -1,5 +1,5 @@
 ﻿# PocketRoles: リリース用 zip を作ります (GitHub Releases に添付するもの)
-#   dist\PocketRoles-<ver>.zip        … mod 本体 (BepInEx\plugins\PocketRoles.dll, BepInEx\PocketRoles\lang\*.json, README*, LICENSE, NOTICE)
+#   dist\PocketRoles-<ver>.zip        … mod 本体 (BepInEx\plugins\PocketRoles.dll, BepInEx\PocketRoles\lang-defaults\*.json, README*, LICENSE, NOTICE)
 #                                       v0.5.6 から: BepInEx 6.0.0-be.735 (win-x64) の一式・licenses\・!README-64bit.txt も入れます (下の「案 B」)
 #   dist\PocketRoles-Setup-<ver>.zip  … 友達用ランチャー (PocketRolesLauncher.ps1, PocketRoles Launcher.cmd, assets\PocketRoles.ico, はじめに.txt)
 #   dist\Source-*.zip                 … (-SourceZipDir の時だけ) LGPL の部品のソースの zip 3 つ。渡したフォルダから写します
@@ -417,7 +417,7 @@ function New-ZipFromDir([string]$dir, [string]$zip) {
 # v0.5.6 (design 2-4, review finding 2): the ORDER of PocketRoles-<ver>.zip. The old launcher's Expand-ZipOver writes the
 # entries one by one in zip order and stops at the first failure (a virus scanner holding a file, a full disk). So:
 #   1 everything else (BepInEx\core, BepInEx\patchers, dotnet\, doorstop_config.ini, .doorstop_version, README*, licenses ...)
-#   2 BepInEx/PocketRoles/lang/*.json and !README-64bit.txt
+#   2 BepInEx/PocketRoles/lang-defaults/*.json and !README-64bit.txt
 #   3 winhttp.dll                       (always the SECOND-TO-LAST entry)
 #   4 BepInEx/plugins/PocketRoles.dll  (always the LAST entry)
 # A cut-off update then leaves the old DLL, which every check still calls out of date ("update needed", "Check for updates"
@@ -430,7 +430,7 @@ function New-ZipFromDir([string]$dir, [string]$zip) {
 function Get-ModZipRank([string]$rel) {
     if ($rel -ceq 'BepInEx/plugins/PocketRoles.dll') { return 4 }
     if ($rel -ceq 'winhttp.dll') { return 3 }
-    if ($rel.StartsWith('BepInEx/PocketRoles/lang/', [StringComparison]::Ordinal) -or $rel -ceq '!README-64bit.txt') { return 2 }
+    if ($rel.StartsWith('BepInEx/PocketRoles/lang-defaults/', [StringComparison]::Ordinal) -or $rel -ceq '!README-64bit.txt') { return 2 }
     return 1
 }
 function New-ModZip([string]$dir, [string]$zip) {
@@ -516,7 +516,10 @@ function Copy-IntoNew([string]$src, [string]$dstDir) {
     Copy-Into $src $dstDir
 }
 Copy-IntoNew $dll (Join-Path $modStage 'BepInEx\plugins')
-foreach ($j in (Get-ChildItem (Join-Path $root 'lang') -Filter *.json -File)) { Copy-IntoNew $j.FullName (Join-Path $modStage 'BepInEx\PocketRoles\lang') }
+# 旧ランチャーも ZIP の全項目を上書きする。編集用の lang は MOD が埋め込みから作成・補完する。
+foreach ($name in @('ja.json', 'zh-CN.json', 'en.json')) {
+    Copy-IntoNew (Join-Path $root "lang\$name") (Join-Path $modStage 'BepInEx\PocketRoles\lang-defaults')
+}
 foreach ($n in @('README.md', 'README.zh-CN.md', 'README.en.md', 'LICENSE', 'NOTICE')) {
     $p = Join-Path $root $n
     if (-not (Test-Path $p)) { throw "見つかりません: $p" }   # v0.5.6: LICENSE and NOTICE carry the licence notices of the bundled BepInEx
@@ -566,12 +569,16 @@ try {
     $iLastRuntime = -1; $iLastLang = -1
     for ($i = 0; $i -lt $names.Count; $i++) {
         if ($names[$i].StartsWith('dotnet/', [StringComparison]::Ordinal) -or $names[$i].StartsWith('BepInEx/core/', [StringComparison]::Ordinal)) { $iLastRuntime = $i }
-        if ($names[$i].StartsWith('BepInEx/PocketRoles/lang/', [StringComparison]::Ordinal)) { $iLastLang = $i }
+        if ($names[$i].StartsWith('BepInEx/PocketRoles/lang-defaults/', [StringComparison]::Ordinal)) { $iLastLang = $i }
     }
     if ($iWin -lt 0 -or $iWin -lt $iLastRuntime) { throw 'MOD の zip で winhttp.dll が dotnet\ と BepInEx\core より前にあります' }
     # (finisher 2026-10-01) only the DLL after the 64-bit loader: a stop after winhttp.dll and before the DLL is one entry wide
     if ($iWin -ne $names.Count - 2) { throw ('MOD の zip で winhttp.dll が最後から 2 番目ではありません（' + ($iWin + 1) + ' / ' + $names.Count + '）') }
-    if ($iLastLang -lt 0 -or $iLastLang -gt $iWin) { throw 'MOD の zip で lang が winhttp.dll より後にあります（または lang がありません）' }
+    if (@($names | Where-Object { $_ -like 'BepInEx/PocketRoles/lang/*' }).Count) { throw 'MOD の zip に利用者の言語ファイルの保存先が入っています' }
+    foreach ($name in @('ja.json', 'zh-CN.json', 'en.json')) {
+        if ($names -cnotcontains "BepInEx/PocketRoles/lang-defaults/$name") { throw "MOD の zip に既定の言語ファイルがありません ($name)" }
+    }
+    if ($iLastLang -gt $iWin) { throw 'MOD の zip で既定の言語ファイルが winhttp.dll より後にあります' }
     if ((@($names | Where-Object { $_ -ceq 'BepInEx/plugins/PocketRoles.dll' })).Count -ne 1) { throw 'MOD の zip に PocketRoles.dll が 1 つではありません' }
     if (@($names | Where-Object { $_ -like 'BepInEx/config/*' -or $_ -ceq 'changelog.txt' }).Count -gt 0) { throw 'MOD の zip に BepInEx/config か changelog.txt が入っています' }
     # (B4) every bundled BepInEx file is the same bytes as in the verified zip, one by one
@@ -609,7 +616,7 @@ PocketRoles Launcher — はじめに / 入门 / Getting started
 =========================================================
 
 【日本語】
-★ これからは新しいランチャー「StarPocket Client」をおすすめします（Among Us 2026.9.29 の 64bit に対応）。
+★ これからは新しいランチャー「StarPocket Client」をおすすめします（64 ビット版の Among Us 2026.12.1 に対応）。
    入れ方: https://github.com/wakayamachannel/PocketRoles#client
    このランチャー（PocketRoles Launcher）は、Client が動かない PC のために残してあります。下はその使い方です。
 1. この zip を、消さないフォルダ (例: ドキュメント\PocketRoles) に展開します。
@@ -644,7 +651,7 @@ PocketRoles Launcher — はじめに / 入门 / Getting started
    https://github.com/wakayamachannel/PocketRoles/blob/main/docs/UNINSTALL.md
 
 【中文 (简体)】
-★ 今后推荐使用新的启动器“StarPocket Client”（支持 Among Us 2026.9.29 的 64 位）。
+★ 今后推荐使用新的启动器“StarPocket Client”（支持 64 位版 Among Us 2026.12.1）。
    安装方法: https://github.com/wakayamachannel/PocketRoles/blob/main/README.zh-CN.md#client
    这个启动器（PocketRoles Launcher）保留给无法运行 Client 的电脑。下面是它的用法。
 1. 把这个 zip 解压到不会删除的文件夹 (例如 文档\PocketRoles)。
@@ -678,7 +685,7 @@ PocketRoles Launcher — はじめに / 入门 / Getting started
    https://github.com/wakayamachannel/PocketRoles/blob/main/docs/UNINSTALL.zh-CN.md
 
 [English]
-* We now recommend the new launcher "StarPocket Client" (it supports the 64-bit Among Us 2026.9.29).
+* We now recommend the new launcher "StarPocket Client" (it supports the 64-bit version of Among Us 2026.12.1).
    How to install it: https://github.com/wakayamachannel/PocketRoles/blob/main/README.en.md#client
    This launcher (PocketRoles Launcher) stays for PCs where the Client does not run. How to use it:
 1. Extract this zip into a folder you will keep (e.g. Documents\PocketRoles).

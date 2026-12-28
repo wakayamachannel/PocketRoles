@@ -111,9 +111,11 @@ namespace PocketRoles
         {
             string gameVersion = "?";
             try { gameVersion = UnityEngine.Application.version; } catch (Exception) { }
-            if (string.IsNullOrEmpty(gameVersion)) gameVersion = "?";
+            gameVersion = string.IsNullOrWhiteSpace(gameVersion) ? "?" : gameVersion.Trim();
             GameVersion = gameVersion;
-            bool mismatch = gameVersion != "?" && gameVersion != SupportedGameVersion;
+            // 判定だけ末尾の英字 1 文字や .0 を許す。星盾の条件には読み取った版をそのまま渡す。
+            bool mismatch = gameVersion != "?" && !System.Text.RegularExpressions.Regex.IsMatch(gameVersion,
+                @"\A" + System.Text.RegularExpressions.Regex.Escape(SupportedGameVersion) + @"(?:[A-Za-z]|\.0)?\z");
             if (mismatch && !Core.Game.VersionMismatch)
             {
                 Logger?.LogWarning($"{Name} was built for Among Us {SupportedGameVersion} but this game reports {gameVersion}; " +
@@ -145,7 +147,7 @@ namespace PocketRoles
         }
     }
 
-    /// <summary>Host-local warning once per lobby when the game build is not the one PocketRoles was made for.</summary>
+    /// <summary>Host-local warning once per lobby for an unknown or unsupported game build.</summary>
     [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
     internal static class Plugin_LobbyVersionWarningPatch
     {
@@ -156,12 +158,16 @@ namespace PocketRoles
         {
             try
             {
-                if (!Core.Game.VersionMismatch || Warned) return;
+                bool unknown = PocketRolesPlugin.GameVersion == "?";
+                if (Warned || (!unknown && !Core.Game.VersionMismatch)) return;
                 var client = AmongUsClient.Instance;
                 if (client == null || !client.AmHost) return;
                 Warned = true;
                 string cur = PocketRolesPlugin.GameVersion, sup = PocketRolesPlugin.SupportedGameVersion;
-                string text = Options.IgnoreVersionMismatch
+                string text = unknown
+                    ? Lang.T("version.unknown", "Among Us のバージョンを確認できませんでした。",
+                        "Could not verify the Among Us version.", "无法确认 Among Us 的版本。")
+                    : Options.IgnoreVersionMismatch
                     ? Lang.TF("version.mismatch.ignored",
                         "PocketRoles は Among Us {0} 用です（現在 {1}）。バージョン不一致を無視して動作中です。不具合が出たら /mod off で無効化できます。",
                         "PocketRoles is made for Among Us {0} (this game is {1}). Running despite the mismatch; use /mod off if anything breaks.", sup, cur)

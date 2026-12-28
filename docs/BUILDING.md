@@ -176,7 +176,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZip
 14. `tools\sign-definitions.ps1 -Verify` で、定義ファイルの署名を確かめます（秘密鍵は使いません）。
 15. トレイ（`aegis\Aegis.ps1`）と BAN 管理（`aegis\AegisBan.ps1`）に埋め込んだ AegisHash が `src\Net\AegisHash.cs` と同じか、`tests\aegis-hash-vectors.txt` と合うか確かめます。
 16. `dist\` に次を作ります。MOD の zip を作る時は、`winhttp.dll` が x64 の Doorstop 4.3.0 の指紋と同じで 64bit の物か、BepInEx のファイルが元の zip と同じか、zip の中の順番（`winhttp.dll` が最後から 2 番目、`PocketRoles.dll` が最後。入れる途中で止まっても半端にならないため）も確かめます。
-    - `PocketRoles-<版>.zip`: `BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README（3 つの言葉）、`LICENSE`、`NOTICE`（v0.5.6 からは、確かめた BepInEx 6.0.0-be.735 win-x64 の中身・`licenses\`・`!README-64bit.txt` も）
+    - `PocketRoles-<版>.zip`: `BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang-defaults\*.json`、README（3 つの言葉）、`LICENSE`、`NOTICE`（v0.5.6 からは、確かめた BepInEx 6.0.0-be.735 win-x64 の中身・`licenses\`・`!README-64bit.txt` も）
     - `PocketRoles-Setup-<版>.zip`: `PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、
       `aegis\Aegis.ps1`・`Aegis.cmd`・`definitions.txt`・`definitions.txt.sig`、`はじめに.txt`
     - `Source-BepInEx-6.0.0-be.735-5fef357.zip`・`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`・`Source-UnityDoorstop-4.3.0.zip`: `-SourceZipDir` から写したソースの zip（中身は GitHub の zip のまま）

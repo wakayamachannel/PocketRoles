@@ -268,34 +268,57 @@ namespace PocketRoles.Core
             Load();
         }
 
-        /// <summary>
-        /// Rename migration: user-edited tables under BepInEx/HostRoles/lang are copied to BepInEx/PocketRoles/lang the
-        /// first time the new folder does not exist yet (otherwise the embedded defaults would silently replace them).
-        /// </summary>
-        private static void MigrateLegacyTables(string dir)
+        private static string _failedFiles = "";
+        internal static bool HasLoadWarning => _failedFiles.Length != 0;
+        internal static string LoadNotice => !HasLoadWarning ? "" : _failedFiles + (IsEn
+            ? " could not be read. Using built-in text."
+            : IsZh ? " 无法读取，已使用内置文本。" : " を読めないため、内蔵の文を使います。");
+
+        // A directory can be left by an interrupted migration. Publish each complete copy without overwriting edits.
+        private static bool MigrateLegacyTables(string dir)
         {
             try
             {
-                if (string.IsNullOrEmpty(dir) || Directory.Exists(dir)) return;
-                string root = BepInEx.Paths.BepInExRootPath;
-                if (string.IsNullOrEmpty(root)) return;
-                string old = Path.Combine(root, "HostRoles", "lang");
-                if (!Directory.Exists(old)) return;
                 Directory.CreateDirectory(dir);
+                string marker = Path.Combine(dir, "hostroles-migrated.txt");
+                if (File.Exists(marker)) return true;
+                string old = Path.Combine(BepInEx.Paths.BepInExRootPath, "HostRoles", "lang");
+                try { File.GetAttributes(old); }
+                catch (FileNotFoundException) { return true; }
+                catch (DirectoryNotFoundException) { return true; }
                 int copied = 0;
-                foreach (var f in new[] { "ja.json", "zh-CN.json", "en.json" })
+                foreach (var lang in Supported)
                 {
-                    string src = Path.Combine(old, f);
-                    if (!File.Exists(src)) continue;
-                    File.Copy(src, Path.Combine(dir, f), false);
+                    string file = FileNameOf(lang);
+                    string dest = Path.Combine(dir, file);
+                    if (File.Exists(dest)) continue;
+                    string tmp = dest + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    try
+                    {
+                        try { File.Copy(Path.Combine(old, file), tmp, false); }
+                        catch (FileNotFoundException) { continue; }
+                        File.Move(tmp, dest);
+                    }
+                    finally { if (File.Exists(tmp)) File.Delete(tmp); }
                     copied++;
                 }
+                using (File.Open(marker, FileMode.CreateNew)) { }
                 PocketRolesPlugin.Logger?.LogInfo($"Lang: {copied} table(s) migrated from BepInEx/HostRoles/lang");
+                return true;
             }
             catch (Exception e)
             {
-                PocketRolesPlugin.Logger?.LogWarning($"Lang: legacy table migration failed: {e.Message}");
+                PocketRolesPlugin.Logger?.LogWarning($"Lang: legacy table migration deferred ({e.GetType().Name})");
+                return false; // do not fill a missing destination with defaults before the retry
             }
+        }
+
+        // Only a missing file means first use. Do not let a BOM select a different decoder, or replace invalid bytes.
+        private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);
+        private static string ReadUtf8IfPresent(string path)
+        {
+            try { return StrictUtf8.GetString(File.ReadAllBytes(path)); }
+            catch (FileNotFoundException) { return null; }
         }
 
         /// <summary>
@@ -308,86 +331,71 @@ namespace PocketRoles.Core
             {
                 _loaded = true;
                 Tables.Clear();
+                _failedFiles = "";
                 string dir = LangDir;
-                MigrateLegacyTables(dir);
+                bool ready = dir != null && MigrateLegacyTables(dir);
+                // Validate before updating any generation. A failed read must never count as a missing file.
+                var originals = new Dictionary<string, string>();
+                foreach (var lang in Supported)
+                {
+                    string file = FileNameOf(lang);
+                    try
+                    {
+                        string json = dir == null ? null : ReadUtf8IfPresent(Path.Combine(dir, file));
+                        if (json != null) Tables[lang] = LangCore.ParseFlatJson(json);
+                        else if (!ready) throw new IOException();
+                        originals[file] = json;
+                    }
+                    catch (Exception e)
+                    {
+                        _failedFiles += (HasLoadWarning ? ", " : "") + file;
+                        PocketRolesPlugin.Logger?.LogWarning($"Lang: cannot read {file} ({e.GetType().Name}), using embedded defaults");
+                    }
+                }
                 // v0.5.5: texts we shipped before and the set each user file last got (see UpdateOldTexts)
                 var history = LangCore.DefaultsHistory.Parse(ReadEmbedded(HistoryFile));
-                var applied = ReadApplied(dir);
+                var applied = ready && !HasLoadWarning ? ReadApplied(dir) : null;
+                bool firstHistory = applied != null && applied.Count == 0;
                 bool appliedChanged = false;
                 foreach (var lang in Supported)
                 {
                     string file = FileNameOf(lang);
                     string embedded = ReadEmbedded(file);
-                    string json = null;
-                    string source = "embedded";
+                    if (embedded == null) continue;
                     try
                     {
-                        if (dir != null)
+                        bool readable = originals.TryGetValue(file, out string onDisk);
+                        if (onDisk == null)
                         {
-                            string path = Path.Combine(dir, file);
-                            if (File.Exists(path))
+                            Tables[lang] = ParseEmbeddedJson(embedded);
+                            if (readable && WriteFileAtomic(Path.Combine(dir, file), embedded, create: true)
+                                && applied != null && history.Generation > 0)
                             {
-                                json = File.ReadAllText(path, Encoding.UTF8);
-                                source = path;
+                                applied[file] = history.Generation;
+                                appliedChanged = true;
                             }
-                            else if (embedded != null)
-                            {
-                                Directory.CreateDirectory(dir);
-                                File.WriteAllText(path, embedded, new UTF8Encoding(false));
-                                // a fresh copy holds the current texts: nothing older to update later
-                                if (history.Generation > 0) { applied[file] = history.Generation; appliedChanged = true; }
-                            }
+                            continue;
                         }
-                    }
-                    catch (Exception e)
-                    {
-                        PocketRolesPlugin.Logger?.LogWarning($"Lang: cannot read/write {file}: {e.Message}");
-                    }
-                    if (json == null) json = embedded;
-                    if (json == null) continue;
-                    bool userFile = source != "embedded" && embedded != null;
-                    string onDisk = json;
-                    int generation = 0;
-                    List<string> updatedKeys = null;
-                    if (userFile)
-                        json = UpdateOldTexts(file, json, embedded, history, applied, out generation, out updatedKeys);
-                    try
-                    {
-                        var table = ParseFlatJson(json);
-                        if (userFile)
+                        string json = UpdateOldTexts(file, onDisk, embedded, history, applied, out int generation, out var updatedKeys);
+                        var table = json == onDisk ? Tables[lang] : LangCore.ParseFlatJson(json);
+                        string merged = MergeMissingKeys(file, json, embedded, table, out int added);
+                        if (merged == onDisk || WriteFileAtomic(Path.Combine(dir, file), merged))
                         {
-                            // verify finding #16: a user file from an older version lacks the keys added since; add them
-                            // (the user's own entries win, nothing is overwritten or removed).
-                            string merged = MergeMissingKeys(file, json, embedded, table, out int added);
-                            // v0.5.5: the updated texts and the added keys reach the file in ONE write (a temp file swapped
-                            // in), so a crash never leaves a half-written table that would fall back to the embedded one
-                            bool saved = merged == onDisk || WriteFileAtomic(source, merged);
-                            if (saved)
-                            {
-                                if (updatedKeys != null && updatedKeys.Count > 0)
-                                    PocketRolesPlugin.Logger?.LogInfo($"Lang: updated {updatedKeys.Count} built-in text(s) of {file} that you had not changed: {string.Join(", ", updatedKeys)}");
-                                if (added > 0) PocketRolesPlugin.Logger?.LogInfo($"Lang: added {added} keys to {file}");
-                                // recorded only once the file holds the new texts: on a write error the next start tries again
-                                if (generation > 0) { applied[file] = generation; appliedChanged = true; }
-                            }
-                            else if (merged != onDisk)
-                            {
-                                PocketRolesPlugin.Logger?.LogWarning($"Lang: {file} not updated; {(updatedKeys == null ? 0 : updatedKeys.Count)} new text(s) and {added} new key(s) are used in memory only");
-                            }
+                            if (updatedKeys != null && updatedKeys.Count > 0)
+                                PocketRolesPlugin.Logger?.LogInfo($"Lang: updated {updatedKeys.Count} built-in text(s) of {file} that you had not changed: {string.Join(", ", updatedKeys)}");
+                            if (added > 0) PocketRolesPlugin.Logger?.LogInfo($"Lang: added {added} keys to {file}");
+                            if (generation > 0) { applied[file] = generation; appliedChanged = true; }
                         }
                         Tables[lang] = table;
-                        PocketRolesPlugin.Logger?.LogInfo($"Lang: {lang} table loaded ({table.Count} keys, {source})");
+                        PocketRolesPlugin.Logger?.LogInfo($"Lang: {lang} table loaded ({table.Count} keys, {file})");
                     }
                     catch (Exception e)
                     {
-                        PocketRolesPlugin.Logger?.LogError($"Lang: {file} is not valid JSON ({e.Message}); using inline texts" + (source != "embedded" && embedded != null ? " / embedded defaults" : ""));
-                        if (source != "embedded" && embedded != null)
-                        {
-                            try { Tables[lang] = ParseFlatJson(embedded); } catch (Exception) { }
-                        }
+                        PocketRolesPlugin.Logger?.LogError($"Lang: cannot load defaults for {file} ({e.GetType().Name})");
                     }
                 }
-                if (appliedChanged) WriteApplied(dir, applied);
+                if (appliedChanged && applied.Count == Supported.Length)
+                    WriteFileAtomic(Path.Combine(dir, AppliedFile), LangCore.FormatApplied(applied), create: firstHistory);
             }
         }
 
@@ -400,30 +408,15 @@ namespace PocketRoles.Core
         {
             try
             {
-                if (dir != null)
-                {
-                    string path = Path.Combine(dir, AppliedFile);
-                    if (File.Exists(path)) return LangCore.ParseApplied(File.ReadAllText(path, Encoding.UTF8));
-                }
+                string text = ReadUtf8IfPresent(Path.Combine(dir, AppliedFile));
+                if (text == null) return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                // v0.5.5–0.5.6 recorded only readable tables. Missing files start at generation zero.
+                return LangCore.ParseApplied(text);
             }
             catch (Exception e)
             {
-                PocketRolesPlugin.Logger?.LogWarning($"Lang: cannot read {AppliedFile}: {e.Message}");
-            }
-            return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        }
-
-        private static void WriteApplied(string dir, Dictionary<string, int> applied)
-        {
-            if (dir == null) return;
-            try
-            {
-                Directory.CreateDirectory(dir);
-                File.WriteAllText(Path.Combine(dir, AppliedFile), LangCore.FormatApplied(applied), new UTF8Encoding(false));
-            }
-            catch (Exception e)
-            {
-                PocketRolesPlugin.Logger?.LogWarning($"Lang: cannot write {AppliedFile}: {e.Message}");
+                PocketRolesPlugin.Logger?.LogWarning($"Lang: cannot read {AppliedFile} ({e.GetType().Name}), skipping text updates");
+                return null;
             }
         }
 
@@ -441,7 +434,7 @@ namespace PocketRoles.Core
         {
             generation = 0;
             keys = null;
-            if (history == null || history.Generation <= 0) return json;
+            if (applied == null || history == null || history.Generation <= 0) return json;
             applied.TryGetValue(file, out int done);
             if (done >= history.Generation) return json;
             // an empty file checked nothing: never record it (a table put back later still gets its update)
@@ -449,7 +442,7 @@ namespace PocketRoles.Core
             string updated;
             try
             {
-                updated = LangCore.UpdateOldDefaults(json, file, LangCore.ParseFlatJson(embedded), history, done, out keys);
+                updated = LangCore.UpdateOldDefaults(json, file, ParseEmbeddedJson(embedded), history, done, out keys);
             }
             catch (Exception e)
             {
@@ -474,7 +467,7 @@ namespace PocketRoles.Core
             try
             {
                 Dictionary<string, string> defaults;
-                try { defaults = ParseFlatJson(embeddedJson); }
+                try { defaults = ParseEmbeddedJson(embeddedJson); }
                 catch (Exception e)
                 {
                     PocketRolesPlugin.Logger?.LogWarning($"Lang: embedded table for {file} is not valid JSON: {e.Message}");
@@ -510,14 +503,14 @@ namespace PocketRoles.Core
         /// v0.5.5: writes <paramref name="text"/> (UTF-8, no BOM) to a temp file next to <paramref name="path"/> and swaps it
         /// in, so the table is always the whole old or the whole new file. False (logged) on an error.
         /// </summary>
-        private static bool WriteFileAtomic(string path, string text)
+        private static bool WriteFileAtomic(string path, string text, bool create = false)
         {
-            string tmp = path + ".tmp";
+            string tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                File.WriteAllText(tmp, text, new UTF8Encoding(false));
-                try { File.Replace(tmp, path, null); }
-                catch (PlatformNotSupportedException) { File.Copy(tmp, path, true); File.Delete(tmp); }
+                File.WriteAllText(tmp, text, StrictUtf8);
+                if (create) File.Move(tmp, path);
+                else File.Replace(tmp, path, null);
                 return true;
             }
             catch (Exception e)
@@ -556,8 +549,8 @@ namespace PocketRoles.Core
 
         // ------------------------------------------------------------------ minimal JSON (flat object of strings): LangCore
 
-        /// <summary>Parses <c>{ "key": "text", … }</c>. Non-string values are skipped; comments are not allowed.</summary>
-        internal static Dictionary<string, string> ParseFlatJson(string json) => LangCore.ParseFlatJson(json);
+        /// <summary>Only embedded tables require unique keys. v0.4.6 shipped help.host.8 twice.</summary>
+        internal static Dictionary<string, string> ParseEmbeddedJson(string json) => LangCore.ParseFlatJson(json, rejectDuplicates: true);
 
         /// <summary>Escapes a string for a JSON literal (used when writing tables).</summary>
         internal static string JsonEscape(string s) => LangCore.JsonEscape(s);

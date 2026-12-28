@@ -176,7 +176,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build-release.ps1 -SourceZip
 14. 用 `tools\sign-definitions.ps1 -Verify` 确认定义文件的签名（不使用私钥）。
 15. 确认托盘（`aegis\Aegis.ps1`）和 BAN 管理（`aegis\AegisBan.ps1`）里嵌入的 AegisHash 与 `src\Net\AegisHash.cs` 相同，并且与 `tests\aegis-hash-vectors.txt` 一致。
 16. 在 `dist\` 里生成下面的文件。制作 MOD zip 时，还会确认 `winhttp.dll` 与 x64 的 Doorstop 4.3.0 的指纹相同且是 64 位、BepInEx 的文件与原来的 zip 相同，以及 zip 里的顺序（`winhttp.dll` 在倒数第 2 个、`PocketRoles.dll` 在最后，这样安装中途停下也不会只装一半）：
-    - `PocketRoles-<版本>.zip`：`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang\*.json`、README（3 种语言）、`LICENSE`、`NOTICE`（从 v0.5.6 起还有确认过的 BepInEx 6.0.0-be.735 win-x64 的内容、`licenses\` 和 `!README-64bit.txt`）
+    - `PocketRoles-<版本>.zip`：`BepInEx\plugins\PocketRoles.dll`、`BepInEx\PocketRoles\lang-defaults\*.json`、README（3 种语言）、`LICENSE`、`NOTICE`（从 v0.5.6 起还有确认过的 BepInEx 6.0.0-be.735 win-x64 的内容、`licenses\` 和 `!README-64bit.txt`）
     - `PocketRoles-Setup-<版本>.zip`：`PocketRolesLauncher.ps1`、`PocketRoles Launcher.cmd`、`assets\PocketRoles.ico`、
       `aegis\Aegis.ps1`、`Aegis.cmd`、`definitions.txt`、`definitions.txt.sig`、`はじめに.txt`（入门说明）
     - `Source-BepInEx-6.0.0-be.735-5fef357.zip`、`Source-Il2CppInterop-1.4.6-ci.426-56bf1da.zip`、`Source-UnityDoorstop-4.3.0.zip`：从 `-SourceZipDir` 复制来的源代码 zip（内容就是 GitHub 生成的 zip，没有改动）
