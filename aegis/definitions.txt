@@ -40,7 +40,7 @@
 # The hashing mainly stops casual reading and protects LONGER names; it is not strong secrecy for short words. Renaming a
 # cheat's exe no longer avoids the sha / vi / signer checks, but a rebuilt or repacked tool can. Entries already published as
 # plain lines stay public in git history. See the README "Aegis" section.
-version=6
+version=7
 hashsalt=630ef08774a11420afb97b76c2f3b639537a7aee211af75721dab1c4e47ad522
 
 [tools]
